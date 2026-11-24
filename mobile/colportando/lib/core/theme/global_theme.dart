@@ -52,8 +52,8 @@ class GlobalTheme {
       // Configuraciones generales del DatePicker.
       backgroundColor: AppColor.white,
       // Botones Cancelar y Confirmar.
-      cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.white),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.white),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.black),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.black),
       headerBackgroundColor: AppColor.secondary,
       headerForegroundColor: AppColor.white,
 
