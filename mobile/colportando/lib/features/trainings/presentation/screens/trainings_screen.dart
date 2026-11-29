@@ -28,7 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'trainings_forms.dart';
-part '../widgets/trainings_sheets.dart';
+part 'trainings_sheets.dart';
 
 // Campos de una evidencia del formulario de decisión de promoción.
 typedef _DecisionEvidence = ({

@@ -1,4 +1,4 @@
-part of '../screens/trainings_screen.dart';
+part of 'trainings_screen.dart';
 
 // Contenido de los modales de capacitaciones; su apertura y cierre se coordinan en el State.
 extension _TrainingsScreenSheets on _TrainingsScreenState {
