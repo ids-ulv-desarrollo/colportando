@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'dart:async';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
@@ -12,10 +11,10 @@ import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
-import 'package:colportando/features/Materials/domain/entities/material_book.dart';
-import 'package:colportando/features/Materials/presentation/riverpod/books_riverpod.dart';
 import 'package:colportando/features/Materials/presentation/screens/create_book_form.dart';
-import 'package:colportando/features/Materials/presentation/screens/detail_book_screen.dart';
+import 'package:colportando/features/catalog/domain/entities/catalog.dart';
+import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,29 +26,77 @@ class BooksScreen extends ConsumerStatefulWidget {
 }
 
 class _BooksScreenState extends ConsumerState<BooksScreen> {
+  static const _pageSize = 25;
+
   String _search = '';
-  _BookFilter _filter = _BookFilter.all;
+  String? _statusFilter;
   _BookSort _sort = _BookSort.nameAscending;
   bool _showFavorites = false;
+  final _favoriteMaterialIds = <String>{};
+  final _materials = <CatalogMaterial>[];
+  Timer? _searchDebounce;
+  String? _clubId;
+  String? _errorMessage;
+  bool _isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = false;
+  int _page = 1;
+  int _requestVersion = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadMaterials();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final books = _filteredBooks(ref.watch(booksProvider));
+    ref.listen(workspaceProvider, (_, next) {
+      final clubs = next.workspace?.clubs ?? const [];
+      final nextClubId = clubs.isEmpty ? null : clubs.first.clubId;
+      if (nextClubId != null && nextClubId != _clubId) {
+        _loadMaterials();
+      } else if (nextClubId == null && !next.isLoading) {
+        _loadMaterials();
+      }
+    });
+    final workspaceState = ref.watch(workspaceProvider);
+    final materials = _filteredMaterials(_materials);
 
     return ScaffoldFormat(
       titleAppBar: 'Libros',
       floatingActionButton: FloatingActionButton(
         tooltip: 'Agregar libro',
-        onPressed: () => BottomSheetFormat.content(
-          const CreateBookForm(),
-          title: 'Nuevo libro',
-        ).show(context),
+        onPressed: () async {
+          final created = await BottomSheetFormat.content(
+            const CreateBookForm(),
+            title: 'Nuevo libro',
+          ).show<bool>(context);
+          if (created == true) _loadMaterials();
+        },
         child: AppIcon.add,
       ),
+      onRefresh: _loadMaterials,
       children: [
         InputTextFormart(
           hintText: 'Buscar libro',
-          onChanged: (value) => setState(() => _search = value.trim()),
+          onChanged: (value) {
+            setState(() => _search = value.trim());
+            _requestVersion++;
+            _searchDebounce?.cancel();
+            _searchDebounce = Timer(
+              const Duration(milliseconds: 350),
+              _loadMaterials,
+            );
+          },
           maxLength: 50,
           prefixIcon: AppIcon.search,
         ),
@@ -67,23 +114,16 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               ),
               1 => FilterChipFormat(
                 label: 'Todos',
-                isSelected: _filter == _BookFilter.all,
-                onSelected: (_) => setState(() => _filter = _BookFilter.all),
+                isSelected: _statusFilter == null,
+                onSelected: (_) => setState(() => _statusFilter = null),
               ),
               2 => Builder(
                 builder: (chipContext) => GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _showBonusMenu(chipContext),
+                  onTap: () => _showStatusMenu(chipContext),
                   child: FilterChipFormat(
-                    label: switch (_filter) {
-                      _BookFilter.noBonificable => 'No bonificable',
-                      _BookFilter.inactive => 'Desactivado',
-                      _ => 'Bonificable',
-                    },
-                    isSelected:
-                        _filter == _BookFilter.bonificable ||
-                        _filter == _BookFilter.noBonificable ||
-                        _filter == _BookFilter.inactive,
+                    label: _statusFilter ?? 'Estado',
+                    isSelected: _statusFilter != null,
                   ),
                 ),
               ),
@@ -105,7 +145,22 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
           },
         ),
         AppSpacing.heightMedium,
-        if (books.isEmpty)
+        if (workspaceState.isLoading && _clubId == null)
+          const Center(child: CircularProgressIndicator())
+        else if (_errorMessage != null && _materials.isEmpty)
+          Column(
+            children: [
+              TextFormat.bodySecondary(_errorMessage!, color: AppColor.error),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: 'Reintentar',
+                onPressed: _loadMaterials,
+              ),
+            ],
+          )
+        else if (_isLoading && _materials.isEmpty)
+          const Center(child: CircularProgressIndicator())
+        else if (materials.isEmpty)
           ListViewFormat(
             itemCount: 0,
             emptyWidget: AppIcon.libro,
@@ -123,29 +178,29 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                 spacing: 16,
                 runSpacing: 16,
                 children: [
-                  for (final book in books)
+                  for (final material in materials)
                     SizedBox(
                       width: cardWidth,
-                      child: _BookTile(
-                        book: book,
+                      child: _CatalogMaterialTile(
+                        material: material,
+                        isFavorite: _favoriteMaterialIds.contains(
+                          material.materialId,
+                        ),
                         imageHeight: cardWidth * 1.25,
                         onFavorite: () {
-                          final currentBook = ref
-                              .read(booksProvider)
-                              .firstWhere(
-                                (item) => item.name == book.name,
-                                orElse: () => book,
-                              );
-                          final isFavorite = ref
-                              .read(booksProvider.notifier)
-                              .toggleFavorite(currentBook);
+                          setState(() {
+                            if (!_favoriteMaterialIds.add(
+                              material.materialId,
+                            )) {
+                              _favoriteMaterialIds.remove(material.materialId);
+                            }
+                          });
                           SnackBarFormat().show(
                             context,
-                            isFavorite
+                            _favoriteMaterialIds.contains(material.materialId)
                                 ? 'Libro agregado de favoritos'
                                 : 'Libro eliminado de favoritos',
                           );
-                          return isFavorite;
                         },
                       ),
                     ),
@@ -153,72 +208,149 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               );
             },
           ),
+        if (_isLoading && _materials.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        if (_errorMessage != null && _materials.isNotEmpty)
+          TextFormat.bodySecondary(_errorMessage!, color: AppColor.error),
+        if (_hasMore && !_isLoading && !_isLoadingMore)
+          ButtonFormat.secondary(
+            label: 'Cargar más',
+            onPressed: () => _loadMaterials(loadMore: true),
+          ),
+        if (_isLoadingMore)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
       ],
     );
   }
 
-  Future<void> _showBonusMenu(BuildContext context) async {
+  Future<void> _loadMaterials({bool loadMore = false}) async {
+    final workspaceState = ref.read(workspaceProvider);
+    final clubs = workspaceState.workspace?.clubs ?? const [];
+    if (clubs.isEmpty) {
+      if (workspaceState.isLoading) return;
+      if (!mounted) return;
+      setState(() {
+        _clubId = null;
+        _materials.clear();
+        _hasMore = false;
+        _isLoading = false;
+        _errorMessage =
+            workspaceState.errorMessage ??
+            'No se encontró un club asignado para esta cuenta.';
+      });
+      return;
+    }
+
+    final clubId = clubs.first.clubId;
+    final clubChanged = _clubId != null && _clubId != clubId;
+    _clubId = clubId;
+    final requestVersion = loadMore ? _requestVersion : ++_requestVersion;
+    final requestedPage = loadMore ? _page + 1 : 1;
+    if (!mounted) return;
+    setState(() {
+      if (clubChanged) {
+        _materials.clear();
+        _favoriteMaterialIds.clear();
+        _statusFilter = null;
+      }
+      _errorMessage = null;
+      if (loadMore) {
+        _isLoadingMore = true;
+      } else {
+        _isLoading = true;
+        _isLoadingMore = false;
+      }
+    });
+
+    List<CatalogMaterial>? result;
+    try {
+      result = await ref
+          .read(catalogProvider.notifier)
+          .listClubMaterials(
+            clubId: clubId,
+            page: requestedPage,
+            pageSize: _pageSize,
+            search: _search.isEmpty ? null : _search,
+          );
+    } finally {
+      if (mounted && requestVersion == _requestVersion) {
+        setState(() {
+          _isLoading = false;
+          _isLoadingMore = false;
+        });
+      }
+    }
+    if (!mounted || requestVersion != _requestVersion) return;
+
+    final error = ref.read(catalogProvider).errorMessage;
+    setState(() {
+      if (result == null) {
+        _errorMessage = error ?? 'No se pudieron cargar los libros.';
+      } else {
+        if (loadMore) {
+          final currentIds = _materials.map((item) => item.materialId).toSet();
+          _materials.addAll(
+            result.where((item) => !currentIds.contains(item.materialId)),
+          );
+        } else {
+          _materials
+            ..clear()
+            ..addAll(result);
+        }
+        _page = requestedPage;
+        _hasMore = result.length == _pageSize;
+      }
+    });
+  }
+
+  Future<void> _showStatusMenu(BuildContext context) async {
     final renderBox = context.findRenderObject() as RenderBox;
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final position = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
     final rect = position & renderBox.size;
 
-    final selected = await showMenu<_BookFilter>(
+    final statuses = _materials.map((material) => material.status).toSet();
+    final selected = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(rect, Offset.zero & overlay.size),
       items: [
         PopupMenuItem(
-          value: _BookFilter.bonificable,
+          value: '',
           child: Row(
             children: [
-              Icon(Icons.circle, color: AppColor.primary),
-              AppSpacing.widthSmall,
-              const Expanded(child: Text('Bonificable')),
-              if (_filter == _BookFilter.bonificable)
-                const Icon(Icons.check_circle),
+              const Expanded(child: Text('Todos los estados')),
+              if (_statusFilter == null) const Icon(Icons.check_circle),
             ],
           ),
         ),
-        PopupMenuItem(
-          value: _BookFilter.noBonificable,
-          child: Row(
-            children: [
-              Icon(Icons.circle, color: AppColor.error),
-              AppSpacing.widthSmall,
-              const Expanded(child: Text('No bonificable')),
-              if (_filter == _BookFilter.noBonificable)
-                const Icon(Icons.check_circle),
-            ],
+        for (final status in statuses)
+          PopupMenuItem(
+            value: status,
+            child: Row(
+              children: [
+                Expanded(child: Text(status)),
+                if (_statusFilter == status) const Icon(Icons.check_circle),
+              ],
+            ),
           ),
-        ),
-        PopupMenuItem(
-          value: _BookFilter.inactive,
-          child: Row(
-            children: [
-              Icon(Icons.circle, color: AppColor.gray),
-              AppSpacing.widthSmall,
-              const Expanded(child: Text('Desactivado')),
-              if (_filter == _BookFilter.inactive)
-                const Icon(Icons.check_circle),
-            ],
-          ),
-        ),
       ],
     );
 
     if (selected != null) {
-      setState(() => _filter = selected);
+      setState(() => _statusFilter = selected.isEmpty ? null : selected);
     }
   }
 
   Future<void> _showNameSortMenu(BuildContext context) async {
     final renderBox = context.findRenderObject() as RenderBox;
-    final overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
-    final position = renderBox.localToGlobal(
-      Offset.zero,
-      ancestor: overlay,
-    );
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
     final rect = position & renderBox.size;
 
     final selected = await showMenu<_BookSort>(
@@ -253,19 +385,16 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
     }
   }
 
-  List<MaterialBook> _filteredBooks(List<MaterialBook> books) {
-    final filtered = books.where((book) {
-      final matchesSearch = book.name.toLowerCase().contains(
-        _search.toLowerCase(),
-      );
-      final matchesFavorites = !_showFavorites || book.isFavorite;
-      final matchesFilter = switch (_filter) {
-        _BookFilter.all => true,
-        _BookFilter.bonificable => book.status == bonificableStatus,
-        _BookFilter.noBonificable => book.status == noBonificableStatus,
-        _BookFilter.inactive => book.status == inactiveBookStatus,
-      };
-      return matchesSearch && matchesFilter && matchesFavorites;
+  List<CatalogMaterial> _filteredMaterials(List<CatalogMaterial> materials) {
+    final filtered = materials.where((material) {
+      final matchesSearch =
+          material.name.toLowerCase().contains(_search.toLowerCase()) ||
+          material.code.toLowerCase().contains(_search.toLowerCase());
+      final matchesFavorites =
+          !_showFavorites || _favoriteMaterialIds.contains(material.materialId);
+      final matchesStatus =
+          _statusFilter == null || material.status == _statusFilter;
+      return matchesSearch && matchesStatus && matchesFavorites;
     }).toList();
 
     filtered.sort(
@@ -277,101 +406,78 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
   }
 }
 
-enum _BookFilter { all, bonificable, noBonificable, inactive }
-
 enum _BookSort { nameAscending, nameDescending }
 
-class _BookTile extends StatelessWidget {
-  final MaterialBook book;
+class _CatalogMaterialTile extends StatelessWidget {
+  final CatalogMaterial material;
   final double imageHeight;
-  final bool Function() onFavorite;
+  final bool isFavorite;
+  final VoidCallback onFavorite;
 
-  const _BookTile({
-    required this.book,
+  const _CatalogMaterialTile({
+    required this.material,
     required this.imageHeight,
+    required this.isFavorite,
     required this.onFavorite,
   });
 
   @override
   Widget build(BuildContext context) {
     return BookCardFormat(
-      title: book.name,
-      category: book.category.isEmpty ? 'Sin categoría' : book.category,
-      categoryIsSecondary: book.category.isEmpty,
+      title: material.name,
+      category: material.category,
       categoryCrossAxisAlignment: CrossAxisAlignment.center,
-      image: _BookCover(path: book.coverPath),
+      image: _BookCover(),
       imageHeight: imageHeight,
-      onPressed: () => _showPreview(context),
-      titleTrailing: _StatusBadge(status: book.status),
+      onPressed: () => _showMaterialDetails(context),
+      titleTrailing: _StatusBadge(status: material.status),
       leadingAction: IconButton(
         tooltip: 'Favorito',
-        icon: _FavoriteIcon(isSelected: book.isFavorite),
-        onPressed: () {
-          onFavorite();
-        },
+        icon: _FavoriteIcon(isSelected: isFavorite),
+        onPressed: onFavorite,
       ),
-      trailingAction: IconButton(
-        tooltip: 'Ver',
-        icon: AppIcon.visibility,
-        onPressed: () => _openDetails(context),
+      categoryLeading: AppIcon.categoria,
+      categoryTrailing: Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextFormat.bodySecondary(
+              material.category?.isNotEmpty == true
+                  ? material.category!
+                  : 'Sin categoría',
+            ),
+            TextFormat.label('Código: ${material.code}'),
+          ],
+        ),
       ),
       leadingActionAtBottom: true,
     );
   }
 
-  void _openDetails(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => DetailBookScreen(book: book)));
-  }
-
-  Future<void> _showPreview(BuildContext context) async {
-    var isFavorite = book.isFavorite;
+  Future<void> _showMaterialDetails(BuildContext context) async {
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (_, setDialogState) => Dialog(
-          child: Padding(
-            padding: AppSpacing.paddingMedium,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: 360,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _BookCover(path: book.coverPath),
-                      Positioned(
-                        left: 0,
-                        bottom: 0,
-                        child: IconButton(
-                          tooltip: 'Favorito',
-                          icon: _FavoriteIcon(isSelected: isFavorite),
-                          onPressed: () {
-                            isFavorite = onFavorite();
-                            setDialogState(() {});
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                AppSpacing.heightMedium,
-                TextFormat.title(book.name),
-                AppSpacing.heightMedium,
-                ButtonFormat.primary(
-                  label: 'Ver',
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                    _openDetails(context);
-                  },
-                ),
-              ],
+      builder: (dialogContext) => AlertDialog(
+        title: Text(material.name),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Código: ${material.code}'),
+            AppSpacing.heightSmall,
+            Text(
+              'Categoría: ${material.category?.isNotEmpty == true ? material.category : 'Sin categoría'}',
             ),
-          ),
+            AppSpacing.heightSmall,
+            Text('Estado: ${material.status}'),
+          ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cerrar'),
+          ),
+        ],
       ),
     );
   }
@@ -398,24 +504,13 @@ class _FavoriteIcon extends StatelessWidget {
 }
 
 class _BookCover extends StatelessWidget {
-  final String? path;
-
-  const _BookCover({this.path});
+  const _BookCover();
 
   @override
   Widget build(BuildContext context) {
-    final hasCover = path != null && path!.isNotEmpty;
     return ClipRRect(
       borderRadius: AppSpacing.borderSmall,
-      child: hasCover
-          ? Image.file(
-              File(path!),
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _emptyCover(),
-            )
-          : _emptyCover(),
+      child: _emptyCover(),
     );
   }
 
@@ -424,6 +519,7 @@ class _BookCover extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       color: AppColor.gray.withOpacity(0.15),
+      child: Center(child: AppIcon.libro),
     );
   }
 }
@@ -435,7 +531,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _getStatusColor(status);
+    final color = AppColor.gray;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -449,13 +545,4 @@ class _StatusBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-Color _getStatusColor(String status) {
-  return switch (status) {
-    bonificableStatus => AppColor.primary,
-    noBonificableStatus => AppColor.error,
-    inactiveBookStatus => AppColor.gray,
-    _ => AppColor.warning,
-  };
 }

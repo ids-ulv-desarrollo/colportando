@@ -143,13 +143,14 @@ class CatalogRemoteDataSource implements ICatalogRemoteDataSource {
   }) => _apiClient.get<List<CampaignCatalogDto>>(
     '/inventory/campaigns/$campaignId/catalogs',
     token: accessToken,
-    fromJson: (json) =>
-        ((json as Map<String, dynamic>)['catalogs'] as List<dynamic>? ?? [])
-            .map(
-              (item) =>
-                  CampaignCatalogDto.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(),
+    fromJson: (json) => (json as List<dynamic>).map((entry) {
+      final response = entry as Map<String, dynamic>;
+      final catalog = response['catalog'] as Map<String, dynamic>;
+      return CampaignCatalogDto.fromJson({
+        ...catalog,
+        'items': response['items'],
+      });
+    }).toList(),
   );
 
   @override
