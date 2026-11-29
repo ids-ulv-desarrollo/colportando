@@ -11,7 +11,16 @@ abstract class TrainingState with _$TrainingState {
   const factory TrainingState({
     @Default(false) bool isLoading,
     String? errorMessage,
+    String? selectedClubId,
+    @Default([]) List<Map<String, dynamic>> programs,
+    @Default({}) Map<String, List<Map<String, dynamic>>> sessionsByVersion,
+    @Default({}) Map<String, String> selectedSessionIdByVersion,
+    @Default({}) Map<String, String> enrollmentsByKey,
+    @Default({}) Map<String, Set<String>> attendedBySession,
+    @Default({}) Map<String, Set<String>> pendingAttendanceBySession,
+    @Default({}) Map<String, Map<String, dynamic>> criteriaByVersion,
     TrainingProgress? progress,
+    Map<String, dynamic>? transitionHistory,
   }) = _TrainingState;
 }
 
@@ -19,6 +28,34 @@ abstract class TrainingState with _$TrainingState {
 class TrainingNotifier extends Notifier<TrainingState> {
   @override
   TrainingState build() => const TrainingState();
+
+  // Actualiza el club activo y la lista de programas consultados.
+  void setPrograms(String clubId, List<Map<String, dynamic>> programs) {
+    state = state.copyWith(selectedClubId: clubId, programs: programs);
+  }
+
+  // Cambia la sesión seleccionada en memoria o limpia la selección para crear una nueva.
+  void selectSession(String versionId, String? sessionId) {
+    final updated = Map<String, String>.from(state.selectedSessionIdByVersion);
+    if (sessionId == null) {
+      updated.remove(versionId);
+    } else {
+      updated[versionId] = sessionId;
+    }
+    state = state.copyWith(selectedSessionIdByVersion: updated);
+  }
+
+  // Limpia el último mensaje de error para que no persista al abrir otro modal.
+  void clearError() {
+    if (state.errorMessage != null) {
+      state = state.copyWith(errorMessage: null);
+    }
+  }
+
+  // Limpia el estado temporal cuando cambia la cuenta o el club activo.
+  void resetContext({String? clubId}) {
+    state = TrainingState(selectedClubId: clubId);
+  }
 
   // Crea un programa formativo y su versión inicial para el club.
   Future<Map<String, dynamic>?> createProgram({
@@ -45,7 +82,7 @@ class TrainingNotifier extends Notifier<TrainingState> {
     return result.data;
   }
 
-  // Crea una sesión de capacitación con horario definido.
+  // Crea una sesión de capacitación con horario definido y la selecciona en estado.
   Future<Map<String, dynamic>?> createSession({
     required String versionId,
     required String title,
@@ -59,6 +96,33 @@ class TrainingNotifier extends Notifier<TrainingState> {
       startsAt: startsAt,
       endsAt: endsAt,
     );
+
+    final session = result.data;
+    final sessionId = session?['sessionId'];
+    if (result.isSuccess &&
+        session != null &&
+        sessionId is String &&
+        sessionId.isNotEmpty) {
+      final sessions = Map<String, List<Map<String, dynamic>>>.from(
+        state.sessionsByVersion,
+      );
+      final currentList = List<Map<String, dynamic>>.from(
+        sessions[versionId] ?? const [],
+      )..add(session);
+      sessions[versionId] = currentList;
+
+      final selected = Map<String, String>.from(
+        state.selectedSessionIdByVersion,
+      )..[versionId] = sessionId;
+
+      state = state.copyWith(
+        isLoading: false,
+        sessionsByVersion: sessions,
+        selectedSessionIdByVersion: selected,
+      );
+      return session;
+    }
+
     state = state.copyWith(
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
@@ -66,7 +130,7 @@ class TrainingNotifier extends Notifier<TrainingState> {
     return result.data;
   }
 
-  // Inscribe una membresía en una versión de programa.
+  // Inscribe una membresía en una versión de programa y guarda su identificador.
   Future<Map<String, dynamic>?> createEnrollment({
     required String versionId,
     required String membershipId,
@@ -76,6 +140,17 @@ class TrainingNotifier extends Notifier<TrainingState> {
       versionId: versionId,
       membershipId: membershipId,
     );
+
+    final enrollmentId = result.data?['enrollmentId'];
+    if (result.isSuccess &&
+        enrollmentId is String &&
+        enrollmentId.isNotEmpty) {
+      final enrollments = Map<String, String>.from(state.enrollmentsByKey)
+        ..['$versionId|$membershipId'] = enrollmentId;
+      state = state.copyWith(isLoading: false, enrollmentsByKey: enrollments);
+      return result.data;
+    }
+
     state = state.copyWith(
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
@@ -83,8 +158,9 @@ class TrainingNotifier extends Notifier<TrainingState> {
     return result.data;
   }
 
-  // Cierra o cancela una sesión de capacitación.
+  // Cierra o cancela una sesión de capacitación y actualiza la caché local.
   Future<Map<String, dynamic>?> changeSessionStatus({
+    required String versionId,
     required String sessionId,
     required String status,
   }) async {
@@ -93,6 +169,19 @@ class TrainingNotifier extends Notifier<TrainingState> {
       sessionId: sessionId,
       status: status,
     );
+
+    if (result.isSuccess && result.data != null) {
+      final sessions = Map<String, List<Map<String, dynamic>>>.from(
+        state.sessionsByVersion,
+      );
+      final list = (sessions[versionId] ?? const []).map((item) {
+        return item['sessionId'] == sessionId ? result.data! : item;
+      }).toList();
+      sessions[versionId] = list;
+      state = state.copyWith(isLoading: false, sessionsByVersion: sessions);
+      return result.data;
+    }
+
     state = state.copyWith(
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
@@ -103,6 +192,7 @@ class TrainingNotifier extends Notifier<TrainingState> {
   // Registra o rectifica asistencia de un aspirante a una sesión.
   Future<Map<String, dynamic>?> recordAttendance({
     required String sessionId,
+    required String membershipId,
     required String enrollmentId,
     required String attendanceStatus,
     String? notes,
@@ -114,17 +204,35 @@ class TrainingNotifier extends Notifier<TrainingState> {
       attendanceStatus: attendanceStatus,
       notes: notes,
     );
+
+    final attended = Map<String, Set<String>>.from(state.attendedBySession);
+    final pending = Map<String, Set<String>>.from(
+      state.pendingAttendanceBySession,
+    );
+
+    if (result.isSuccess && result.data != null) {
+      attended[sessionId] = {...(attended[sessionId] ?? const {}), membershipId};
+      pending[sessionId] = {...(pending[sessionId] ?? const {})}
+        ..remove(membershipId);
+      state = state.copyWith(
+        isLoading: false,
+        attendedBySession: attended,
+        pendingAttendanceBySession: pending,
+      );
+      return result.data;
+    }
+
+    pending[sessionId] = {...(pending[sessionId] ?? const {}), membershipId};
     state = state.copyWith(
       isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
+      errorMessage: result.error,
+      pendingAttendanceBySession: pending,
     );
-    return result.data;
+    return null;
   }
 
   // Consulta el progreso factual de asistencia del aspirante.
-  Future<TrainingProgress?> getProgress({
-    required String enrollmentId,
-  }) async {
+  Future<TrainingProgress?> getProgress({required String enrollmentId}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await ref.read(getTrainingProgressUsecaseProvider)(
       enrollmentId: enrollmentId,
@@ -147,6 +255,15 @@ class TrainingNotifier extends Notifier<TrainingState> {
       versionId: versionId,
       criteria: criteria,
     );
+
+    if (result.isSuccess && result.data != null) {
+      final criteriaMap = Map<String, Map<String, dynamic>>.from(
+        state.criteriaByVersion,
+      )..[versionId] = criteria;
+      state = state.copyWith(isLoading: false, criteriaByVersion: criteriaMap);
+      return result.data;
+    }
+
     state = state.copyWith(
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
@@ -209,13 +326,13 @@ class TrainingNotifier extends Notifier<TrainingState> {
     state = state.copyWith(
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
+      transitionHistory: result.data,
     );
     return result.data;
   }
 }
 
 // Proveedor global para el módulo de capacitación.
-final trainingProvider =
-    NotifierProvider<TrainingNotifier, TrainingState>(() {
+final trainingProvider = NotifierProvider<TrainingNotifier, TrainingState>(() {
   return TrainingNotifier();
 });
