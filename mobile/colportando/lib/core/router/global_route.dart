@@ -8,10 +8,12 @@ import 'package:colportando/features/auth/presentation/screens/reset_password_sc
 import 'package:colportando/features/auth/presentation/screens/signin_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/signup_screen.dart';
 import 'package:colportando/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:colportando/features/campaigns/presentation/screens/add_campign_screen.dart';
+import 'package:colportando/features/campaigns/presentation/screens/add_campaign_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/campaigns_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/edit_campign_screen.dart';
+import 'package:colportando/features/groups/presentation/screens/detail_groups_screen.dart';
 import 'package:colportando/features/groups/presentation/screens/groups_screen.dart';
+import 'package:colportando/features/groups/presentation/screens/groups_screens2.dart';
 import 'package:colportando/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/add_participants_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/participants_screen.dart';
@@ -44,6 +46,8 @@ class GlobalRoute {
 
   // Grupos
   static const String groups = "/groups";
+  static const String groups2 = "/groups2";
+  static const String detailGroup = "/detail_group";
 
   // Navegación principal
   static const String mainNavigation = "/main_navigation";
@@ -66,11 +70,25 @@ class GlobalRoute {
     profile: (context) => const ProfileScreen(),
     notifications: (context) => const NotificationScreen(),
     campaign: (context) => const CampaignsScreen(),
-    addCampign: (context) => const AddCampignScreen(),
+    addCampign: (context) => const AddCampaignScreen(),
     editCampign: (context) => const EditCampignScreen(),
-    participants: (context) => const ParticipantsScreen(),
+    participants: (context) {
+      final args =
+          ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
+      return ParticipantsScreen(campaignId: args?['campaignId']);
+    },
     addParticipants: (context) => const AddParticipantsScreen(),
-    groups: (context) => const GroupsScreen(),
+    // groups: (context) => const GroupsScreen(),
+    groups2: (context) {
+      final args =
+          ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
+      return GroupsScreens2(campaignId: args?['campaignId'] ?? '');
+    },
+    detailGroup: (context) {
+      final args =
+          ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
+      return DetailGroupsScreen(groupId: args?['groupId'] ?? '');
+    },
     pruebaWidgets: (context) => const PruebaWidgets(),
   };
 }

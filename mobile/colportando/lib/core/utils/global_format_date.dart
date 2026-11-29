@@ -76,4 +76,16 @@ class GlobalFormatDate {
     if (startDate == null || endDate == null) return false;
     return !endDate.isBefore(startDate);
   }
+
+  // Formatea fecha y hora local como YYYY-MM-DD HH:mm.
+  static String toDateTime(DateTime date) =>
+      '${toApi(date)} '
+      '${date.hour.toString().padLeft(2, '0')}:'
+      '${date.minute.toString().padLeft(2, '0')}';
+
+  // Convierte una fecha ISO del servidor a hora local legible (YYYY-MM-DD HH:mm).
+  static String formatIsoDateTime(Object? value) {
+    final date = value is String ? DateTime.tryParse(value) : null;
+    return date == null ? 'Sin dato' : toDateTime(date.toLocal());
+  }
 }

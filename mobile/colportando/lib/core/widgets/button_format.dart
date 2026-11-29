@@ -1,7 +1,9 @@
 import 'package:colportando/core/constants/strings_constants.dart';
 import 'package:colportando/core/extensions/theme_extensions.dart';
+import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
+import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:flutter/material.dart';
 
@@ -33,6 +35,26 @@ class ButtonFormat {
       icon: isLoading ? const SizedBox.shrink() : icon,
       onPressed: isLoading ? null : () => _formValidate(formKey, onPressed),
       label: isLoading ? const CircularLoading() : TextFormat.body(label),
+    );
+  }
+
+  // Botón de acción destacado para crear o agregar registros en una pantalla.
+  static Widget add({
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return ContainerFormat(
+      onPressed: onPressed,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon.add,
+            AppSpacing.widthSmall,
+            TextFormat.body(label),
+          ],
+        ),
+      ],
     );
   }
 
