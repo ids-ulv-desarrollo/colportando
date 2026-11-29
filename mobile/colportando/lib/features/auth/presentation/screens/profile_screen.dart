@@ -39,10 +39,12 @@ class ProfileScreen extends ConsumerWidget {
   // Sección de un club con su institución, membresía y roles asignados.
   Widget _buildClubSection(WorkspaceClub club) {
     final membership = club.membership;
-    final status = _membershipStatusLabels[membership?["status"]] ??
+    final status =
+        _membershipStatusLabels[membership?["status"]] ??
         membership?["status"]?.toString() ??
         "No especificado";
-    final condition = _memberConditionLabels[membership?["condition"]] ??
+    final condition =
+        _memberConditionLabels[membership?["condition"]] ??
         membership?["condition"]?.toString() ??
         "No especificado";
 
@@ -108,13 +110,6 @@ class ProfileScreen extends ConsumerWidget {
           title: "Cerrar sesión",
           icon: AppIcon.logoutOutlined,
           onPressed: () => _handleSignOut(context, ref),
-        ),
-        AppSpacing.heightMedium,
-        ContainerListTile(
-          title: "Invitar aspirante",
-          icon: AppIcon.person,
-          onPressed: () =>
-              Navigator.pushNamed(context, GlobalRoute.createInvitation),
         ),
       ],
     );

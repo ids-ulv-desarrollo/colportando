@@ -1,4 +1,5 @@
 import 'package:colportando/core/error/result.dart';
+import 'package:colportando/core/network/api_client.dart';
 import 'package:colportando/features/auth/domain/entities/user.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_di.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,11 @@ abstract class AuthState with _$AuthState {
 class AuthNotifier extends Notifier<AuthState> {
   @override
   AuthState build() {
+    final subscription = ref
+        .read(apiClientProvider)
+        .onSessionExpired
+        .listen((_) => state = const AuthState(isInitializing: false));
+    ref.onDispose(subscription.cancel);
     Future.microtask(restoreSession);
     return const AuthState();
   }
@@ -36,10 +42,7 @@ class AuthNotifier extends Notifier<AuthState> {
         user: result.data,
       );
     } else {
-      state = state.copyWith(
-        isInitializing: false,
-        isAuthenticated: false,
-      );
+      state = state.copyWith(isInitializing: false, isAuthenticated: false);
     }
   }
 

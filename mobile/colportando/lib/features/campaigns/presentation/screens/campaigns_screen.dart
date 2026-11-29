@@ -1,11 +1,14 @@
 import 'package:colportando/core/router/global_route.dart';
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_format_date.dart';
+import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
+import 'package:colportando/core/widgets/date_picker_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/filter_chip_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
@@ -27,7 +30,12 @@ class CampaignsScreen extends ConsumerStatefulWidget {
 }
 
 class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
+  final GlobalKey<FormState> _createFormKey = GlobalKey<FormState>();
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _startsOnController = TextEditingController();
+  final TextEditingController _endsOnController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
   String _selectedStateFilter = "Todas";
   String _searchQuery = "";
 
@@ -122,37 +130,198 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         ? currentStatus
         : 'ACTIVE';
 
-    DialogFormat(
-      title: 'Editar estado',
-      content: StatefulBuilder(
-        builder: (context, setDialogState) {
-          return DropdownFormat<String>(
-            labelText: 'Estado',
-            value: selectedStatus,
-            items: const [
-              DropdownMenuItem(value: 'ACTIVE', child: Text('Activa')),
-              DropdownMenuItem(value: 'CLOSED', child: Text('Cerrada')),
-              DropdownMenuItem(value: 'CANCELLED', child: Text('Cancelada')),
+    BottomSheetFormat.content(
+      StatefulBuilder(
+        builder: (context, setSheetState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownFormat<String>(
+                labelText: 'Estado',
+                value: selectedStatus,
+                items: const [
+                  DropdownMenuItem(value: 'ACTIVE', child: Text('Activa')),
+                  DropdownMenuItem(value: 'CLOSED', child: Text('Cerrada')),
+                  DropdownMenuItem(
+                    value: 'CANCELLED',
+                    child: Text('Cancelada'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    setSheetState(() => selectedStatus = value);
+                  }
+                },
+              ),
+              AppSpacing.heightMedium,
+              ButtonFormat.primary(
+                label: 'Guardar',
+                onPressed: () {
+                  Navigator.pop(context);
+                  if (campaignId.isNotEmpty) {
+                    _changeCampaignStatus(campaignId, selectedStatus);
+                  }
+                },
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: 'Cancelar',
+                onPressed: () => Navigator.pop(context),
+              ),
             ],
-            onChanged: (value) {
-              if (value != null) {
-                setDialogState(() => selectedStatus = value);
-              }
-            },
           );
         },
       ),
-      onPressed: () {
-        if (campaignId.isNotEmpty) {
-          _changeCampaignStatus(campaignId, selectedStatus);
-        }
-      },
+      title: 'Editar estado',
+    ).show(context);
+  }
+
+  Future<void> _selectDate(TextEditingController controller) async {
+    final pickedDate = await const DatePickerFormat().show(context);
+
+    if (pickedDate != null) {
+      controller.text = GlobalFormatDate.toView(pickedDate);
+    }
+  }
+
+  Future<void> _handleCreateCampaign() async {
+    final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
+    if (club == null || club.clubId.isEmpty) {
+      SnackBarFormat().show(
+        context,
+        "No se encontró un club asignado para esta cuenta.",
+        isError: true,
+      );
+      return;
+    }
+
+    final startsOn = GlobalFormatDate.toApiFromString(_startsOnController.text);
+    final endsOn = GlobalFormatDate.toApiFromString(_endsOnController.text);
+    if (!GlobalFormatDate.isValidRange(start: startsOn, end: endsOn)) {
+      SnackBarFormat().show(
+        context,
+        "La fecha de fin debe ser posterior a la fecha de inicio.",
+        isError: true,
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final desc = _descController.text.trim();
+    final data = await ref
+        .read(campaignProvider.notifier)
+        .createCampaign(
+          clubId: club.clubId,
+          name: _nameController.text.trim(),
+          startsOn: startsOn,
+          endsOn: endsOn,
+          description: desc.isNotEmpty ? desc : null,
+        );
+    if (!mounted) return;
+
+    final error = ref.read(campaignProvider).errorMessage;
+    if (error != null) {
+      setState(() => _isLoading = false);
+      SnackBarFormat().show(context, error, isError: true);
+    } else if (data != null) {
+      SnackBarFormat().show(context, "Campaña creada exitosamente");
+      await _getCampaigns();
+    } else {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _showCreateCampaignDialog() {
+    _nameController.clear();
+    _startsOnController.clear();
+    _endsOnController.clear();
+    _descController.clear();
+
+    BottomSheetFormat.content(
+      Form(
+        key: _createFormKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InputTextFormart(
+              controller: _nameController,
+              prefixIcon: AppIcon.campana,
+              labelText: 'Nombre de la campaña',
+              hintText: 'Ej. Campaña Verano 2026',
+              maxLength: 180,
+              validator: GlobalValidator.validateRequired,
+            ),
+            AppSpacing.heightMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: InputTextFormart(
+                    controller: _startsOnController,
+                    labelText: 'Inicio',
+                    hintText: 'Ej. 01/06/2026',
+                    maxLength: 15,
+                    validator: GlobalValidator.validateRequired,
+                    suffixIcon: ButtonFormat.icon(
+                      icon: AppIcon.calendar,
+                      onPressed: () => _selectDate(_startsOnController),
+                    ),
+                  ),
+                ),
+                AppSpacing.widthSmall,
+                Expanded(
+                  child: InputTextFormart(
+                    controller: _endsOnController,
+                    labelText: 'Fin',
+                    hintText: 'Ej. 01/08/2026',
+                    maxLength: 15,
+                    validator: GlobalValidator.validateRequired,
+                    suffixIcon: ButtonFormat.icon(
+                      icon: AppIcon.calendar,
+                      onPressed: () => _selectDate(_endsOnController),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _descController,
+              prefixIcon: AppIcon.edit,
+              labelText: 'Descripción (opcional)',
+              hintText: 'Descripción de la campaña',
+              maxLines: 3,
+              maxLength: 200,
+            ),
+            AppSpacing.heightMedium,
+            ButtonFormat.primary(
+              label: 'Crear campaña',
+              formKey: _createFormKey,
+              onPressed: () {
+                Navigator.pop(context);
+                _handleCreateCampaign();
+              },
+            ),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Cancelar',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+      title: 'Crear campaña',
     ).show(context);
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _nameController.dispose();
+    _startsOnController.dispose();
+    _endsOnController.dispose();
+    _descController.dispose();
     super.dispose();
   }
 
@@ -164,7 +333,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
       final matchesState =
           _selectedStateFilter == "Todas" ||
           (_selectedStateFilter == "Activa" && status == "ACTIVE") ||
-          (_searchController == "Proxima" && status == "PLANNED") ||
+          (_selectedStateFilter == "Proxima" && status == "PLANNED") ||
           (_selectedStateFilter == "Cerrada" && status == "CLOSED") ||
           (_selectedStateFilter == "Cancelada" && status == "CANCELLED");
       final matchesSearch = _searchQuery.isEmpty || name.contains(_searchQuery);
@@ -176,19 +345,24 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
   @override
   Widget build(BuildContext context) {
     final filteredList = _filteredCampaigns;
+    final activeClub = ref
+        .watch(workspaceProvider)
+        .workspace
+        ?.clubs
+        .firstOrNull;
+    final canManage = RoleNavigationConfig.isManagementRole(activeClub);
 
     return ScaffoldFormat(
       titleAppBar: "Campañas",
       isLoading: _isLoading,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 80),
-        child: FloatingActionButton(
-          onPressed: () => Navigator.pushNamed(context, GlobalRoute.addCampign),
-          elevation: 50,
-          child: AppIcon.add,
-        ),
-      ),
       children: [
+        if (canManage) ...[
+          ButtonFormat.add(
+            label: 'Crear campaña',
+            onPressed: _showCreateCampaignDialog,
+          ),
+          AppSpacing.heightMedium,
+        ],
         // Buscador por nombre
         InputTextFormart(
           controller: _searchController,
@@ -231,7 +405,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         // Lista de campañas filtradas
         ListViewFormat(
           emptyMessage: _searchQuery.isEmpty
-              ? "No hay participantes en esta categoría"
+              ? "No hay campañas en esta categoría"
               : "No se encontraron resultados para '$_searchQuery'",
           itemCount: filteredList.length,
           itemBuilder: (context, index) {
@@ -243,13 +417,14 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
                   Row(
                     children: [
                       Expanded(child: TextFormat.subtitle(campaign['name'])),
-                      ButtonFormat.icon(
-                        icon: AppIcon.edit,
-                        onPressed: () {
-                          Navigator.pop(context);
-                          _showChangeStatusDialog(campaign);
-                        },
-                      ),
+                      if (canManage)
+                        ButtonFormat.icon(
+                          icon: AppIcon.edit,
+                          onPressed: () {
+                            Navigator.pop(context);
+                            _showChangeStatusDialog(campaign);
+                          },
+                        ),
                     ],
                   ),
                   AppSpacing.heightMedium,
@@ -283,23 +458,36 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
                       ButtonFormat.primary(
                         label: "Ver grupos",
                         icon: AppIcon.grupos,
-                        onPressed: () => Navigator.pushNamed(
-                          context,
-                          GlobalRoute.groups2,
-                          arguments: {
-                            'campaignId': campaign['campaignId']?.toString() ?? '',
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(
+                            context,
+                            GlobalRoute.groups2,
+                            arguments: {
+                              'campaignId':
+                                  campaign['campaignId']?.toString() ?? '',
+                            },
+                          );
+                        },
+                      ),
+                      if (canManage) ...[
+                        AppSpacing.heightMedium,
+                        ButtonFormat.secondary(
+                          label: "Ver participantes",
+                          icon: AppIcon.participaciones,
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.pushNamed(
+                              context,
+                              GlobalRoute.participants,
+                              arguments: {
+                                'campaignId':
+                                    campaign['campaignId']?.toString() ?? '',
+                              },
+                            );
                           },
                         ),
-                      ),
-                      AppSpacing.heightMedium,
-                      ButtonFormat.secondary(
-                        label: "Ver participantes",
-                        icon: AppIcon.participaciones,
-                        onPressed: () => Navigator.pushNamed(
-                          context,
-                          GlobalRoute.participants,
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ],

@@ -2,6 +2,7 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
+import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
@@ -36,28 +37,49 @@ class _DetailPartipantsScreenState extends State<DetailPartipantsScreen> {
         ButtonFormat.icon(
           icon: AppIcon.edit,
           onPressed: () {
-            DialogFormat(
-              title: "Editar participación",
-              content: DropdownFormat<String>(
-                labelText: "Estado",
-                hintText: 'Selecciona una opción',
-                value: _selectedStatus,
-                onChanged: (value) {
-                  setState(() => _selectedStatus = value);
-                },
-                validator: GlobalValidator.validateRequired,
-                items: const [
-                  DropdownMenuItem(value: 'Aceptado', child: Text('Aceptado')),
-                  DropdownMenuItem(
-                    value: 'Rechazado',
-                    child: Text('Rechazado'),
-                  ),
-                ],
+            BottomSheetFormat.content(
+              StatefulBuilder(
+                builder: (sheetContext, setSheetState) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownFormat<String>(
+                      labelText: "Estado",
+                      hintText: 'Selecciona una opción',
+                      value: _selectedStatus,
+                      onChanged: (value) {
+                        setState(() => _selectedStatus = value);
+                        setSheetState(() {});
+                      },
+                      validator: GlobalValidator.validateRequired,
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'Aceptado',
+                          child: Text('Aceptado'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Rechazado',
+                          child: Text('Rechazado'),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.heightMedium,
+                    ButtonFormat.primary(
+                      label: 'Guardar',
+                      onPressed: () {
+                        SnackBarFormat().show(context, "Participante eliminado");
+                        Navigator.pop(sheetContext);
+                      },
+                    ),
+                    AppSpacing.heightSmall,
+                    ButtonFormat.secondary(
+                      label: 'Cancelar',
+                      onPressed: () => Navigator.pop(sheetContext),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () {
-                SnackBarFormat().show(context, "Participante eliminado");
-                Navigator.pop(context);
-              },
+              title: "Editar participación",
             ).show(context);
           },
         ),

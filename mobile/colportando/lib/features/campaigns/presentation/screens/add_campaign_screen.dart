@@ -13,14 +13,14 @@ import 'package:colportando/features/workspace/presentation/riverpod/workspace_r
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AddCampignScreen extends ConsumerStatefulWidget {
-  const AddCampignScreen({super.key});
+class AddCampaignScreen extends ConsumerStatefulWidget {
+  const AddCampaignScreen({super.key});
 
   @override
-  ConsumerState<AddCampignScreen> createState() => _AddCampignScreenState();
+  ConsumerState<AddCampaignScreen> createState() => _AddCampaignScreenState();
 }
 
-class _AddCampignScreenState extends ConsumerState<AddCampignScreen> {
+class _AddCampaignScreenState extends ConsumerState<AddCampaignScreen> {
   final TextEditingController _cpNameController = TextEditingController();
   final TextEditingController _cpStartsOnController = TextEditingController();
   final TextEditingController _cpEndsOnController = TextEditingController();
@@ -80,10 +80,7 @@ class _AddCampignScreenState extends ConsumerState<AddCampignScreen> {
   }
 
   Future<void> _selectDate(TextEditingController controller) async {
-    final pickedDate = await DatePickerFormat(
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2030),
-    ).show(context);
+    final pickedDate = await const DatePickerFormat().show(context);
 
     if (pickedDate != null) {
       controller.text = GlobalFormatDate.toView(pickedDate);
@@ -158,8 +155,9 @@ class _AddCampignScreenState extends ConsumerState<AddCampignScreen> {
         InputTextFormart(
           controller: _cpDescController,
           prefixIcon: AppIcon.edit,
-          labelText: "Descripción",
+          labelText: "Descripción (opcional)",
           hintText: "Descripción de la campaña",
+          maxLines: 3,
           maxLength: 200,
         ),
         AppSpacing.heightMedium,

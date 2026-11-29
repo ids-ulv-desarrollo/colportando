@@ -1,22 +1,21 @@
 import 'package:colportando/core/router/global_route.dart';
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/container_format.dart';
+import 'package:colportando/core/widgets/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-//import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
-import 'package:colportando/features/groups/presentation/riverpod/groups_riverpod.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Pantalla de grupos operativos de la campaña.
 class GroupsScreens2 extends ConsumerStatefulWidget {
   final String campaignId;
   const GroupsScreens2({super.key, required this.campaignId});
@@ -26,13 +25,14 @@ class GroupsScreens2 extends ConsumerStatefulWidget {
 }
 
 class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _groupNameController = TextEditingController();
   final TextEditingController _groupDescController = TextEditingController();
   final GlobalKey<FormState> _dialogFormKey = GlobalKey<FormState>();
-  bool _isLoading = false;
   final TextEditingController _searchController = TextEditingController();
+  bool _isLoading = false;
   String _searchQuery = '';
+  String _resolvedCampaignId = '';
+  List<Map<String, dynamic>> _allGroups = [];
 
   @override
   void dispose() {
@@ -41,8 +41,6 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
     _groupDescController.dispose();
     super.dispose();
   }
-
-  List<Map<String, dynamic>> _allGroups = [];
 
   Future<void> _getGroups() async {
     setState(() => _isLoading = true);
@@ -58,7 +56,10 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
         }
         return;
       }
-      String? campaignId = widget.campaignId;
+
+      String campaignId = _resolvedCampaignId.isNotEmpty
+          ? _resolvedCampaignId
+          : widget.campaignId;
       if (campaignId.isEmpty) {
         final campaignData = await ref
             .read(workspaceProvider.notifier)
@@ -66,10 +67,10 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
 
         final campaigns = campaignData?['items'] as List<dynamic>?;
         if (campaigns != null && campaigns.isNotEmpty) {
-          campaignId = campaigns.first['campaignId']?.toString();
+          campaignId = campaigns.first['campaignId']?.toString() ?? '';
         }
       }
-      if (campaignId == null || campaignId.isEmpty) {
+      if (campaignId.isEmpty) {
         if (mounted) {
           SnackBarFormat().show(
             context,
@@ -79,12 +80,12 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
         }
         return;
       }
+      _resolvedCampaignId = campaignId;
 
-      // consultar los grupos
       final groupsData = await ref
           .read(workspaceProvider.notifier)
           .listCampaignGroups(campaignId: campaignId);
-      if (groupsData != null && groupsData['items'] is List) {
+      if (groupsData != null && groupsData['items'] is List && mounted) {
         setState(() {
           _allGroups = List<Map<String, dynamic>>.from(groupsData['items']);
         });
@@ -105,7 +106,10 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
   }
 
   Future<void> _handleCreateGroup() async {
-    if (widget.campaignId.isEmpty) {
+    final campaignId = _resolvedCampaignId.isNotEmpty
+        ? _resolvedCampaignId
+        : widget.campaignId;
+    if (campaignId.isEmpty) {
       if (mounted) {
         SnackBarFormat().show(
           context,
@@ -119,12 +123,13 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
     final result = await ref
         .read(campaignProvider.notifier)
         .createCampaignGroup(
-          campaignId: widget.campaignId,
+          campaignId: campaignId,
           name: _groupNameController.text.trim(),
           description: _groupDescController.text.trim().isNotEmpty
               ? _groupDescController.text.trim()
               : null,
         );
+    if (!mounted) return;
 
     final error = ref.read(campaignProvider).errorMessage;
     if (error != null) {
@@ -140,13 +145,13 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
   @override
   void initState() {
     super.initState();
-
+    _resolvedCampaignId = widget.campaignId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _getGroups();
     });
   }
 
-  // filtar grupos
+  // Filtra grupos por nombre.
   List<Map<String, dynamic>> get _filteredGroups {
     if (_searchQuery.isEmpty) return _allGroups;
     return _allGroups.where((group) {
@@ -158,59 +163,70 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
   @override
   Widget build(BuildContext context) {
     final filteredList = _filteredGroups;
+    final activeClub = ref
+        .watch(workspaceProvider)
+        .workspace
+        ?.clubs
+        .firstOrNull;
+    final canManage = RoleNavigationConfig.isManagementRole(activeClub);
+
     return ScaffoldFormat(
       titleAppBar: "Grupos",
-      formKey: _formKey,
       isLoading: _isLoading,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 80),
-        child: FloatingActionButton(
-          child: AppIcon.add,
-          onPressed: () {
-            _groupNameController.clear();
-            _groupDescController.clear();
-
-            DialogFormat(
-              formKey: _dialogFormKey,
-              title: 'Crear grupo',
-              content: StatefulBuilder(
-                builder: (dialogContext, setDialogState) {
-                  return Form(
-                    key: _dialogFormKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        InputTextFormart(
-                          controller: _groupNameController,
-                          labelText: 'Nombre del grupo',
-                          hintText: 'Ej. Grupo Alpha',
-                          maxLength: 30,
-                          prefixIcon: AppIcon.grupos,
-                          validator: GlobalValidator.validateRequired,
-                        ),
-                        AppSpacing.heightMedium,
-                        InputTextFormart(
-                          controller: _groupDescController,
-                          labelText: 'Descripción',
-                          hintText: 'Ej. Descripción del grupo',
-                          maxLength: 100, //prefixIcon: AppIcon.grupos,
-                          validator: GlobalValidator.validateRequired,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              onPressed: () {
-                _handleCreateGroup();
-              },
-            ).show(context);
-          },
-        ),
-      ),
       children: [
-        ContainerFormat(children: [TextFormat.body("Hello")]),
-        AppSpacing.heightMedium,
+        if (canManage) ...[
+          ButtonFormat.add(
+            label: 'Crear grupo',
+            onPressed: () {
+              _groupNameController.clear();
+              _groupDescController.clear();
+
+              BottomSheetFormat.content(
+                Form(
+                  key: _dialogFormKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      InputTextFormart(
+                        controller: _groupNameController,
+                        labelText: 'Nombre del grupo',
+                        hintText: 'Ej. Grupo Alpha',
+                        maxLength: 30,
+                        prefixIcon: AppIcon.grupos,
+                        validator: GlobalValidator.validateRequired,
+                      ),
+                      AppSpacing.heightMedium,
+                      InputTextFormart(
+                        controller: _groupDescController,
+                        labelText: 'Descripción (opcional)',
+                        maxLines: 3,
+                        hintText: 'Ej. Descripción del grupo',
+                        maxLength: 100,
+                      ),
+                      AppSpacing.heightMedium,
+                      ButtonFormat.primary(
+                        label: 'Crear grupo',
+                        formKey: _dialogFormKey,
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _handleCreateGroup();
+                        },
+                      ),
+                      AppSpacing.heightSmall,
+                      ButtonFormat.secondary(
+                        label: 'Cancelar',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+                title: 'Crear grupo',
+              ).show(context);
+            },
+          ),
+          AppSpacing.heightMedium,
+        ],
         InputTextFormart(
           controller: _searchController,
           hintText: 'Buscar grupo',
@@ -225,7 +241,7 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
         AppSpacing.heightMedium,
         ListViewFormat(
           emptyMessage: _searchQuery.isEmpty
-              ? "No hay grupos en este campaña"
+              ? "No hay grupos en esta campaña"
               : "No se encontraron resultados para '$_searchQuery'",
           itemCount: filteredList.length,
           itemBuilder: (context, index) {
@@ -234,8 +250,15 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
               title: group['name'] ?? 'Sin nombre',
               subtitle:
                   "Participantes: ${group['participantCount'] ?? 0} · Campos: ${group['fieldCount'] ?? 0}",
-              onPressed: () =>
-                  Navigator.pushNamed(context, GlobalRoute.detailCampign),
+              onPressed: () {
+                final groupId = group['groupId']?.toString() ?? '';
+                if (groupId.isEmpty) return;
+                Navigator.pushNamed(
+                  context,
+                  GlobalRoute.detailGroup,
+                  arguments: {'groupId': groupId},
+                ).then((_) => _getGroups());
+              },
             );
           },
         ),
