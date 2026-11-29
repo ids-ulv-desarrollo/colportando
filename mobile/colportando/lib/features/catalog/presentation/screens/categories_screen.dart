@@ -12,7 +12,7 @@ import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/Materials/domain/entities/material_category.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/books_riverpod.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/categories_riverpod.dart';
-import 'package:colportando/features/Materials/presentation/screens/create_category_form.dart';
+import 'package:colportando/features/catalog/presentation/widgets/create_category_form.dart';
 import 'package:colportando/features/Materials/presentation/screens/detail_category_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,15 +41,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
     return ScaffoldFormat(
       titleAppBar: 'Categorías',
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Agregar categoría',
-        onPressed: () => BottomSheetFormat.content(
-          CreateCategoryForm(availableBooks: availableBooks),
-          title: 'Nueva categoría',
-        ).show(context),
-        child: AppIcon.add,
-      ),
       children: [
+        ButtonFormat.add(
+          label: 'Agregar categoría',
+          onPressed: () => BottomSheetFormat.content(
+            CreateCategoryForm(availableBooks: availableBooks),
+            title: 'Nueva categoría',
+          ).show(context),
+        ),
+        AppSpacing.heightMedium,
         InputTextFormart(
           hintText: 'Buscar categoría',
           onChanged: (value) => setState(() => _search = value.trim()),

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/dialog_format.dart';
 import 'package:colportando/core/widgets/file_upload_format.dart';
@@ -10,7 +11,6 @@ import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
-import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,9 +30,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
   final _categoryController = TextEditingController();
   final _resourcePaths = <String>[];
   String? _coverPath;
-  String? _errorMessage;
   bool _isBonus = false;
-  bool _isSaving = false;
   int _descriptionWordCount = 0;
 
   @override
@@ -45,8 +43,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
   }
 
   Future<void> _save() async {
-    if (_isSaving) return;
-    setState(() => _errorMessage = null);
+    if (ref.read(catalogProvider).isLoading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_categoryController.text.trim().isEmpty) {
       final withoutCategory = await _confirm(
@@ -61,46 +58,31 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
     );
     if (!confirmed || !mounted) return;
 
-    final workspace = ref.read(workspaceProvider).workspace;
-    final clubId = workspace == null || workspace.clubs.isEmpty
-        ? null
-        : workspace.clubs.first.clubId;
-    if (clubId == null || clubId.isEmpty) {
-      const error = 'No se encontró un club asignado para esta cuenta.';
-      setState(() {
-        _errorMessage = error;
-      });
-      SnackBarFormat().show(context, error, isError: true);
-      return;
-    }
+    final clubId = GlobalProvider.activeClubId(context, ref);
+    if (clubId == null) return;
 
-    setState(() => _isSaving = true);
-    Map<String, dynamic>? material;
-    try {
-      material = await ref
-          .read(catalogProvider.notifier)
-          .createMaterial(
-            clubId: clubId,
-            code: _codeController.text.trim(),
-            name: _nameController.text.trim(),
-            description: _descriptionController.text.trim().isEmpty
-                ? null
-                : _descriptionController.text.trim(),
-            category: _categoryController.text.trim().isEmpty
-                ? null
-                : _categoryController.text.trim(),
-          );
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
+    final material = await ref
+        .read(catalogProvider.notifier)
+        .createMaterial(
+          clubId: clubId,
+          code: _codeController.text.trim(),
+          name: _nameController.text.trim(),
+          description: _descriptionController.text.trim().isEmpty
+              ? null
+              : _descriptionController.text.trim(),
+          category: _categoryController.text.trim().isEmpty
+              ? null
+              : _categoryController.text.trim(),
+        );
     if (!mounted) return;
 
     if (material == null) {
-      final error =
-          ref.read(catalogProvider).errorMessage ??
-          'No se pudo crear el material.';
-      setState(() => _errorMessage = error);
-      SnackBarFormat().show(context, error, isError: true);
+      SnackBarFormat().show(
+        context,
+        ref.read(catalogProvider).errorMessage ??
+            'No se pudo crear el material.',
+        isError: true,
+      );
       return;
     }
 
@@ -123,7 +105,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
     var confirmed = false;
     await DialogFormat(
       title: title,
-      content: Text(message),
+      content: TextFormat.body(message),
       onPressed: () => confirmed = true,
     ).show(context);
     return confirmed;
@@ -131,6 +113,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = ref.watch(catalogProvider.select((s) => s.isLoading));
     return Form(
       key: _formKey,
       child: Column(
@@ -222,12 +205,6 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
           ),
           if (_categoryController.text.isEmpty)
             TextFormat.bodySecondary('La categoría es opcional.'),
-          if (_errorMessage != null)
-            TextFormat.bodySecondary(
-              _errorMessage!,
-              color: AppColor.error,
-              fontWeight: FontWeight.w700,
-            ),
           AppSpacing.heightMedium,
           FileUploadFormat(
             label: 'Agregar recurso',
@@ -268,15 +245,15 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
           for (final path in _resourcePaths)
             ListTile(
               dense: true,
-              title: Text(path.split(Platform.pathSeparator).last),
-              trailing: IconButton(
+              title: TextFormat.body(path.split(Platform.pathSeparator).last),
+              trailing: ButtonFormat.icon(
                 icon: AppIcon.cancel,
                 onPressed: () => setState(() => _resourcePaths.remove(path)),
               ),
             ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Bonificable'),
+            title: TextFormat.body('Bonificable'),
             value: _isBonus,
             onChanged: (value) => setState(() => _isBonus = value),
           ),
@@ -284,7 +261,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             label: 'Crear libro',
             formKey: _formKey,
             onPressed: _save,
-            isLoading: _isSaving,
+            isLoading: isLoading,
           ),
           ButtonFormat.secondary(label: 'Cancelar', onPressed: _cancel),
         ],
