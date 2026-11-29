@@ -4,15 +4,13 @@ import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/dialog_format.dart';
 import 'package:colportando/core/widgets/file_upload_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
-import 'package:colportando/features/Materials/presentation/riverpod/books_riverpod.dart';
-import 'package:colportando/features/Materials/presentation/riverpod/categories_riverpod.dart';
-import 'package:colportando/features/Materials/presentation/screens/create_category_form.dart';
+import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +24,7 @@ class CreateBookForm extends ConsumerStatefulWidget {
 
 class _CreateBookFormState extends ConsumerState<CreateBookForm> {
   final _formKey = GlobalKey<FormState>();
+  final _codeController = TextEditingController();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _categoryController = TextEditingController();
@@ -33,10 +32,12 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
   String? _coverPath;
   String? _errorMessage;
   bool _isBonus = false;
+  bool _isSaving = false;
   int _descriptionWordCount = 0;
 
   @override
   void dispose() {
+    _codeController.dispose();
     _nameController.dispose();
     _descriptionController.dispose();
     _categoryController.dispose();
@@ -44,6 +45,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
   }
 
   Future<void> _save() async {
+    if (_isSaving) return;
     setState(() => _errorMessage = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_categoryController.text.trim().isEmpty) {
@@ -59,49 +61,50 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
     );
     if (!confirmed || !mounted) return;
 
-    final book = ref
-        .read(booksProvider.notifier)
-        .createBook(
-          name: _nameController.text,
-          description: _descriptionController.text,
-          category: _categoryController.text,
-          coverPath: _coverPath,
-          resourcePaths: _resourcePaths,
-          isBonus: _isBonus,
-        );
-    if (book == null) {
-      setState(() => _errorMessage = 'Ya existe un libro con ese nombre.');
+    final workspace = ref.read(workspaceProvider).workspace;
+    final clubId = workspace == null || workspace.clubs.isEmpty
+        ? null
+        : workspace.clubs.first.clubId;
+    if (clubId == null || clubId.isEmpty) {
+      const error = 'No se encontró un club asignado para esta cuenta.';
+      setState(() {
+        _errorMessage = error;
+      });
+      SnackBarFormat().show(context, error, isError: true);
       return;
     }
 
-    final categories = ref.read(categoriesProvider);
-    if (_categoryController.text.trim().isNotEmpty) {
-      final categoryName = _categoryController.text.trim();
-      final existingCategory = categories.where(
-        (category) => category.name.toLowerCase() == categoryName.toLowerCase(),
-      );
-      if (existingCategory.isNotEmpty) {
-        final category = existingCategory.first;
-        final uniqueBookIds = {...category.bookIds, book.name}.toList();
-        ref
-            .read(categoriesProvider.notifier)
-            .updateCategory(
-              originalCategory: category,
-              name: category.name,
-              description: category.description,
-              bookIds: uniqueBookIds,
-            );
-      } else {
-        ref
-            .read(categoriesProvider.notifier)
-            .createCategory(
-              name: categoryName,
-              description: '',
-              bookIds: [book.name],
-            );
-      }
+    setState(() => _isSaving = true);
+    Map<String, dynamic>? material;
+    try {
+      material = await ref
+          .read(catalogProvider.notifier)
+          .createMaterial(
+            clubId: clubId,
+            code: _codeController.text.trim(),
+            name: _nameController.text.trim(),
+            description: _descriptionController.text.trim().isEmpty
+                ? null
+                : _descriptionController.text.trim(),
+            category: _categoryController.text.trim().isEmpty
+                ? null
+                : _categoryController.text.trim(),
+          );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-    SnackBarFormat().show(context, 'Libro creado correctamente');
+    if (!mounted) return;
+
+    if (material == null) {
+      final error =
+          ref.read(catalogProvider).errorMessage ??
+          'No se pudo crear el material.';
+      setState(() => _errorMessage = error);
+      SnackBarFormat().show(context, error, isError: true);
+      return;
+    }
+
+    SnackBarFormat().show(context, 'Material creado correctamente');
     Navigator.pop(context, true);
   }
 
@@ -126,117 +129,8 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
     return confirmed;
   }
 
-  Future<void> _selectCategory() async {
-    var search = '';
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (_, setSheetState) {
-          final categories = ref
-              .watch(categoriesProvider)
-              .where(
-                (category) =>
-                    category.name.toLowerCase().contains(search.toLowerCase()),
-              )
-              .toList();
-          return SafeArea(
-            child: Padding(
-              padding: AppSpacing.paddingMedium,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.65,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormat.subtitle('Seleccionar categoría'),
-                    AppSpacing.heightMedium,
-                    InputTextFormart(
-                      hintText: 'Buscar categoría',
-                      onChanged: (value) =>
-                          setSheetState(() => search = value.trim()),
-                      maxLength: 50,
-                      prefixIcon: AppIcon.search,
-                    ),
-                    AppSpacing.heightMedium,
-                    if (categories.isEmpty)
-                      Expanded(
-                        child: Center(
-                          child: TextFormat.bodySecondary(
-                            'No hay categorías que coincidan.',
-                          ),
-                        ),
-                      )
-                    else
-                      Flexible(
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: [
-                            for (final category in categories)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: AppIcon.categoria,
-                                title: Text(category.name),
-                                subtitle: Text(
-                                  '${category.bookCount} libros incluidos',
-                                ),
-                                trailing:
-                                    _categoryController.text == category.name
-                                    ? const Icon(Icons.check_circle)
-                                    : AppIcon.arrowRight,
-                                onTap: () =>
-                                    Navigator.pop(sheetContext, category.name),
-                              ),
-                          ],
-                        ),
-                      ),
-                    AppSpacing.heightMedium,
-                    ButtonFormat.secondary(
-                      label: 'Crear categoría',
-                      onPressed: () async {
-                        Navigator.pop(sheetContext);
-                        final bookName = _nameController.text.trim();
-                        final createdName = await BottomSheetFormat.content(
-                          CreateCategoryForm(
-                            availableBooks: bookName.isEmpty
-                                ? const []
-                                : [bookName],
-                            initialSelected: bookName.isEmpty
-                                ? const <String>{}
-                                : {bookName},
-                          ),
-                          title: 'Nueva categoría',
-                        ).show<String>(context);
-                        if (createdName != null && mounted) {
-                          setState(() {
-                            _categoryController.text = createdName;
-                            _errorMessage = null;
-                          });
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    if (selected != null && mounted) {
-      setState(() {
-        _categoryController.text = selected;
-        _errorMessage = null;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final books = ref.watch(booksProvider);
     return Form(
       key: _formKey,
       child: Column(
@@ -273,13 +167,18 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             validator: (value) {
               final name = value?.trim() ?? '';
               if (name.isEmpty) return 'Escribe el título del libro';
-              if (books.any(
-                (book) => book.name.toLowerCase() == name.toLowerCase(),
-              )) {
-                return 'Ya existe un libro con ese título';
-              }
               return null;
             },
+          ),
+          AppSpacing.heightMedium,
+          InputTextFormart(
+            labelText: 'Código del material',
+            hintText: 'Ej. LIB-001',
+            controller: _codeController,
+            maxLength: 50,
+            validator: (value) => value?.trim().isEmpty ?? true
+                ? 'Escribe el código del material'
+                : null,
           ),
           AppSpacing.heightMedium,
           InputTextFormart(
@@ -288,8 +187,8 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             controller: _descriptionController,
             maxLength: 500,
             maxLines: 3,
-            inputFormatters: [
-              const WordLimitTextInputFormatter(
+            inputFormatters: const [
+              WordLimitTextInputFormatter(
                 maxWords: TextFormat.descriptionWordLimit,
               ),
             ],
@@ -315,14 +214,11 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             ),
           ),
           AppSpacing.heightMedium,
-          OutlinedButton.icon(
-            onPressed: _selectCategory,
-            icon: AppIcon.categoria,
-            label: Text(
-              _categoryController.text.isEmpty
-                  ? 'Seleccionar categoría'
-                  : _categoryController.text,
-            ),
+          InputTextFormart(
+            labelText: 'Categoría',
+            hintText: 'Escribe la categoría (opcional)',
+            controller: _categoryController,
+            maxLength: 50,
           ),
           if (_categoryController.text.isEmpty)
             TextFormat.bodySecondary('La categoría es opcional.'),
@@ -388,6 +284,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             label: 'Crear libro',
             formKey: _formKey,
             onPressed: _save,
+            isLoading: _isSaving,
           ),
           ButtonFormat.secondary(label: 'Cancelar', onPressed: _cancel),
         ],
