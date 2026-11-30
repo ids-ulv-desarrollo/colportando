@@ -1,6 +1,8 @@
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
+import 'package:colportando/core/utils/global_labels.dart';
+import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
 import 'package:colportando/core/widgets/date_picker_format.dart';
@@ -43,6 +45,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
   final _selectedMaterialIds = <String>{};
   final _addedMaterialIds = <String>{};
   final _priceControllers = <String, TextEditingController>{};
+  final _bonusEligibleById = <String, bool>{};
   final _sourceItemsById = <String, Map<String, dynamic>>{};
   static const _currencies = ['MXN', 'USD', 'EUR', 'COP', 'GTQ'];
   String _selectedCurrency = 'MXN';
@@ -74,6 +77,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
           continue;
         }
         _sourceItemsById[id] = item;
+        _bonusEligibleById[id] = item['bonusEligible'] == true;
         _materials.add(
           CatalogMaterial(
             materialId: id,
@@ -108,20 +112,9 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
     setState(() => _isLoadingMaterials = true);
     List<CatalogMaterial>? materials;
     try {
-      final allMaterials = <CatalogMaterial>[];
-      var page = 1;
-      while (true) {
-        final pageMaterials = await ref
-            .read(catalogProvider.notifier)
-            .listClubMaterials(clubId: widget.clubId, page: page, pageSize: 25);
-        if (pageMaterials == null) break;
-        allMaterials.addAll(pageMaterials);
-        if (pageMaterials.length < 25) {
-          materials = allMaterials;
-          break;
-        }
-        page++;
-      }
+      materials = await ref
+          .read(catalogProvider.notifier)
+          .listAllClubMaterials(clubId: widget.clubId);
     } finally {
       if (mounted) setState(() => _isLoadingMaterials = false);
     }
@@ -211,7 +204,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
             catalogId: _createdCatalogId!,
             materialId: materialId,
             listPrice: _normalizedPrice(materialId),
-            bonusEligible: sourceItem?['bonusEligible'] as bool?,
+            bonusEligible: _bonusEligibleById[materialId] ?? false,
             validFrom: sourceItem?['validFrom']?.toString(),
             validTo: sourceItem?['validTo']?.toString(),
           );
@@ -253,13 +246,11 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
 
   bool _validateSelectedPrices() {
     for (final materialId in _selectedMaterialIds) {
-      final price = double.tryParse(_normalizedPrice(materialId));
-      if (price == null || !price.isFinite || price <= 0) {
-        SnackBarFormat().show(
-          context,
-          'Escribe un precio mayor a cero para cada libro seleccionado.',
-          isError: true,
-        );
+      final error = GlobalValidator.validateBookPrice(
+        _normalizedPrice(materialId),
+      );
+      if (error != null) {
+        SnackBarFormat().show(context, error, isError: true);
         return false;
       }
     }
@@ -302,6 +293,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
 
   Future<void> _selectMaterials() async {
     final selected = Set<String>.from(_selectedMaterialIds);
+    final bonusEligibleById = Map<String, bool>.of(_bonusEligibleById);
     var confirmed = false;
     await DialogFormat(
       title: 'Libros del catálogo',
@@ -335,7 +327,13 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
                             Padding(
                               padding: AppSpacing.paddingSymetric16_0,
                               child: InputTextFormart(
-                                labelText: 'Precio del libro',
+                                labelText:
+                                    'Precio del libro ($_selectedCurrency)',
+                                prefixIcon: TextFormat.body(
+                                  GlobalLabels.currencySymbol(
+                                    _selectedCurrency,
+                                  ),
+                                ),
                                 hintText: 'Ej. 120.00',
                                 controller: _priceControllers.putIfAbsent(
                                   material.materialId,
@@ -346,7 +344,19 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
                                       decimal: true,
                                     ),
                                 maxLength: 12,
+                                validator: GlobalValidator.validateBookPrice,
                               ),
+                            ),
+                          if (selected.contains(material.materialId))
+                            CheckboxListTile(
+                              value:
+                                  bonusEligibleById[material.materialId] ??
+                                  false,
+                              title: TextFormat.body('Bonificable'),
+                              onChanged: (value) => setDialogState(() {
+                                bonusEligibleById[material.materialId] =
+                                    value ?? false;
+                              }),
                             ),
                         ],
                       ),
@@ -362,6 +372,9 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
         _selectedMaterialIds
           ..clear()
           ..addAll(selected);
+        _bonusEligibleById
+          ..clear()
+          ..addAll(bonusEligibleById);
       });
     }
   }
@@ -490,7 +503,8 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
                     .name,
               ),
               subtitle: TextFormat.label(
-                'Precio: ${_priceControllers[materialId]?.text ?? ''}',
+                'Precio: ${_priceControllers[materialId]?.text ?? ''} · '
+                '${_bonusEligibleById[materialId] == true ? 'Bonificable' : 'Sin bonificación'}',
               ),
             ),
           AppSpacing.heightMedium,

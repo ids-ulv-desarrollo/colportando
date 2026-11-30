@@ -225,6 +225,25 @@ class CatalogNotifier extends Notifier<CatalogState> {
     }
   }
 
+  Future<List<CatalogMaterial>?> listAllClubMaterials({
+    required String clubId,
+  }) async {
+    const pageSize = 25;
+    final materialsById = <String, CatalogMaterial>{};
+    for (var page = 1; ; page++) {
+      final materials = await listClubMaterials(
+        clubId: clubId,
+        page: page,
+        pageSize: pageSize,
+      );
+      if (materials == null) return null;
+      for (final material in materials) {
+        materialsById[material.materialId] = material;
+      }
+      if (materials.length < pageSize) return materialsById.values.toList();
+    }
+  }
+
   // Lista el historial de materiales asignados a la cuenta actualmente autenticada.
   Future<List<CatalogAcquisition>?> listMyAcquisitions({
     int page = 1,
