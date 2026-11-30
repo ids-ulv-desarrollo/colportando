@@ -69,7 +69,7 @@ class ButtonFormat {
       builder: (context) {
         return TextButton(
           style: TextButton.styleFrom(
-            minimumSize: const Size(double.infinity, 45),
+            minimumSize: const Size(0, 45),
           ),
           onPressed: isLoading ? null : () => _formValidate(formKey, onPressed),
           child: isLoading
