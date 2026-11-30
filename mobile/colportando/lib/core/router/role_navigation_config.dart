@@ -117,6 +117,18 @@ class RoleNavigationConfig {
   static bool isManagementRole(WorkspaceClub? club) =>
       resolveRole(club).isManagement;
 
+  // Indica si el usuario puede administrar programas, sesiones y criterios de capacitación.
+  static bool canManageTrainings(WorkspaceClub? club) {
+    final role = resolveRole(club);
+    return role == AppRole.clubAdmin || role == AppRole.trainingCoordinator;
+  }
+
+  // Indica si el usuario puede administrar libros, categorías y catálogos del club.
+  static bool canManageCatalog(WorkspaceClub? club) {
+    final role = resolveRole(club);
+    return role == AppRole.clubAdmin || role == AppRole.campaignManager;
+  }
+
   // Devuelve la configuración de barra inferior y drawer según el club activo.
   static RoleNavigationConfig fromClub(WorkspaceClub? club) {
     return switch (resolveRole(club)) {
@@ -142,28 +154,28 @@ class RoleNavigationConfig {
         screen: ParticipantsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.calendar,
-        label: 'Agenda',
-        screen: AgendaScreen(),
-      ),
-    ],
-    drawer: [
-      _NavOption(
         icon: AppIcon.capacitaciones,
         label: 'Capacitaciones',
         screen: TrainingsScreen(),
       ),
-      _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
+    ],
+    drawer: [
+      // _NavOption(
+      //   icon: AppIcon.capacitaciones,
+      //   label: 'Capacitaciones',
+      //   screen: TrainingsScreen(),
+      // ),
+      // _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
       _NavOption(
         icon: AppIcon.apelaciones,
         label: 'Apelaciones',
         screen: AppealsScreen(),
       ),
-      _NavOption(
-        icon: AppIcon.depositos,
-        label: 'Depósitos',
-        screen: DepositsScreen(),
-      ),
+      // _NavOption(
+      //   icon: AppIcon.depositos,
+      //   label: 'Depósitos',
+      //   screen: DepositsScreen(),
+      // ),
       _NavOption(
         icon: AppIcon.catalogo,
         label: 'Catálogo',
@@ -184,11 +196,11 @@ class RoleNavigationConfig {
         label: 'Participantes',
         screen: ParticipantsScreen(),
       ),
-      _NavOption(
-        icon: AppIcon.calendar,
-        label: 'Agenda',
-        screen: AgendaScreen(),
-      ),
+      // _NavOption(
+      //   icon: AppIcon.calendar,
+      //   label: 'Agenda',
+      //   screen: AgendaScreen(),
+      // ),
     ],
     drawer: [
       _NavOption(
@@ -229,16 +241,16 @@ class RoleNavigationConfig {
         label: 'Catálogo',
         screen: CatalogScreen(),
       ),
-      _NavOption(
-        icon: AppIcon.depositos,
-        label: 'Depósitos',
-        screen: DepositsScreen(),
-      ),
-      _NavOption(
-        icon: AppIcon.credito,
-        label: 'Créditos',
-        screen: CreditsScreen(),
-      ),
+      // _NavOption(
+      //   icon: AppIcon.depositos,
+      //   label: 'Depósitos',
+      //   screen: DepositsScreen(),
+      // ),
+      // _NavOption(
+      //   icon: AppIcon.credito,
+      //   label: 'Créditos',
+      //   screen: CreditsScreen(),
+      // ),
       // TEMPORAL (pruebas): Comentar esta línea cuando Backend habilite participationId para Colportor.
       _NavOption(
         icon: AppIcon.apelaciones,
