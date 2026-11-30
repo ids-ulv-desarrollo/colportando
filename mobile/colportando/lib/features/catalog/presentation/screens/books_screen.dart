@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/book_card_format.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
@@ -81,6 +81,9 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
     });
 
     final workspaceState = ref.watch(workspaceProvider);
+    final canManage = RoleNavigationConfig.canManageCatalog(
+      workspaceState.workspace?.clubs.firstOrNull,
+    );
     final catalogState = ref.watch(catalogProvider);
     final isLoading = catalogState.isLoading;
     final materials = _filteredMaterials(_materials);
@@ -89,17 +92,19 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
       titleAppBar: 'Libros',
       onRefresh: _loadMaterials,
       children: [
-        ButtonFormat.add(
-          label: 'Agregar libro',
-          onPressed: () async {
-            final created = await BottomSheetFormat.content(
-              const CreateBookForm(),
-              title: 'Nuevo libro',
-            ).show<bool>(context);
-            if (created == true) _loadMaterials();
-          },
-        ),
-        AppSpacing.heightMedium,
+        if (canManage) ...[
+          ButtonFormat.add(
+            label: 'Agregar libro',
+            onPressed: () async {
+              final created = await BottomSheetFormat.content(
+                const CreateBookForm(),
+                title: 'Nuevo libro',
+              ).show<bool>(context);
+              if (created == true) _loadMaterials();
+            },
+          ),
+          AppSpacing.heightMedium,
+        ],
         InputTextFormart(
           hintText: 'Buscar libro',
           onChanged: (value) {
@@ -243,14 +248,19 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
       return;
     }
 
-    final clubId = GlobalProvider.activeClubId(context, ref);
-    if (clubId == null) {
+    final clubId = workspaceState.workspace?.clubs.firstOrNull?.clubId;
+    if (clubId == null || clubId.isEmpty) {
       if (mounted) {
         setState(() {
           _clubId = null;
           _materials.clear();
           _hasMore = false;
         });
+        SnackBarFormat().show(
+          context,
+          'No se encontró un club asignado para esta cuenta.',
+          isError: true,
+        );
       }
       return;
     }

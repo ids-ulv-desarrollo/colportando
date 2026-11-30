@@ -44,6 +44,22 @@ class CampaignCatalog extends Equatable {
     this.items = const [],
   });
 
+  // Filtra los materiales del catálogo con precio vigente en la fecha indicada.
+  List<Map<String, dynamic>> availableItemsAt(DateTime acquiredAt) {
+    return items.where((item) {
+      if ((item['catalogItemId']?.toString() ?? '').isEmpty) return false;
+      if ((item['listPrice']?.toString() ?? '').isEmpty) return false;
+      final validFrom = DateTime.tryParse(item['validFrom']?.toString() ?? '');
+      final validToText = item['validTo']?.toString() ?? '';
+      final validTo = DateTime.tryParse(validToText);
+      final endsAt = validToText.length == 10
+          ? validTo?.add(const Duration(days: 1))
+          : validTo;
+      return (validFrom == null || !acquiredAt.isBefore(validFrom)) &&
+          (endsAt == null || acquiredAt.isBefore(endsAt));
+    }).toList();
+  }
+
   @override
   List<Object?> get props => [
     catalogId,

@@ -1,3 +1,4 @@
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
@@ -14,6 +15,7 @@ import 'package:colportando/features/Materials/presentation/riverpod/books_river
 import 'package:colportando/features/Materials/presentation/riverpod/categories_riverpod.dart';
 import 'package:colportando/features/catalog/presentation/widgets/create_category_form.dart';
 import 'package:colportando/features/Materials/presentation/screens/detail_category_form.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,6 +35,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final canManage = RoleNavigationConfig.canManageCatalog(
+      ref.watch(workspaceProvider).workspace?.clubs.firstOrNull,
+    );
     final categories = _filteredCategories(ref.watch(categoriesProvider));
     final availableBooks = {
       ...widget.availableBooks,
@@ -42,14 +47,16 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Categorías',
       children: [
-        ButtonFormat.add(
-          label: 'Agregar categoría',
-          onPressed: () => BottomSheetFormat.content(
-            CreateCategoryForm(availableBooks: availableBooks),
-            title: 'Nueva categoría',
-          ).show(context),
-        ),
-        AppSpacing.heightMedium,
+        if (canManage) ...[
+          ButtonFormat.add(
+            label: 'Agregar categoría',
+            onPressed: () => BottomSheetFormat.content(
+              CreateCategoryForm(availableBooks: availableBooks),
+              title: 'Nueva categoría',
+            ).show(context),
+          ),
+          AppSpacing.heightMedium,
+        ],
         InputTextFormart(
           hintText: 'Buscar categoría',
           onChanged: (value) => setState(() => _search = value.trim()),

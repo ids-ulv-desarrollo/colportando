@@ -12,6 +12,7 @@ import 'package:colportando/features/catalog/presentation/riverpod/catalog_river
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Formulario modal para agregar un material del club a un catálogo en borrador.
 class AddCatalogItemForm extends ConsumerStatefulWidget {
   final String clubId;
   final CampaignCatalog catalog;
@@ -33,10 +34,8 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
   final _priceController = TextEditingController();
   List<CatalogMaterial>? _materials;
   String? _materialId;
-  String? _errorMessage;
   bool _bonusEligible = false;
-  bool _isLoading = true;
-  bool _isSaving = false;
+  bool _isLoadingMaterials = true;
 
   @override
   void initState() {
@@ -53,7 +52,7 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
   }
 
   Future<void> _loadMaterials() async {
-    setState(() => _isLoading = true);
+    setState(() => _isLoadingMaterials = true);
     final materials = await ref
         .read(catalogProvider.notifier)
         .listAllClubMaterials(clubId: widget.clubId);
@@ -63,23 +62,18 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
         .map((item) => item['materialId']?.toString())
         .toSet();
     setState(() {
-      _isLoading = false;
+      _isLoadingMaterials = false;
       _materials = materials
           ?.where((material) => !includedIds.contains(material.materialId))
           .toList();
-      _errorMessage = materials == null
-          ? ref.read(catalogProvider).errorMessage ??
-                'No se pudieron cargar los materiales del club.'
-          : null;
     });
   }
 
   Future<void> _save() async {
-    if (_isSaving || !(_formKey.currentState?.validate() ?? false)) return;
-    setState(() {
-      _isSaving = true;
-      _errorMessage = null;
-    });
+    if (ref.read(catalogProvider).isLoading ||
+        !(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
 
     final onAdded = widget.onAdded;
     final result = await ref
@@ -95,23 +89,23 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
         Navigator.pop(context);
       }
       onAdded();
-      return;
     }
-    if (!mounted) return;
-    setState(() {
-      _isSaving = false;
-      _errorMessage =
-          ref.read(catalogProvider).errorMessage ??
-          'No se pudo agregar el material al catálogo.';
-    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final catalogState = ref.watch(catalogProvider);
+    final isSaving = catalogState.isLoading && !_isLoadingMaterials;
+    final errorMessage = catalogState.errorMessage;
     final materials = _materials;
-    if (_isLoading) return const Center(child: CircularLoading());
+
+    if (_isLoadingMaterials) return const Center(child: CircularLoading());
     if (materials == null) {
-      return ErrorHttpFormat(message: _errorMessage!, onRetry: _loadMaterials);
+      return ErrorHttpFormat(
+        message:
+            errorMessage ?? 'No se pudieron cargar los materiales del club.',
+        onRetry: _loadMaterials,
+      );
     }
     if (materials.isEmpty) {
       return TextFormat.body('No hay materiales disponibles para agregar.');
@@ -135,7 +129,7 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
             ],
             validator: (value) =>
                 value == null ? 'Selecciona un material' : null,
-            onChanged: _isSaving
+            onChanged: isSaving
                 ? null
                 : (value) => setState(() => _materialId = value),
           ),
@@ -155,18 +149,18 @@ class _AddCatalogItemFormState extends ConsumerState<AddCatalogItemForm> {
             title: TextFormat.body('Bonificable'),
             contentPadding: EdgeInsets.zero,
             value: _bonusEligible,
-            onChanged: _isSaving
+            onChanged: isSaving
                 ? null
                 : (value) => setState(() => _bonusEligible = value ?? false),
           ),
-          if (_errorMessage != null) ...[
-            ErrorHttpFormat(message: _errorMessage!),
+          if (errorMessage != null) ...[
+            ErrorHttpFormat(message: errorMessage),
             AppSpacing.heightMedium,
           ],
           ButtonFormat.primary(
             label: 'Agregar material',
             onPressed: _save,
-            isLoading: _isSaving,
+            isLoading: isSaving,
           ),
         ],
       ),

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/dialog_format.dart';
 import 'package:colportando/core/widgets/file_upload_format.dart';
@@ -11,6 +10,7 @@ import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,8 +58,20 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
     );
     if (!confirmed || !mounted) return;
 
-    final clubId = GlobalProvider.activeClubId(context, ref);
-    if (clubId == null) return;
+    final clubId = ref
+        .read(workspaceProvider)
+        .workspace
+        ?.clubs
+        .firstOrNull
+        ?.clubId;
+    if (clubId == null || clubId.isEmpty) {
+      SnackBarFormat().show(
+        context,
+        'No se encontró un club asignado para esta cuenta.',
+        isError: true,
+      );
+      return;
+    }
 
     final material = await ref
         .read(catalogProvider.notifier)
