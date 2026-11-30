@@ -93,11 +93,35 @@ class _LogoFormart extends StatelessWidget {
             Scaffold.maybeOf(context)?.closeDrawer();
             onTap?.call();
           },
-          child: CircleAvatar(
-            radius: 36,
-            backgroundColor: context.colorScheme.surface,
-            foregroundColor: context.colorScheme.onSurface,
-            child: AppIcon.person,
+          child: Stack(
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: context.colorScheme.surface,
+                foregroundColor: context.colorScheme.onSurface,
+                child: AppIcon.person,
+              ),
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: context.colorScheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: context.colorScheme.background,
+                      width: 2,
+                    ),
+                  ),
+                  child: const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: FittedBox(child: AppIcon.edit),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

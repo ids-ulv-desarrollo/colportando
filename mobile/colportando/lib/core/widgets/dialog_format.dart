@@ -17,9 +17,13 @@ class DialogFormat extends StatelessWidget {
     this.isLoading = false,
   });
 
-  // Muestra el diálogo en pantalla y retorna el resultado al cerrarse.
+  // Muestra el diálogo bloqueando el cierre al tocar fuera de él.
   Future<T?> show<T>(BuildContext context) {
-    return showDialog<T>(context: context, builder: (_) => this);
+    return showDialog<T>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => this,
+    );
   }
 
   @override

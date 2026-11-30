@@ -2,14 +2,7 @@ import 'package:colportando/core/constants/strings_constants.dart';
 import 'package:flutter/material.dart';
 
 class DatePickerFormat extends StatelessWidget {
-  final DateTime firstDate;
-  final DateTime lastDate;
-
-  const DatePickerFormat({
-    super.key,
-    required this.firstDate,
-    required this.lastDate,
-  });
+  const DatePickerFormat({super.key});
 
   // Muestra el selector de fecha y retorna la fecha seleccionada.
   Future<DateTime?> show(BuildContext context) {
@@ -19,13 +12,16 @@ class DatePickerFormat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final minDate = DateTime(2000);
+    final maxDate = DateTime(2050);
+
     return DatePickerDialog(
       // Evita error si la fecha actual está fuera del rango.
-      initialDate: now.isAfter(lastDate)
-          ? lastDate
-          : (now.isBefore(firstDate) ? firstDate : now),
-      firstDate: firstDate,
-      lastDate: lastDate,
+      initialDate: now.isAfter(maxDate)
+          ? maxDate
+          : (now.isBefore(minDate) ? minDate : now),
+      firstDate: minDate,
+      lastDate: maxDate,
       helpText: "Seleccionar fecha",
       cancelText: StringsConstants.cancel,
       confirmText: StringsConstants.confirm,

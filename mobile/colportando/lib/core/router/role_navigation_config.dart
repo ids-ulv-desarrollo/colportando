@@ -1,161 +1,333 @@
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/widgets/bottom_bar_format.dart';
 import 'package:colportando/core/widgets/drawer_format.dart';
+import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/agenda_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/appeals_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/campaigns_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/fields_screen.dart';
-import 'package:colportando/features/campaigns/presentation/screens/participations_screen.dart';
-import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/credits/presentation/screens/credits_screen.dart';
 import 'package:colportando/features/deposits/presentation/screens/deposits_screen.dart';
-import 'package:colportando/features/participants/presentation/screens/groups_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/participants_screen.dart';
 import 'package:colportando/features/sales/presentation/screens/payments_screen.dart';
 import 'package:colportando/features/sales/presentation/screens/sales_screen.dart';
 import 'package:colportando/features/trainings/presentation/screens/trainings_screen.dart';
+import 'package:colportando/features/workspace/domain/entities/workspace.dart';
 import 'package:colportando/prueba_widgets.dart';
 import 'package:flutter/material.dart';
 
-// Configuración de navegación para barra inferior, drawer y pantallas según el rol.
+// Roles y condiciones reales devueltos por el backend en workspace/context.
+enum AppRole {
+  clubAdmin(isManagement: true),
+  campaignManager(isManagement: true),
+  trainingCoordinator(isManagement: true),
+  associate(isManagement: false),
+  colportor(isManagement: false),
+  aspirant(isManagement: false);
+
+  final bool isManagement;
+
+  const AppRole({required this.isManagement});
+
+  // Mapeo oficial de códigos de rol del backend.
+  static const Map<String, AppRole> _byCode = {
+    'CLUB_ADMIN': AppRole.clubAdmin,
+    'INSTITUTION_ADMIN': AppRole.clubAdmin,
+    'PLATFORM_ADMIN': AppRole.clubAdmin,
+    'CAMPAIGN_MANAGER': AppRole.campaignManager,
+    'TRAINING_COORDINATOR': AppRole.trainingCoordinator,
+  };
+
+  // Prioridad cuando una cuenta tiene más de un rol asignado.
+  static const List<AppRole> _priority = [
+    AppRole.clubAdmin,
+    AppRole.campaignManager,
+    AppRole.trainingCoordinator,
+  ];
+
+  // Convierte un código de rol del backend en un valor tipado de AppRole.
+  static AppRole? fromCode(String? code) =>
+      code == null ? null : _byCode[code.toUpperCase()];
+}
+
+// Opción individual que empareja icono, etiqueta y pantalla destino.
+class _NavOption {
+  final Widget icon;
+  final String label;
+  final Widget screen;
+
+  const _NavOption({
+    required this.icon,
+    required this.label,
+    required this.screen,
+  });
+}
+
+// Configuración centralizada de navegación para barra inferior y drawer por rol.
 class RoleNavigationConfig {
-  RoleNavigationConfig._();
+  final List<_NavOption> _bottom;
+  final List<_NavOption> _drawer;
 
-  // Elementos de la barra inferior (BottomBar).
-  static List<BottomBarItem> getItems(String? role) {
-    switch (role?.toLowerCase()) {
-      case "directiva":
-        return const [
-          BottomBarItem(icon: AppIcon.home, label: "Inicio"),
-          BottomBarItem(icon: AppIcon.asociados, label: "Asociados"),
-          BottomBarItem(icon: AppIcon.calendar, label: "Agenda"),
-        ];
+  const RoleNavigationConfig._({
+    required List<_NavOption> bottom,
+    required List<_NavOption> drawer,
+  }) : _bottom = bottom,
+       _drawer = drawer;
 
-      case "colportor":
-        return const [
-          BottomBarItem(icon: AppIcon.home, label: "Inicio"),
-          BottomBarItem(icon: AppIcon.ventas, label: "Ventas"),
-          BottomBarItem(icon: AppIcon.catalogo, label: "Catálogo"),
-        ];
+  List<BottomBarItem> get bottomItems => [
+    for (final option in _bottom)
+      BottomBarItem(icon: option.icon, label: option.label),
+  ];
 
-      case "asociado":
-        return const [
-          BottomBarItem(icon: AppIcon.home, label: "Inicio"),
-          BottomBarItem(icon: AppIcon.person, label: "Colportores"),
-          BottomBarItem(icon: AppIcon.campos, label: "Campo"),
-        ];
+  List<Widget> get bottomScreens => [
+    for (final option in _bottom) option.screen,
+  ];
 
-      default:
-        return const [
-          BottomBarItem(icon: AppIcon.home, label: "Inicio"),
-          BottomBarItem(icon: AppIcon.catalogo, label: "Catálogo"),
-          BottomBarItem(icon: AppIcon.capacitaciones, label: "Capacitación"),
-        ];
+  List<DrawerItem> get drawerItems => [
+    for (final option in _drawer)
+      DrawerItem(icon: option.icon, label: option.label),
+  ];
+
+  List<Widget> get drawerScreens => [
+    for (final option in _drawer) option.screen,
+  ];
+
+  // Resuelve el rol efectivo del usuario a partir del club activo.
+  static AppRole resolveRole(WorkspaceClub? club) {
+    if (club == null) return AppRole.aspirant;
+
+    final assignedRoles = {
+      for (final role in club.roles) ?AppRole.fromCode(role['code'] as String?),
+    };
+    for (final candidate in AppRole._priority) {
+      if (assignedRoles.contains(candidate)) return candidate;
     }
+
+    if (club.associateGroupIds.isNotEmpty) return AppRole.associate;
+
+    final condition = (club.membership?['condition'] as String?)?.toUpperCase();
+    if (condition == 'COLPORTOR') return AppRole.colportor;
+
+    return AppRole.aspirant;
   }
 
-  // Pantallas asignadas a la barra inferior.
-  static List<Widget> getScreens(String? role) {
-    switch (role?.toLowerCase()) {
-      case "directiva":
-        return const [CampaignsScreen(), ParticipantsScreen(), AgendaScreen()];
+  // Indica si el usuario tiene algún rol administrativo en el club o institución.
+  static bool isManagementRole(WorkspaceClub? club) =>
+      resolveRole(club).isManagement;
 
-      case "colportor":
-        return const [CampaignsScreen(), SalesScreen(), CatalogScreen()];
-
-      case "asociado":
-        return const [CampaignsScreen(), ParticipantsScreen(), FieldsScreen()];
-
-      default:
-        return const [WaitingRoleScreen(), CatalogScreen(), TrainingsScreen()];
-    }
+  // Indica si el usuario puede administrar programas, sesiones y criterios de capacitación.
+  static bool canManageTrainings(WorkspaceClub? club) {
+    final role = resolveRole(club);
+    return role == AppRole.clubAdmin || role == AppRole.trainingCoordinator;
   }
 
-  // Opciones del Drawer sin repetir las que ya están en la barra inferior.
-  static List<DrawerItem> getDrawerItems(BuildContext context, String? role) {
-    switch (role?.toLowerCase()) {
-      case "directiva":
-        return const [
-          DrawerItem(icon: AppIcon.person, label: "Colportores"),
-          DrawerItem(icon: AppIcon.grupos, label: "Grupos"),
-          DrawerItem(icon: AppIcon.participaciones, label: "Participaciones"),
-          DrawerItem(icon: AppIcon.campana, label: "Campaña"),
-          DrawerItem(icon: AppIcon.capacitaciones, label: "Capacitaciones"),
-          DrawerItem(icon: AppIcon.campos, label: "Campos"),
-          DrawerItem(icon: AppIcon.apelaciones, label: "Apelaciones"),
-          DrawerItem(icon: AppIcon.depositos, label: "Depósitos"),
-          DrawerItem(icon: AppIcon.catalogo, label: "Catálogo"),
-        ];
-
-      case "colportor":
-        return const [
-          DrawerItem(icon: AppIcon.participaciones, label: "Mi Participación"),
-          DrawerItem(icon: AppIcon.adquisiciones, label: "Mis solicitudes"),
-          DrawerItem(icon: AppIcon.depositos, label: "Depósitos"),
-          DrawerItem(icon: AppIcon.pagos, label: "Pagos"),
-          DrawerItem(icon: AppIcon.credito, label: "Crédito"),
-          DrawerItem(icon: AppIcon.adquisiciones, label: "Adquisiciones"),
-          DrawerItem(icon: AppIcon.capacitaciones, label: "Capacitaciones"),
-          DrawerItem(icon: AppIcon.apelaciones, label: "Apelaciones"),
-        ];
-
-      case "asociado":
-        return const [
-          DrawerItem(icon: AppIcon.participaciones, label: "Mi Participación"),
-          DrawerItem(icon: AppIcon.adquisiciones, label: "Adquisiciones"),
-          DrawerItem(icon: AppIcon.catalogo, label: "Catálogo"),
-          DrawerItem(icon: AppIcon.depositos, label: "Depósitos"),
-          DrawerItem(icon: AppIcon.credito, label: "Créditos"),
-        ];
-
-      default:
-        return const [
-          DrawerItem(icon: AppIcon.cancel, label: "Widgets prueba"),
-        ];
-    }
+  // Indica si el usuario puede administrar libros, categorías y catálogos del club.
+  static bool canManageCatalog(WorkspaceClub? club) {
+    final role = resolveRole(club);
+    return role == AppRole.clubAdmin || role == AppRole.campaignManager;
   }
 
-  // Pantallas correspondientes a cada opción del Drawer.
-  static List<Widget> getDrawerScreens(String? role) {
-    switch (role?.toLowerCase()) {
-      case "directiva":
-        return const [
-          ParticipantsScreen(),
-          GroupsScreen(),
-          ParticipationsScreen(),
-          CampaignsScreen(),
-          TrainingsScreen(),
-          FieldsScreen(),
-          AppealsScreen(),
-          DepositsScreen(),
-          CatalogScreen(),
-        ];
-
-      case "colportor":
-        return const [
-          ParticipationsScreen(),
-          AcquisitionsScreen(),
-          DepositsScreen(),
-          PaymentsScreen(),
-          CreditsScreen(),
-          AcquisitionsScreen(),
-          TrainingsScreen(),
-          AppealsScreen(),
-        ];
-
-      case "asociado":
-        return const [
-          ParticipationsScreen(),
-          AcquisitionsScreen(),
-          CatalogScreen(),
-          DepositsScreen(),
-          CreditsScreen(),
-        ];
-
-      default:
-        return const [PruebaWidgets()];
-    }
+  // Devuelve la configuración de barra inferior y drawer según el club activo.
+  static RoleNavigationConfig fromClub(WorkspaceClub? club) {
+    return switch (resolveRole(club)) {
+      AppRole.clubAdmin || AppRole.campaignManager => _directiva,
+      AppRole.trainingCoordinator => _trainingCoordinator,
+      AppRole.associate => _associate,
+      AppRole.colportor => _colportor,
+      AppRole.aspirant => _aspirant,
+    };
   }
+
+  static const _directiva = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.campana,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      // _NavOption(icon: AppIcon.grupos, label: 'Grupos', screen: GroupsScreen()),
+      _NavOption(
+        icon: AppIcon.person,
+        label: 'Participantes',
+        screen: ParticipantsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.capacitaciones,
+        label: 'Capacitaciones',
+        screen: TrainingsScreen(),
+      ),
+    ],
+    drawer: [
+      // _NavOption(
+      //   icon: AppIcon.capacitaciones,
+      //   label: 'Capacitaciones',
+      //   screen: TrainingsScreen(),
+      // ),
+      // _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
+      _NavOption(
+        icon: AppIcon.apelaciones,
+        label: 'Apelaciones',
+        screen: AppealsScreen(),
+      ),
+      // _NavOption(
+      //   icon: AppIcon.depositos,
+      //   label: 'Depósitos',
+      //   screen: DepositsScreen(),
+      // ),
+      _NavOption(
+        icon: AppIcon.catalogo,
+        label: 'Catálogo',
+        screen: CatalogScreen(),
+      ),
+    ],
+  );
+
+  static const _trainingCoordinator = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.capacitaciones,
+        label: 'Capacitación',
+        screen: TrainingsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.person,
+        label: 'Participantes',
+        screen: ParticipantsScreen(),
+      ),
+      // _NavOption(
+      //   icon: AppIcon.calendar,
+      //   label: 'Agenda',
+      //   screen: AgendaScreen(),
+      // ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.campana,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.catalogo,
+        label: 'Catálogo',
+        screen: CatalogScreen(),
+      ),
+    ],
+  );
+
+  static const _associate = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.person,
+        label: 'Colportores',
+        screen: ParticipantsScreen(),
+      ),
+      _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
+      _NavOption(
+        icon: AppIcon.adquisiciones,
+        label: 'Pedidos',
+        screen: AcquisitionsScreen(),
+      ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.campana,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.catalogo,
+        label: 'Catálogo',
+        screen: CatalogScreen(),
+      ),
+      // _NavOption(
+      //   icon: AppIcon.depositos,
+      //   label: 'Depósitos',
+      //   screen: DepositsScreen(),
+      // ),
+      // _NavOption(
+      //   icon: AppIcon.credito,
+      //   label: 'Créditos',
+      //   screen: CreditsScreen(),
+      // ),
+      // TEMPORAL (pruebas): Comentar esta línea cuando Backend habilite participationId para Colportor.
+      _NavOption(
+        icon: AppIcon.apelaciones,
+        label: 'Apelaciones',
+        screen: AppealsScreen(),
+      ),
+    ],
+  );
+
+  static const _colportor = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(icon: AppIcon.ventas, label: 'Ventas', screen: SalesScreen()),
+      _NavOption(icon: AppIcon.pagos, label: 'Pagos', screen: PaymentsScreen()),
+      _NavOption(
+        icon: AppIcon.catalogo,
+        label: 'Catálogo',
+        screen: CatalogScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.adquisiciones,
+        label: 'Pedidos',
+        screen: AcquisitionsScreen(),
+      ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.campana,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.depositos,
+        label: 'Depósitos',
+        screen: DepositsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.credito,
+        label: 'Créditos',
+        screen: CreditsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.capacitaciones,
+        label: 'Capacitaciones',
+        screen: TrainingsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.apelaciones,
+        label: 'Apelaciones',
+        screen: AppealsScreen(),
+      ),
+    ],
+  );
+
+  static const _aspirant = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.home,
+        label: 'Inicio',
+        screen: WaitingRoleScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.capacitaciones,
+        label: 'Capacitación',
+        screen: TrainingsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.catalogo,
+        label: 'Catálogo',
+        screen: CatalogScreen(),
+      ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.cancel,
+        label: 'Widgets prueba',
+        screen: PruebaWidgets(),
+      ),
+    ],
+  );
 }

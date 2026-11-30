@@ -1,57 +1,44 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-// Administra el almacenamiento cifrado de la sesión del usuario mediante Android Keystore / iOS Keychain.
+// Administra el almacenamiento cifrado del refresh token mediante Android Keystore / iOS Keychain.
 class SecureStorage {
-  static const String _tokenKey = 'auth_token';
-  static const String _userDataKey = 'auth_user_data';
+  static const String _refreshTokenKey = 'colportando.auth.refresh_token';
 
-  // Configura el backend nativo de cifrado para Android e iOS.
+  // Mantiene el access token únicamente en memoria RAM durante la sesión.
+  static String? accessToken;
+
   static const FlutterSecureStorage _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
 
-  // Guarda el token de autenticación de forma cifrada.
-  static Future<bool> saveToken(String token) => _write(_tokenKey, token);
-
-  // Obtiene el token de autenticación almacenado, o null si no existe o no se pudo leer.
-  static Future<String?> getToken() => _read(_tokenKey);
-
-  // Guarda los datos del usuario serializados en formato JSON.
-  static Future<bool> saveUserData(String jsonUserData) =>
-      _write(_userDataKey, jsonUserData);
-
-  // Obtiene los datos del usuario almacenados, o null si no existen o no se pudieron leer.
-  static Future<String?> getUserData() => _read(_userDataKey);
-
-  // Elimina toda la información de sesión almacenada.
-  static Future<void> clearSession() async {
+  // Lee el refresh token almacenado, o null si no existe.
+  static Future<String?> readRefreshToken() async {
     try {
-      await _storage.deleteAll();
+      return await _storage.read(key: _refreshTokenKey);
     } catch (error) {
-      debugPrint('Error al limpiar la sesión: $error');
-    }
-  }
-
-  // Escribe un valor cifrado; nunca lanza excepciones hacia el llamador.
-  static Future<bool> _write(String key, String value) async {
-    try {
-      await _storage.write(key: key, value: value);
-      return true;
-    } catch (error) {
-      debugPrint('Error al escribir "$key": $error');
-      return false;
-    }
-  }
-
-  // Lee un valor cifrado; devuelve null ante cualquier fallo.
-  static Future<String?> _read(String key) async {
-    try {
-      return await _storage.read(key: key);
-    } catch (error) {
-      debugPrint('Error al leer "$key": $error');
+      debugPrint('Error al leer refresh token: $error');
       return null;
+    }
+  }
+
+  // Guarda el refresh token de forma cifrada.
+  static Future<void> writeRefreshToken(String token) async {
+    try {
+      await _storage.write(key: _refreshTokenKey, value: token);
+    } catch (error) {
+      debugPrint('Error al guardar refresh token: $error');
+    }
+  }
+
+  // Elimina el refresh token almacenado y limpia el access token en RAM.
+  static Future<void> clearRefreshToken() async {
+    accessToken = null;
+    try {
+      await _storage.delete(key: _refreshTokenKey);
+    } catch (error) {
+      debugPrint('Error al eliminar refresh token: $error');
     }
   }
 }

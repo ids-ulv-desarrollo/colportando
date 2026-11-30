@@ -18,6 +18,7 @@ class GlobalTheme {
     ),
 
     colorScheme: const ColorScheme.light(
+      background: AppColor.background,
       // Para componentes y acciones principales.
       primary: AppColor.primary,
       // Para texto e íconos sobre componentes y acciones principales.
@@ -51,8 +52,8 @@ class GlobalTheme {
       // Configuraciones generales del DatePicker.
       backgroundColor: AppColor.white,
       // Botones Cancelar y Confirmar.
-      cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.white),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.white),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.black),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: AppColor.black),
       headerBackgroundColor: AppColor.secondary,
       headerForegroundColor: AppColor.white,
 
@@ -273,6 +274,7 @@ class GlobalTheme {
     ),
 
     colorScheme: const ColorScheme.dark(
+      background: AppColor.backgroundDark,
       // Para componentes y acciones principales.
       primary: AppColor.primary,
       // Para texto e íconos sobre componentes y acciones principales.

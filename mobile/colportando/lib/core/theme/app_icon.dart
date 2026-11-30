@@ -1,5 +1,6 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class AppIcon {
@@ -27,6 +28,7 @@ class AppIcon {
   static const Widget notifications = HugeIcon(
     icon: HugeIcons.strokeRoundedNotification01,
   );
+  static const Widget phone = HugeIcon(icon: HugeIcons.strokeRoundedPhoneCall);
 
   // Iconos por ubicar
   static const Widget calendar = HugeIcon(
@@ -34,7 +36,7 @@ class AppIcon {
   );
   static const Widget search = HugeIcon(icon: HugeIcons.strokeRoundedSearch01);
   static const Widget cancel = HugeIcon(icon: HugeIcons.strokeRoundedCancel01);
-  static const Widget edit = HugeIcon(icon: HugeIcons.strokeRoundedEdit02);
+  static const Widget edit = HugeIcon(icon: HugeIcons.strokeRoundedEdit03);
 
   // Operaciones y multimedia
   static const Widget add = HugeIcon(icon: HugeIcons.strokeRoundedPlusSign);
@@ -42,6 +44,7 @@ class AppIcon {
   static const Widget upload = HugeIcon(icon: HugeIcons.strokeRoundedUpload01);
   static const Widget file = HugeIcon(icon: HugeIcons.strokeRoundedFile01);
   static const Widget camera = HugeIcon(icon: HugeIcons.strokeRoundedCamera01);
+  static const Widget document = HugeIcon(icon: HugeIcons.strokeRoundedFile02);
 
   // Perfil
   static const Widget lockOutline = HugeIcon(
@@ -63,10 +66,16 @@ class AppIcon {
     icon: HugeIcons.strokeRoundedTickDouble01,
   );
 
-  // Icono de menú desplegable de depósitos.
-  static const Widget menu = HugeIcon(icon: HugeIcons.strokeRoundedMenu04);
+  // Icono de menú desplegable.
+  static Widget menu({Color? color}) => HugeIcon(
+    icon: HugeIcons.strokeRoundedMenu04,
+    color: color,
+  );
   static const Widget moreHoriz = HugeIcon(
     icon: HugeIcons.strokeRoundedMoreHorizontal,
+  );
+  static const Widget moreVert = HugeIcon(
+    icon: HugeIcons.strokeRoundedMoreVertical,
   );
 
   // Fechas
@@ -107,5 +116,14 @@ class AppIcon {
   );
   static const Widget adquisiciones = HugeIcon(
     icon: HugeIcons.strokeRoundedTag01,
+  );
+  static const Widget materiales = (HugeIcon(
+    icon: HugeIcons.strokeRoundedBookshelf02,
+  ));
+  static const Widget libro = HugeIcon(icon: HugeIcons.strokeRoundedBook04);
+  static const Widget categoria = HugeIcon(icon: HugeIcons.strokeRoundedTags);
+  static const Widget marcador = HugeIcon(icon: HugeIcons.strokeRoundedStar);
+  static final Widget marcadorSolid = SvgPicture.asset(
+    'assets/icons/star_solid.svg',
   );
 }

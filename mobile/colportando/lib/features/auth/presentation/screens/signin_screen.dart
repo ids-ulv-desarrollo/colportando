@@ -30,23 +30,21 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
   }
 
   // Método para manejar el inicio de sesión.
-  void _handleSignin() => ref
-      .read(authProvider.notifier)
-      .signIn(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
+  void _handleLogin() {
+    ref
+        .read(authProvider.notifier)
+        .login(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
-    // No redibuja la vista; se ejecuta algo puntual (mostrar alertas o navegar) cuando el estado cambia.
+    // No redibuja la vista; se ejecuta algo puntual (mostrar alertas) cuando el estado cambia.
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next.errorMessage != null) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
-      }
-      if (next.isAuthenticated) {
-        // Navegación al completar la autenticación
-        Navigator.pushNamed(context, GlobalRoute.mainNavigation);
       }
     });
 
@@ -74,21 +72,29 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
           maxLength: 50,
           validator: GlobalValidator.validatePassword,
         ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: authState.isLoading
+                ? null
+                : () =>
+                      Navigator.pushNamed(context, GlobalRoute.forgotPassword),
+            child: const Text("¿Olvidaste tu contraseña?"),
+          ),
+        ),
         AppSpacing.heightMedium,
         ButtonFormat.primary(
           icon: AppIcon.doneAll,
           label: "Iniciar Sesión",
           formKey: _formKey,
           isLoading: authState.isLoading,
-          onPressed: _handleSignin,
+          onPressed: _handleLogin,
         ),
-        AppSpacing.heightMedium,
-        Row(
-          mainAxisAlignment: .spaceEvenly,
-          children: [
-            ButtonFormat.icon(icon: AppIcon.google, onPressed: _handleSignin),
-            ButtonFormat.icon(icon: AppIcon.ios, onPressed: _handleSignin),
-          ],
+        AppSpacing.heightSmall,
+        ButtonFormat.text(
+          label: "Iniciar con invitación",
+          onPressed: () =>
+              Navigator.pushNamed(context, GlobalRoute.inspectInvitation),
         ),
       ],
     );

@@ -1,21 +1,84 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:colportando/core/error/exception_error.dart';
 import 'package:colportando/core/error/result.dart';
 import 'package:colportando/core/network/api_constants.dart';
 import 'package:colportando/core/network/manage_http_response.dart';
+import 'package:colportando/core/storage/secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:uuid/uuid.dart';
 
 class ApiClient {
-  // Se usa http.Client para abrir peticiones http y mantenerla activa, lo cual puede mejorar el rendimiento, ya que http puro abre una nueva conexión cada vez que se hace una peticion.
+  // Mantiene una conexión HTTP persistente para optimizar el rendimiento de red.
   final http.Client _client = http.Client();
+  final Uuid _uuid = const Uuid();
+  final _sessionExpiredController = StreamController<void>.broadcast();
+  Future<String?>? _refreshInProgress;
 
-  Map<String, String> _headers([String? token]) => {
+  // Emite un evento cuando el refresh token caduca o es rechazado.
+  Stream<void> get onSessionExpired => _sessionExpiredController.stream;
+
+  Map<String, String> _headers(String method, [String? token]) => {
     "Content-Type": "application/json; charset=utf-8",
-    if (token != null && token.isNotEmpty) "Authorization": token,
+    if (token != null && token.isNotEmpty) "Authorization": "Bearer $token",
+    if (method == "POST" || method == "PUT") "idempotency-key": _uuid.v4(),
   };
 
-  // Ejecuta la petición HTTP, donde envía el body y token al servidor, y transforma la respuesta recibida con fromJson.
+  Future<http.Response> _send(
+    String method,
+    Uri uri,
+    String? token,
+    String? encodedBody,
+  ) {
+    final headers = _headers(method, token);
+    return switch (method) {
+      "GET" => _client.get(uri, headers: headers),
+      "POST" => _client.post(uri, headers: headers, body: encodedBody),
+      "PUT" => _client.put(uri, headers: headers, body: encodedBody),
+      "DELETE" => _client.delete(uri, headers: headers, body: encodedBody),
+      _ => throw UnsupportedError("Método no soportado: $method"),
+    };
+  }
+
+  // Renueva el accessToken una sola vez usando el refreshToken almacenado.
+  Future<String?> _performRefresh() async {
+    final refreshToken = await SecureStorage.readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      await SecureStorage.clearRefreshToken();
+      _sessionExpiredController.add(null);
+      return null;
+    }
+
+    try {
+      final response = await _client.post(
+        Uri.parse('$uriProduction/auth/refresh'),
+        headers: _headers("POST"),
+        body: jsonEncode({"refreshToken": refreshToken}),
+      );
+      final result = manageHttpResponse<Map<String, dynamic>>(
+        response: response,
+        fromJson: (json) => json as Map<String, dynamic>,
+      );
+
+      final data = result.data;
+      final newAccess = data?['accessToken'] as String?;
+      final newRefresh = data?['refreshToken'] as String?;
+      if (result.isFailure || newAccess == null || newRefresh == null) {
+        await SecureStorage.clearRefreshToken();
+        _sessionExpiredController.add(null);
+        return null;
+      }
+
+      SecureStorage.accessToken = newAccess;
+      await SecureStorage.writeRefreshToken(newRefresh);
+      return newAccess;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Ejecuta la petición HTTP y renueva el token una sola vez ante un 401.
   Future<Result<T>> _request<T>(
     String method,
     String endpoint, {
@@ -24,21 +87,17 @@ class ApiClient {
     T Function(dynamic json)? fromJson,
   }) async {
     try {
-      final uri = Uri.parse('$uriLocal$endpoint');
-      final headers = _headers(token);
+      final uri = Uri.parse('$uriProduction$endpoint');
       final encodedBody = body != null ? jsonEncode(body) : null;
+      var response = await _send(method, uri, token, encodedBody);
 
-      final response = switch (method) {
-        "GET" => await _client.get(uri, headers: headers),
-        "POST" => await _client.post(uri, headers: headers, body: encodedBody),
-        "PUT" => await _client.put(uri, headers: headers, body: encodedBody),
-        "DELETE" => await _client.delete(
-          uri,
-          headers: headers,
-          body: encodedBody,
-        ),
-        _ => throw UnsupportedError("Método no soportado: $method"),
-      };
+      if (response.statusCode == 401 && token != null && token.isNotEmpty) {
+        final newToken = await (_refreshInProgress ??= _performRefresh()
+            .whenComplete(() => _refreshInProgress = null));
+        if (newToken != null) {
+          response = await _send(method, uri, newToken, encodedBody);
+        }
+      }
 
       return manageHttpResponse<T>(response: response, fromJson: fromJson);
     } catch (e) {
@@ -81,7 +140,10 @@ class ApiClient {
   );
 
   // Cierra el cliente HTTP liberando conexiones activas.
-  void close() => _client.close();
+  void close() {
+    _sessionExpiredController.close();
+    _client.close();
+  }
 }
 
 // Proveedor global del cliente HTTP reutilizable por toda la aplicación.
