@@ -69,7 +69,7 @@ class _InspectInvitationScreenState
     final authState = ref.watch(authProvider);
 
     return ScaffoldFormat(
-      titleAppBar: "Consultar invitación",
+      titleAppBar: "Invitación",
       formKey: _formKey,
       children: [
         TextFormat.body("Ingresa el correo y código de tu invitación."),
@@ -97,7 +97,7 @@ class _InspectInvitationScreenState
         ),
         AppSpacing.heightMedium,
         ButtonFormat.primary(
-          label: "Consultar invitación",
+          label: "Validar",
           formKey: _formKey,
           isLoading: authState.isLoading,
           onPressed: _handleInspect,

@@ -92,7 +92,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
         ),
         AppSpacing.heightSmall,
         ButtonFormat.text(
-          label: "Crear cuenta",
+          label: "Iniciar con invitación",
           onPressed: () =>
               Navigator.pushNamed(context, GlobalRoute.inspectInvitation),
         ),
