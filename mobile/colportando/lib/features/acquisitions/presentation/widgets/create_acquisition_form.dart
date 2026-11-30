@@ -1,6 +1,5 @@
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
 import 'package:colportando/core/widgets/container_format.dart';
@@ -10,15 +9,15 @@ import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/quantity_selector_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
-import 'package:colportando/features/campaigns/presentation/riverpod/campaign_di.dart';
+import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
-import 'package:colportando/features/catalog/presentation/riverpod/catalog_di.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Formulario modal para registrar una adquisición de materiales de campaña.
 class CreateAcquisitionForm extends ConsumerStatefulWidget {
   final WorkspaceClub club;
 
@@ -37,10 +36,8 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
   String? _campaignId;
   String? _participationId;
   CampaignCatalog? _catalog;
-  String? _loadError;
-  String? _saveError;
-  bool _isLoading = true;
-  bool _isSaving = false;
+  String? _errorMessage;
+  bool _isLoadingData = true;
 
   @override
   void initState() {
@@ -58,20 +55,25 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
 
   Future<void> _loadCampaigns() async {
     setState(() {
-      _isLoading = true;
-      _loadError = null;
+      _isLoadingData = true;
+      _errorMessage = null;
     });
+
     final response = await ref
         .read(workspaceProvider.notifier)
         .listClubCampaigns(clubId: widget.club.clubId);
     if (!mounted) return;
+
+    final rawItems = response?['items'];
     setState(() {
-      _isLoading = false;
-      _campaigns = GlobalProvider.extractItems(response)
+      _isLoadingData = false;
+      _campaigns = (rawItems is List ? rawItems : const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
           .where((item) => (item['campaignId']?.toString() ?? '').isNotEmpty)
           .toList();
       if (response == null) {
-        _loadError =
+        _errorMessage =
             ref.read(workspaceProvider).errorMessage ??
             'No se pudieron cargar las campañas.';
       }
@@ -85,16 +87,15 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
       _catalog = null;
       _quantities.clear();
       _catalogs = [];
-      _loadError = null;
-      _saveError = null;
-      _isLoading = true;
+      _errorMessage = null;
+      _isLoadingData = true;
     });
 
-    final result = await ref.read(listCampaignCatalogsUsecaseProvider)(
-      campaignId: campaignId,
-    );
+    final catalogs = await ref
+        .read(catalogProvider.notifier)
+        .listCampaignCatalogs(campaignId: campaignId);
     if (!mounted) return;
-    final catalogs = result.data;
+
     final activeCatalogs = catalogs
         ?.where((catalog) => catalog.status == 'ACTIVE')
         .toList();
@@ -104,15 +105,14 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     if (!mounted) return;
 
     setState(() {
-      _isLoading = false;
+      _isLoadingData = false;
       _catalogs = activeCatalogs ?? [];
       _participationId = participation?.id;
       _catalog = _catalogs.length == 1 ? _catalogs.first : null;
-      if (catalogs == null) {
-        _loadError = result.error ?? 'No se pudieron cargar los catálogos.';
-      } else {
-        _loadError = participation?.error;
-      }
+      _errorMessage = catalogs == null
+          ? (ref.read(catalogProvider).errorMessage ??
+                'No se pudieron cargar los catálogos.')
+          : participation?.error;
     });
   }
 
@@ -124,6 +124,7 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     if (ownMembershipId == null || ownMembershipId.isEmpty) {
       return (id: null, error: null);
     }
+
     final workspaceParticipationId = membership?['participationId']?.toString();
     if (membership?['campaignId']?.toString() == campaignId &&
         workspaceParticipationId != null &&
@@ -133,11 +134,9 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
 
     const fallbackError =
         'No se pudo verificar tu participación en la campaña.';
-    final workspace = ref.read(workspaceProvider.notifier);
-    final getOverview = ref.read(getGroupOverviewUsecaseProvider);
-    final groupsResponse = await workspace.listCampaignGroups(
-      campaignId: campaignId,
-    );
+    final groupsResponse = await ref
+        .read(workspaceProvider.notifier)
+        .listCampaignGroups(campaignId: campaignId);
     if (!mounted) return (id: null, error: null);
     if (groupsResponse == null) {
       return (
@@ -146,18 +145,22 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
       );
     }
 
-    final groupIds = GlobalProvider.extractItems(groupsResponse)
+    final rawGroups = groupsResponse['items'];
+    final groupIds = (rawGroups is List ? rawGroups : const [])
+        .whereType<Map>()
         .map((group) => group['groupId']?.toString() ?? '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
     String? lookupError;
     for (final groupId in groupIds) {
-      final result = await getOverview(groupId: groupId);
+      final overview = await ref
+          .read(campaignProvider.notifier)
+          .getGroupOverview(groupId: groupId);
       if (!mounted) return (id: null, error: null);
-      final overview = result.data;
       if (overview == null) {
-        lookupError ??= result.error ?? fallbackError;
+        lookupError ??=
+            ref.read(campaignProvider).errorMessage ?? fallbackError;
         continue;
       }
       for (final participant in overview.participants) {
@@ -190,7 +193,12 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
   Future<void> _save() async {
     final catalog = _catalog;
     final participationId = _participationId;
-    if (_isSaving || catalog == null || participationId == null) return;
+    if (ref.read(catalogProvider).isLoading ||
+        catalog == null ||
+        participationId == null) {
+      return;
+    }
+
     final acquiredAt = DateTime.now().toUtc();
     final availableIds = _availableItems(
       catalog,
@@ -199,25 +207,24 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     if (_quantities.keys.any((id) => !availableIds.contains(id))) {
       setState(() {
         _quantities.removeWhere((id, _) => !availableIds.contains(id));
-        _saveError =
+        _errorMessage =
             'Cambió la vigencia de algunos materiales. Revisa el pedido.';
       });
       return;
     }
+
     final items = [
       for (final entry in _quantities.entries)
         {'catalogItemId': entry.key, 'quantity': entry.value},
     ];
     if (items.isEmpty) {
       setState(() {
-        _saveError = 'Selecciona materiales con precio vigente.';
+        _errorMessage = 'Selecciona materiales con precio vigente.';
       });
       return;
     }
-    setState(() {
-      _isSaving = true;
-      _saveError = null;
-    });
+
+    setState(() => _errorMessage = null);
     final reference = _referenceController.text.trim();
     final result = await ref
         .read(catalogProvider.notifier)
@@ -232,8 +239,7 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     if (!mounted) return;
     if (result == null) {
       setState(() {
-        _isSaving = false;
-        _saveError =
+        _errorMessage =
             ref.read(catalogProvider).errorMessage ??
             'No se pudo registrar el pedido.';
       });
@@ -247,7 +253,8 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
   Widget build(BuildContext context) {
     final campaignId = _campaignId;
     final catalog = _catalog;
-    final isBusy = _isLoading || _isSaving;
+    final isSaving = ref.watch(catalogProvider.select((s) => s.isLoading));
+    final isBusy = _isLoadingData || isSaving;
     final items = catalog == null
         ? const <Map<String, dynamic>>[]
         : _availableItems(catalog, DateTime.now().toUtc()).toList();
@@ -273,11 +280,11 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
                     if (value != null) _selectCampaign(value);
                   },
           ),
-        if (_isLoading)
+        if (_isLoadingData)
           const Center(child: CircularLoading())
-        else if (_loadError != null)
+        else if (_errorMessage != null && _catalog == null)
           ErrorHttpFormat(
-            message: _loadError!,
+            message: _errorMessage!,
             onRetry: campaignId == null
                 ? _loadCampaigns
                 : () => _selectCampaign(campaignId),
@@ -305,12 +312,12 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
                     ),
                   ),
               ],
-              onChanged: _isSaving
+              onChanged: isSaving
                   ? null
                   : (value) => setState(() {
                       _catalog = value;
                       _quantities.clear();
-                      _saveError = null;
+                      _errorMessage = null;
                     }),
             ),
             if (catalog != null) ...[
@@ -323,7 +330,7 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
                 TextFormat.subtitle('Materiales'),
                 for (final item in items) ...[
                   AppSpacing.heightSmall,
-                  _materialRow(item, catalog.currency),
+                  _materialRow(item, catalog.currency, isSaving),
                 ],
                 AppSpacing.heightMedium,
                 InputTextFormart(
@@ -332,11 +339,14 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
                   controller: _referenceController,
                   maxLength: 100,
                 ),
-                if (_saveError != null) ErrorHttpFormat(message: _saveError!),
+                if (_errorMessage != null) ...[
+                  AppSpacing.heightSmall,
+                  ErrorHttpFormat(message: _errorMessage!),
+                ],
                 AppSpacing.heightMedium,
                 ButtonFormat.primary(
                   label: 'Registrar pedido',
-                  isLoading: _isSaving,
+                  isLoading: isSaving,
                   onPressed: _save,
                 ),
               ],
@@ -347,7 +357,11 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     );
   }
 
-  Widget _materialRow(Map<String, dynamic> item, String currency) {
+  Widget _materialRow(
+    Map<String, dynamic> item,
+    String currency,
+    bool isSaving,
+  ) {
     final id = item['catalogItemId'].toString();
     final name =
         item['name'] ??
@@ -372,14 +386,14 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
             AppSpacing.widthSmall,
             QuantitySelectorFormat(
               value: _quantities[id] ?? 0,
-              enabled: !_isSaving,
+              enabled: !isSaving,
               onChanged: (quantity) => setState(() {
                 if (quantity == 0) {
                   _quantities.remove(id);
                 } else {
                   _quantities[id] = quantity;
                 }
-                _saveError = null;
+                _errorMessage = null;
               }),
             ),
           ],

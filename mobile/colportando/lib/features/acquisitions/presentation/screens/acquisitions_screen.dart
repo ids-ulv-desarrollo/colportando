@@ -1,9 +1,10 @@
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
+import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/features/acquisitions/presentation/widgets/create_acquisition_form.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,8 +25,19 @@ class AcquisitionsScreen extends ConsumerWidget {
           onPressed: isLoading
               ? null
               : () {
-                  final club = GlobalProvider.activeClub(context, ref);
-                  if (club == null) return;
+                  final club = ref
+                      .read(workspaceProvider)
+                      .workspace
+                      ?.clubs
+                      .firstOrNull;
+                  if (club == null || club.clubId.isEmpty) {
+                    SnackBarFormat().show(
+                      context,
+                      'No se encontró un club asignado para esta cuenta.',
+                      isError: true,
+                    );
+                    return;
+                  }
                   BottomSheetFormat.content(
                     CreateAcquisitionForm(club: club),
                     title: 'Nuevo pedido',
