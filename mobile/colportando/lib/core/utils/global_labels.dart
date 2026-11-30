@@ -2,6 +2,14 @@
 class GlobalLabels {
   const GlobalLabels._();
 
+  static String currencySymbol(String currency) =>
+      switch (currency.trim().toUpperCase()) {
+        'MXN' || 'USD' || 'COP' => r'$',
+        'EUR' => '€',
+        'GTQ' => 'Q',
+        final code => code,
+      };
+
   static const Map<String, String> _statusLabels = {
     'ACTIVE': 'Activo',
     'INACTIVE': 'Inactivo',

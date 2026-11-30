@@ -15,6 +15,15 @@ class GlobalValidator {
         (numRegex.hasMatch(value!) ? null : "Número inválido");
   }
 
+  // Validador del precio obligatorio de un libro.
+  static String? validateBookPrice(String? value) {
+    final requiredError = validateRequired(value);
+    if (requiredError != null) return requiredError;
+    final price = double.tryParse(value!.trim().replaceAll(',', '.'));
+    if (price == null || !price.isFinite) return "Ingresa un precio válido.";
+    return price <= 0 ? "Ingresa un precio válido." : null;
+  }
+
   // Validador de campos únicos.
   static String? validateUnique(String? value) {
     return value == null || value.trim().isEmpty ? "Nº" : null;

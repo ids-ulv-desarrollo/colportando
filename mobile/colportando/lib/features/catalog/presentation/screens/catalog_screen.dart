@@ -15,6 +15,7 @@ import 'package:colportando/core/widgets/state_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/books_screen.dart';
 import 'package:colportando/features/catalog/presentation/screens/categories_screen.dart';
+import 'package:colportando/features/catalog/presentation/widgets/add_catalog_item_form.dart';
 import 'package:colportando/features/catalog/presentation/widgets/create_catalog_form.dart';
 import 'package:colportando/features/catalog/presentation/screens/resources_screen.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
@@ -266,6 +267,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       'ACTIVE' => 'CLOSED',
       _ => null,
     };
+    final clubId = _clubId;
 
     final action = await BottomSheetFormat.content(
       Column(
@@ -289,6 +291,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           TextFormat.body('Moneda: ${catalog.currency}'),
           TextFormat.body('Libros incluidos: ${catalog.items.length}'),
           AppSpacing.heightMedium,
+          if (catalog.status == 'DRAFT' && clubId != null) ...[
+            ButtonFormat.primary(
+              label: 'Agregar material',
+              onPressed: () => Navigator.pop(context, 'addItem'),
+            ),
+            AppSpacing.heightSmall,
+          ],
           if (nextStatus != null) ...[
             if (nextStatus == 'ACTIVE')
               ButtonFormat.primary(
@@ -319,6 +328,30 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     ).show<String>(context);
 
     if (!mounted || action == null) return;
+    if (action == 'addItem') {
+      if (clubId == null || _clubId != clubId) return;
+      await BottomSheetFormat.content(
+        AddCatalogItemForm(
+          clubId: clubId,
+          catalog: catalog,
+          onAdded: () async {
+            if (!mounted) return;
+            SnackBarFormat().show(
+              this.context,
+              'Material agregado al catálogo',
+            );
+            if (_clubId == clubId &&
+                _selectedCampaignId == catalog.campaignId) {
+              await ref
+                  .read(catalogProvider.notifier)
+                  .listCampaignCatalogs(campaignId: catalog.campaignId);
+            }
+          },
+        ),
+        title: 'Agregar material',
+      ).show<void>(this.context);
+      return;
+    }
     if (action == 'reuse') {
       await _openCreateCatalog(sourceCatalog: catalog);
       return;

@@ -1,19 +1,38 @@
+import 'package:colportando/core/utils/global_provider.dart';
+import 'package:colportando/core/widgets/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/features/acquisitions/presentation/widgets/create_acquisition_form.dart';
+import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla de solicitudes y recepción de material para colportaje.
-class AcquisitionsScreen extends StatelessWidget {
+class AcquisitionsScreen extends ConsumerWidget {
   const AcquisitionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(
+      catalogProvider.select((state) => state.isLoading),
+    );
     return ScaffoldFormat(
-      titleAppBar: "Adquisiciones",
+      titleAppBar: 'Adquisiciones',
       children: [
-        TextFormat.subtitle("Material solicitado"),
+        ButtonFormat.add(
+          label: 'Registrar pedido',
+          onPressed: isLoading
+              ? null
+              : () {
+                  final club = GlobalProvider.activeClub(context, ref);
+                  if (club == null) return;
+                  BottomSheetFormat.content(
+                    CreateAcquisitionForm(club: club),
+                    title: 'Nuevo pedido',
+                  ).show<void>(context);
+                },
+        ),
       ],
     );
   }
 }
-
