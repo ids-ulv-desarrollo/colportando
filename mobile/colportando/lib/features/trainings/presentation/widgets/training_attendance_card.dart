@@ -165,7 +165,12 @@ class _TrainingAttendanceCardState
   }
 
   Future<void> _pickMember(String sessionId) async {
-    final member = await showClubMemberPickerSheet(context, ref, widget.clubId);
+    final member = await showClubMemberPickerSheet(
+      context,
+      ref,
+      widget.clubId,
+      onlyAspirants: true,
+    );
     if (member == null || !mounted) return;
     final membershipId = member['membershipId']?.toString() ?? '';
     if (membershipId.isEmpty) return;
@@ -374,28 +379,32 @@ class _TrainingAttendanceCardState
           TextFormat.subtitle('Inscritos en esta sesión'),
           AppSpacing.heightSmall,
           for (final entry in enrollments) ...[
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: TextFormat.body(
-                    _memberNames[entry.key] ?? entry.key,
-                  ),
-                ),
-                ButtonFormat.text(
-                  label: 'Progreso',
-                  onPressed: () => _showProgress(entry.key, entry.value),
-                ),
-                ButtonFormat.text(
-                  label: 'Promover',
-                  onPressed: () => showPromotionDecisionSheet(
-                    context,
-                    ref,
-                    enrollmentId: entry.value,
-                    memberName: _memberNames[entry.key] ?? entry.key,
-                  ),
+                TextFormat.body(_memberNames[entry.key] ?? entry.key),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    ButtonFormat.text(
+                      label: 'Progreso',
+                      onPressed: () => _showProgress(entry.key, entry.value),
+                    ),
+                    ButtonFormat.text(
+                      label: 'Promover',
+                      onPressed: () => showPromotionDecisionSheet(
+                        context,
+                        ref,
+                        enrollmentId: entry.value,
+                        memberName: _memberNames[entry.key] ?? entry.key,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
+            AppSpacing.heightSmall,
           ],
         ],
       ],

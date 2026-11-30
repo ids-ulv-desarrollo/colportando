@@ -1,7 +1,7 @@
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
@@ -58,15 +58,18 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
     if (targetClubId == null) return;
 
     setState(() => _isFetchingPrograms = true);
-    final programs = await GlobalProvider.fetchClubTrainingPrograms(
-      context,
-      ref,
-      clubId: targetClubId,
-    );
+    final response = await ref
+        .read(workspaceProvider.notifier)
+        .listClubTrainingPrograms(clubId: targetClubId);
     if (!mounted) return;
 
     setState(() => _isFetchingPrograms = false);
-    if (programs != null) {
+    final rawItems = response?['items'];
+    if (rawItems is List) {
+      final programs = rawItems
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
       ref.read(trainingProvider.notifier).setPrograms(targetClubId, programs);
     }
   }
@@ -87,10 +90,12 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
     Map<String, dynamic> program,
   ) async {
     final membershipId = club.membership?['membershipId']?.toString();
+    final canManage = RoleNavigationConfig.canManageTrainings(club);
     final action = await showTrainingProgramDetailSheet(
       context,
       program,
       membershipId != null && membershipId.isNotEmpty ? membershipId : null,
+      canManage: canManage,
     );
     if (!mounted || action == null) return;
 
@@ -172,12 +177,13 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
     final trainingState = ref.watch(trainingProvider);
     final clubs = workspaceState.workspace?.clubs ?? const <WorkspaceClub>[];
     final activeClub = _resolveClub(clubs);
+    final canManage = RoleNavigationConfig.canManageTrainings(activeClub);
 
     return ScaffoldFormat(
       titleAppBar: 'Capacitaciones',
       onRefresh: isAuthenticated ? _loadPrograms : null,
       children: [
-        if (isAuthenticated && activeClub != null) ...[
+        if (isAuthenticated && activeClub != null && canManage) ...[
           ButtonFormat.add(
             label: 'Agregar capacitación',
             onPressed: () => _openCreateProgram(activeClub),
@@ -235,23 +241,26 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
             ),
             AppSpacing.heightSmall,
           ],
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ButtonFormat.secondary(
-                label: 'Acreditar experiencia',
-                isLoading: trainingState.isLoading,
-                onPressed: () =>
-                    _handleExperienceRecognition(activeClub.clubId),
-              ),
-              ButtonFormat.secondary(
-                label: 'Historial de participante',
-                isLoading: trainingState.isLoading,
-                onPressed: () => _handleMemberHistory(activeClub.clubId),
-              ),
-            ],
-          ),
+          if (canManage) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ButtonFormat.secondary(
+                  label: 'Acreditar experiencia',
+                  isLoading: trainingState.isLoading,
+                  onPressed: () =>
+                      _handleExperienceRecognition(activeClub.clubId),
+                ),
+                ButtonFormat.secondary(
+                  label: 'Historial de participante',
+                  isLoading: trainingState.isLoading,
+                  onPressed: () => _handleMemberHistory(activeClub.clubId),
+                ),
+              ],
+            ),
+            AppSpacing.heightMedium,
+          ],
           AppSpacing.heightMedium,
           if (trainingState.isLoading) ...[
             Row(

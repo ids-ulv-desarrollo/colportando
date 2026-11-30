@@ -3,7 +3,6 @@ import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/utils/global_provider.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
@@ -19,6 +18,7 @@ import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/trainings/domain/entities/training_progress.dart';
 import 'package:colportando/features/trainings/presentation/riverpod/training_riverpod.dart';
 import 'package:colportando/features/trainings/presentation/widgets/training_attendance_card.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,8 +35,9 @@ String describeTrainingMember(Map<String, dynamic> member) {
 Future<String?> showTrainingProgramDetailSheet(
   BuildContext context,
   Map<String, dynamic> program,
-  String? membershipId,
-) {
+  String? membershipId, {
+  bool canManage = false,
+}) {
   final status = program['status']?.toString() ?? '';
   final versionId = program['activeVersionId']?.toString() ?? '';
   final startsOn = program['startsOn']?.toString();
@@ -76,7 +77,7 @@ Future<String?> showTrainingProgramDetailSheet(
           ),
           AppSpacing.heightSmall,
         ],
-        if (canOperate) ...[
+        if (canManage && canOperate) ...[
           ButtonFormat.primary(
             label: 'Pase de lista',
             icon: AppIcon.camera,
@@ -89,7 +90,7 @@ Future<String?> showTrainingProgramDetailSheet(
             onPressed: () => Navigator.pop(context, 'criteria'),
           ),
           AppSpacing.heightSmall,
-        ] else
+        ] else if (canManage)
           TextFormat.bodySecondary(
             'Este programa no tiene una versión activa configurable.',
           ),
@@ -148,19 +149,42 @@ Future<void> showTrainingQrSheet(
 Future<Map<String, dynamic>?> showClubMemberPickerSheet(
   BuildContext context,
   WidgetRef ref,
-  String clubId,
-) async {
-  final members = await GlobalProvider.fetchClubMemberships(
-    context,
-    ref,
-    clubId: clubId,
-  );
-  if (members == null || !context.mounted) return null;
+  String clubId, {
+  bool onlyAspirants = false,
+}) async {
+  final response = await ref
+      .read(workspaceProvider.notifier)
+      .listClubMemberships(clubId: clubId);
+  if (!context.mounted) return null;
+
+  final rawItems = response?['items'];
+  if (rawItems is! List) {
+    SnackBarFormat().show(
+      context,
+      ref.read(workspaceProvider).errorMessage ??
+          'Error al cargar las membresías.',
+      isError: true,
+    );
+    return null;
+  }
+
+  final members = rawItems
+      .whereType<Map>()
+      .map((item) => Map<String, dynamic>.from(item))
+      .where((member) {
+        if (!onlyAspirants) return true;
+        final condition =
+            member['memberCondition']?.toString().trim().toUpperCase() ?? '';
+        return condition == 'ASPIRANT';
+      })
+      .toList();
 
   return BottomSheetFormat.content(
     ListViewFormat(
       itemCount: members.length,
-      emptyMessage: 'No hay miembros registrados en este club.',
+      emptyMessage: onlyAspirants
+          ? 'No hay aspirantes disponibles en este club.'
+          : 'No hay miembros registrados en este club.',
       itemBuilder: (_, index) {
         final member = members[index];
         final condition = member['memberCondition']?.toString() ?? '';
