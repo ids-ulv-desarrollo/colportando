@@ -7,6 +7,7 @@ import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
 import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/dialog_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
@@ -15,7 +16,6 @@ import 'package:colportando/core/widgets/state_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/books_screen.dart';
 import 'package:colportando/features/catalog/presentation/screens/categories_screen.dart';
-import 'package:colportando/features/catalog/presentation/widgets/add_catalog_item_form.dart';
 import 'package:colportando/features/catalog/presentation/widgets/create_catalog_form.dart';
 import 'package:colportando/features/catalog/presentation/screens/resources_screen.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
@@ -297,7 +297,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       'ACTIVE' => 'CLOSED',
       _ => null,
     };
-    final clubId = _clubId;
 
     final action = await BottomSheetFormat.content(
       Column(
@@ -321,13 +320,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           TextFormat.body('Moneda: ${catalog.currency}'),
           TextFormat.body('Libros incluidos: ${catalog.items.length}'),
           AppSpacing.heightMedium,
-          if (canManage && catalog.status == 'DRAFT' && clubId != null) ...[
-            ButtonFormat.primary(
-              label: 'Agregar material',
-              onPressed: () => Navigator.pop(context, 'addItem'),
-            ),
-            AppSpacing.heightSmall,
-          ],
+          ButtonFormat.primary(
+            label: 'Ver libros',
+            onPressed: () => Navigator.pop(context, 'viewBooks'),
+          ),
+          AppSpacing.heightSmall,
           if (canManage && nextStatus != null) ...[
             if (nextStatus == 'ACTIVE')
               ButtonFormat.primary(
@@ -358,34 +355,21 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     ).show<String>(context);
 
     if (!mounted || action == null) return;
-    if (action == 'addItem') {
-      if (clubId == null || _clubId != clubId) return;
-      await BottomSheetFormat.content(
-        AddCatalogItemForm(
-          clubId: clubId,
-          catalog: catalog,
-          onAdded: () async {
-            if (!mounted) return;
-            SnackBarFormat().show(
-              this.context,
-              'Material agregado al catálogo',
-            );
-            if (_clubId == clubId &&
-                _selectedCampaignId == catalog.campaignId) {
-              await ref
-                  .read(catalogProvider.notifier)
-                  .listCampaignCatalogs(campaignId: catalog.campaignId);
-            }
-          },
-        ),
-        title: 'Agregar material',
-      ).show<void>(this.context);
+    if (action == 'viewBooks') {
+      await Navigator.push<void>(
+        this.context,
+        MaterialPageRoute(builder: (_) => BooksScreen(catalog: catalog)),
+      );
       return;
     }
     if (action == 'reuse') {
       await _openCreateCatalog(sourceCatalog: catalog);
       return;
     }
+
+    if (action != 'ACTIVE' && action != 'CLOSED') return;
+    final confirmed = await _confirmCatalogStatus(catalog, action);
+    if (!confirmed || !mounted) return;
 
     final result = await ref
         .read(catalogProvider.notifier)
@@ -396,6 +380,24 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           .read(catalogProvider.notifier)
           .listCampaignCatalogs(campaignId: catalog.campaignId);
     }
+  }
+
+  Future<bool> _confirmCatalogStatus(
+    CampaignCatalog catalog,
+    String status,
+  ) async {
+    final isPublishing = status == 'ACTIVE';
+    var confirmed = false;
+    await DialogFormat(
+      title: isPublishing ? 'Publicar catálogo' : 'Cerrar catálogo',
+      content: TextFormat.body(
+        isPublishing
+            ? '¿Deseas publicar el catálogo "${catalog.name}"?'
+            : '¿Deseas cerrar el catálogo "${catalog.name}"?',
+      ),
+      onPressed: () => confirmed = true,
+    ).show(this.context);
+    return confirmed;
   }
 }
 
