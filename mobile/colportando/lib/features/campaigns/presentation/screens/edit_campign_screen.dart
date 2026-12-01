@@ -25,10 +25,7 @@ class _EditCampignScreenState extends State<EditCampignScreen> {
   String? _selectedStatus;
 
   Future<void> _selectDate(TextEditingController controller) async {
-    final pickedDate = await DatePickerFormat(
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2030),
-    ).show(context);
+    final pickedDate = await const DatePickerFormat().show(context);
 
     if (pickedDate != null) {
       final formattedDate =

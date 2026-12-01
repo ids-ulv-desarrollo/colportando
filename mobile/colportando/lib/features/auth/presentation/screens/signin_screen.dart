@@ -6,6 +6,7 @@ import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,9 +52,20 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
     final authState = ref.watch(authProvider);
 
     return ScaffoldFormat(
-      titleAppBar: "Iniciar Sesión",
       formKey: _formKey,
       children: [
+        // Bloque de marca alineado a la izquierda dentro del flujo con scroll.
+        Row(
+          children: [
+            Image.asset('assets/images/logo_t.png', height: 48),
+            AppSpacing.widthSmall,
+            TextFormat.title("Colportando", fontWeight: FontWeight.bold),
+          ],
+        ),
+        AppSpacing.heightMedium,
+        AppSpacing.heightMedium,
+        TextFormat.title("Iniciar Sesión", fontWeight: FontWeight.bold),
+        AppSpacing.heightMedium,
         InputTextFormart(
           controller: _emailController,
           labelText: "Correo electrónico",

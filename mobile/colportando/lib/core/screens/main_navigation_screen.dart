@@ -48,25 +48,33 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final isTablet = AppBreakpoint.isTablet(context);
     final clubs = ref.watch(workspaceProvider).workspace?.clubs;
     final activeClub = (clubs != null && clubs.isNotEmpty) ? clubs.first : null;
-    final role = activeClub != null && activeClub.roles.isNotEmpty
-        ? activeClub.roles.first['code'] as String?
-        : activeClub?.membership?['condition'] as String?;
-    final items = widget.items ?? RoleNavigationConfig.getItems(role);
-    final screens = widget.screens ?? RoleNavigationConfig.getScreens(role);
-    final drawerItems = RoleNavigationConfig.getDrawerItems(context, role);
-    final drawerScreens = RoleNavigationConfig.getDrawerScreens(role);
+    final nav = RoleNavigationConfig.fromClub(activeClub);
+    final items = widget.items ?? nav.bottomItems;
+    final screens = widget.screens ?? nav.bottomScreens;
+    final drawerItems = nav.drawerItems;
+    final drawerScreens = nav.drawerScreens;
 
-    // Muestra pantalla del Drawer, Perfil o el PageView de la barra inferior.
-    final Widget currentBody = _selectedDrawerIndex == -1
+    // Mantiene el PageView montado para conservar la página activa al volver del Drawer.
+    final Widget? drawerBody = _selectedDrawerIndex == -1
         ? const ProfileScreen()
         : (_selectedDrawerIndex != null &&
               _selectedDrawerIndex! < drawerScreens.length)
         ? drawerScreens[_selectedDrawerIndex!]
-        : PageView(
+        : null;
+
+    final Widget currentBody = Stack(
+      children: [
+        Offstage(
+          offstage: drawerBody != null,
+          child: PageView(
             controller: _pageController,
             onPageChanged: (i) => setState(() => _currentIndex = i),
             children: screens,
-          );
+          ),
+        ),
+        ?drawerBody,
+      ],
+    );
 
     final bottomIndex = _selectedDrawerIndex == null ? _currentIndex : -1;
 

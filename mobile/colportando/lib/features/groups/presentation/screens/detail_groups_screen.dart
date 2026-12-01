@@ -1,22 +1,23 @@
-import 'dart:io';
-
-import 'package:colportando/core/theme/app_color.dart';
+import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/file_upload_format.dart';
+import 'package:colportando/core/widgets/container_format.dart';
+import 'package:colportando/core/widgets/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
-import 'package:colportando/features/groups/domain/entities/colportor_group.dart';
-import 'package:colportando/features/groups/presentation/riverpod/groups_riverpod.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:colportando/features/campaigns/domain/entities/group_overview.dart';
+import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
+import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Pantalla de detalle operativo de un grupo de campaña.
 class DetailGroupsScreen extends ConsumerStatefulWidget {
   final String groupId;
 
@@ -27,465 +28,458 @@ class DetailGroupsScreen extends ConsumerStatefulWidget {
 }
 
 class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
+  final GlobalKey<FormState> _enrollFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _associateFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _fieldFormKey = GlobalKey<FormState>();
+
+  final TextEditingController _reasonController = TextEditingController();
+  final TextEditingController _fieldNameController = TextEditingController();
+  final TextEditingController _fieldOrgController = TextEditingController();
+  final TextEditingController _fieldDescController = TextEditingController();
+
+  List<Map<String, dynamic>> _clubMemberships = const [];
+  bool _isInitialLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
+  }
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    _fieldNameController.dispose();
+    _fieldOrgController.dispose();
+    _fieldDescController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadData() async {
+    if (widget.groupId.isEmpty) {
+      setState(() => _isInitialLoading = false);
+      return;
+    }
+
+    try {
+      final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
+      final canListMembers = RoleNavigationConfig.isManagementRole(club);
+      final overviewFuture = ref
+          .read(campaignProvider.notifier)
+          .getGroupOverview(groupId: widget.groupId);
+      final membershipsFuture =
+          (canListMembers && club != null && club.clubId.isNotEmpty)
+          ? ref
+                .read(workspaceProvider.notifier)
+                .listClubMemberships(clubId: club.clubId)
+          : Future<Map<String, dynamic>?>.value(null);
+
+      final results = await Future.wait([overviewFuture, membershipsFuture]);
+      if (!mounted) return;
+
+      final response = results[1] as Map<String, dynamic>?;
+      if (response != null && response['items'] is List) {
+        _clubMemberships = List<Map<String, dynamic>>.from(response['items']);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isInitialLoading = false);
+      }
+    }
+  }
+
+  Map<String, dynamic>? _memberById(String membershipId) {
+    for (final member in _clubMemberships) {
+      if (member['membershipId']?.toString() == membershipId) return member;
+    }
+    return null;
+  }
+
+  String _memberDisplayName(String membershipId) {
+    final member = _memberById(membershipId);
+    final name = member?['displayName']?.toString();
+    return (name != null && name.isNotEmpty) ? name : membershipId;
+  }
+
+  Future<void> _openEnrollDialog(GroupOverview overview) async {
+    final enrolledIds = overview.participants
+        .map((p) => p.membershipId)
+        .toSet();
+    final availableMembers = _clubMemberships.where((member) {
+      final id = member['membershipId']?.toString() ?? '';
+      final condition = (member['memberCondition'] ?? '')
+          .toString()
+          .toUpperCase();
+      return id.isNotEmpty &&
+          !enrolledIds.contains(id) &&
+          condition == 'COLPORTOR';
+    }).toList();
+
+    if (availableMembers.isEmpty) {
+      SnackBarFormat().show(
+        context,
+        'No hay colportores disponibles para inscribir en este grupo.',
+        isError: true,
+      );
+      return;
+    }
+
+    String? selectedMembershipId;
+
+    BottomSheetFormat.content(
+      StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          return Form(
+            key: _enrollFormKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownFormat<String>(
+                  labelText: 'Colportor',
+                  hintText: 'Selecciona un colportor',
+                  value: selectedMembershipId,
+                  validator: GlobalValidator.validateRequired,
+                  items: [
+                    for (final member in availableMembers)
+                      DropdownMenuItem(
+                        value: member['membershipId']?.toString(),
+                        child: Text(
+                          member['displayName']?.toString() ?? 'Sin nombre',
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    setSheetState(() => selectedMembershipId = value);
+                  },
+                ),
+                AppSpacing.heightMedium,
+                ButtonFormat.primary(
+                  label: 'Agregar colportor',
+                  formKey: _enrollFormKey,
+                  onPressed: () async {
+                    if (selectedMembershipId == null) return;
+                    Navigator.pop(sheetContext);
+                    final result = await ref
+                        .read(campaignProvider.notifier)
+                        .enrollParticipation(
+                          campaignId: overview.campaignId,
+                          membershipId: selectedMembershipId!,
+                          groupId: overview.groupId,
+                        );
+                    if (!mounted || result == null) return;
+                    SnackBarFormat().show(
+                      context,
+                      'Colportor inscrito en el grupo.',
+                    );
+                    await ref
+                        .read(campaignProvider.notifier)
+                        .getGroupOverview(groupId: overview.groupId);
+                  },
+                ),
+                AppSpacing.heightSmall,
+                ButtonFormat.secondary(
+                  label: 'Cancelar',
+                  onPressed: () => Navigator.pop(sheetContext),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+      title: 'Agregar colportor',
+    ).show(context);
+  }
+
+  Future<void> _openAssignAssociateDialog(GroupOverview overview) async {
+    if (overview.participants.isEmpty) {
+      SnackBarFormat().show(
+        context,
+        'Primero inscribe al menos un participante en el grupo.',
+        isError: true,
+      );
+      return;
+    }
+
+    String? selectedParticipationId = overview.associateParticipationId;
+    _reasonController.clear();
+
+    BottomSheetFormat.content(
+      StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          return Form(
+            key: _associateFormKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownFormat<String>(
+                  labelText: 'Participante',
+                  hintText: 'Selecciona al asociado líder',
+                  value: selectedParticipationId,
+                  validator: GlobalValidator.validateRequired,
+                  items: [
+                    for (final participant in overview.participants)
+                      DropdownMenuItem(
+                        value: participant.participationId,
+                        child: Text(
+                          _memberDisplayName(participant.membershipId),
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    setSheetState(() => selectedParticipationId = value);
+                  },
+                ),
+                AppSpacing.heightMedium,
+                InputTextFormart(
+                  controller: _reasonController,
+                  labelText: 'Motivo de designación',
+                  hintText: 'Ej. Líder asignado para la campaña',
+                  maxLength: 200,
+                  validator: GlobalValidator.validateRequired,
+                ),
+                AppSpacing.heightMedium,
+                ButtonFormat.primary(
+                  label: 'Designar asociado',
+                  formKey: _associateFormKey,
+                  onPressed: () async {
+                    if (selectedParticipationId == null) return;
+                    Navigator.pop(sheetContext);
+                    final result = await ref
+                        .read(campaignProvider.notifier)
+                        .assignGroupAssociate(
+                          groupId: overview.groupId,
+                          participationId: selectedParticipationId!,
+                          reason: _reasonController.text.trim(),
+                        );
+                    if (!mounted || result == null) return;
+                    SnackBarFormat().show(
+                      context,
+                      'Asociado designado correctamente.',
+                    );
+                    await ref
+                        .read(campaignProvider.notifier)
+                        .getGroupOverview(groupId: overview.groupId);
+                  },
+                ),
+                AppSpacing.heightSmall,
+                ButtonFormat.secondary(
+                  label: 'Cancelar',
+                  onPressed: () => Navigator.pop(sheetContext),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+      title: 'Designar asociado',
+    ).show(context);
+  }
+
+  Future<void> _openCreateFieldDialog(GroupOverview overview) async {
+    _fieldNameController.clear();
+    _fieldOrgController.clear();
+    _fieldDescController.clear();
+
+    BottomSheetFormat.content(
+      Form(
+        key: _fieldFormKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InputTextFormart(
+              controller: _fieldNameController,
+              labelText: 'Nombre del campo',
+              hintText: 'Ej. Zona Centro',
+              maxLength: 100,
+              prefixIcon: AppIcon.campos,
+              validator: GlobalValidator.validateRequired,
+            ),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _fieldOrgController,
+              labelText: 'Organización (opcional)',
+              hintText: 'Ej. Asociación Norte',
+              maxLength: 100,
+            ),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _fieldDescController,
+              labelText: 'Descripción (opcional)',
+              maxLines: 3,
+              hintText: 'Ej. Sector comercial',
+              maxLength: 200,
+            ),
+            AppSpacing.heightMedium,
+            ButtonFormat.primary(
+              label: 'Agregar campo',
+              formKey: _fieldFormKey,
+              onPressed: () async {
+                Navigator.pop(context);
+                final org = _fieldOrgController.text.trim();
+                final desc = _fieldDescController.text.trim();
+                final result = await ref
+                    .read(campaignProvider.notifier)
+                    .createOperationalField(
+                      campaignId: overview.campaignId,
+                      groupId: overview.groupId,
+                      name: _fieldNameController.text.trim(),
+                      organization: org.isNotEmpty ? org : null,
+                      description: desc.isNotEmpty ? desc : null,
+                    );
+                if (!mounted || result == null) return;
+                SnackBarFormat().show(context, 'Campo agregado al grupo.');
+                await ref
+                    .read(campaignProvider.notifier)
+                    .getGroupOverview(groupId: overview.groupId);
+              },
+            ),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Cancelar',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+      title: 'Agregar campo',
+    ).show(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final group = ref
-        .watch(groupsProvider)
-        .where((group) => group.id == widget.groupId)
-        .firstOrNull;
+    ref.listen<CampaignState>(campaignProvider, (previous, next) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        SnackBarFormat().show(context, next.errorMessage!, isError: true);
+      }
+    });
+
+    final campaignState = ref.watch(campaignProvider);
+    final overview = campaignState.groupOverview;
+    final hasValidOverview =
+        overview != null && overview.groupId == widget.groupId;
+
+    GroupParticipant? associate;
+    if (hasValidOverview && overview.associateParticipationId != null) {
+      for (final participant in overview.participants) {
+        if (participant.participationId == overview.associateParticipationId) {
+          associate = participant;
+          break;
+        }
+      }
+    }
+
+    final colporters = hasValidOverview
+        ? overview.participants
+              .where(
+                (participant) =>
+                    participant.participationId !=
+                    overview.associateParticipationId,
+              )
+              .toList()
+        : const <GroupParticipant>[];
+    final activeClub = ref.watch(workspaceProvider).workspace?.clubs.firstOrNull;
+    final canManage = RoleNavigationConfig.isManagementRole(activeClub);
 
     return ScaffoldFormat(
-      titleAppBar: "Detalle del grupo",
+      titleAppBar: 'Detalle del grupo',
+      isLoading: _isInitialLoading || campaignState.isLoading,
       children: [
-        if (group == null)
-          TextFormat.bodySecondary("Este grupo ya no está disponible.")
+        if (_isInitialLoading)
+          const SizedBox.shrink()
+        else if (!hasValidOverview)
+          TextFormat.bodySecondary('No se pudo cargar el detalle del grupo.')
         else ...[
-          _GroupImage(path: group.imagePath),
-          AppSpacing.heightSmall,
-          TextFormat.title(group.name),
-          AppSpacing.heightSmall,
-          TextFormat.bodySecondary("Zona asignada: ${group.assignedZone}"),
-          AppSpacing.heightMedium,
-          TextFormat.subtitle("Descripción"),
-          AppSpacing.heightSmall,
-          TextFormat.bodySecondary(
-            group.description.isEmpty ? "Sin descripción" : group.description,
-          ),
-          AppSpacing.heightSmall,
-          ButtonFormat.secondary(
-            label: "Editar grupo",
-            onPressed: () => _editGroup(group),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Row(
+          TextFormat.title(overview.name),
+          if (canManage) ...[
+            AppSpacing.heightMedium,
+            Row(
               children: [
                 Expanded(
                   child: ButtonFormat.primary(
                     icon: AppIcon.person,
-                    label: "Agregar colportor",
-
-                    onPressed: () => _addColporter(group.id),
+                    label: 'Agregar colportor',
+                    onPressed: () => _openEnrollDialog(overview),
                   ),
                 ),
-                if (group.associate == null) ...[
-                  AppSpacing.widthSmall,
-                  Expanded(
-                    child: ButtonFormat.secondary(
-                      label: "Agregar asociado",
-                      icon: AppIcon.asociados,
-                      onPressed: () => _addAssociate(group.id),
-                    ),
+                AppSpacing.widthSmall,
+                Expanded(
+                  child: ButtonFormat.secondary(
+                    icon: AppIcon.asociados,
+                    label: 'Designar asociado',
+                    onPressed: () => _openAssignAssociateDialog(overview),
                   ),
-                ],
+                ),
               ],
-            ),
-          ),
-          if (group.associate != null) ...[
-            AppSpacing.heightSmall,
-            TextFormat.subtitle("Asociado"),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: TextFormat.bodySecondary(group.associate!),
-              trailing: IconButton(
-                tooltip: "Eliminar asociado",
-                icon: AppIcon.delete,
-                onPressed: () => _confirmRemoveMember(
-                  memberType: "asociado",
-                  name: group.associate!,
-                  onConfirm: () => _removeAssociate(group.id),
-                ),
-              ),
             ),
           ],
           AppSpacing.heightMedium,
-          TextFormat.subtitle("Colportores"),
+          TextFormat.subtitle('Asociado'),
           AppSpacing.heightSmall,
-          if (group.colporters.isEmpty)
-            TextFormat.bodySecondary("Sin colportores asignados.")
+          if (associate == null)
+            TextFormat.bodySecondary('Sin asociado designado.')
           else
-            for (final colporter in group.colporters)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: TextFormat.bodySecondary(colporter),
-                trailing: IconButton(
-                  tooltip: "Eliminar colportor",
-                  icon: AppIcon.delete,
-                  onPressed: () => _confirmRemoveMember(
-                    memberType: "colportor",
-                    name: colporter,
-                    onConfirm: () => _removeColporter(group.id, colporter),
+            ContainerListTile(
+              title: _memberDisplayName(associate.membershipId),
+              subtitle:
+                  _memberById(associate.membershipId)?['email']?.toString() ??
+                  '',
+              icon: AppIcon.asociados,
+            ),
+          AppSpacing.heightMedium,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextFormat.subtitle('Campos (${overview.fields.length})'),
+              if (canManage)
+                ButtonFormat.icon(
+                  icon: AppIcon.add,
+                  onPressed: () => _openCreateFieldDialog(overview),
+                ),
+            ],
+          ),
+          AppSpacing.heightSmall,
+          if (overview.fields.isEmpty)
+            TextFormat.bodySecondary('Sin campos asignados.')
+          else
+            ContainerFormat(
+              children: [
+                for (final field in overview.fields)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        AppIcon.campos,
+                        AppSpacing.widthSmall,
+                        Expanded(child: TextFormat.body(field.name)),
+                      ],
+                    ),
                   ),
+              ],
+            ),
+          AppSpacing.heightMedium,
+          TextFormat.subtitle('Colportores (${colporters.length})'),
+          AppSpacing.heightSmall,
+          if (colporters.isEmpty)
+            TextFormat.bodySecondary('Sin colportores inscritos en este grupo.')
+          else
+            for (final participant in colporters)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ContainerListTile(
+                  title: _memberDisplayName(participant.membershipId),
+                  subtitle:
+                      _memberById(
+                        participant.membershipId,
+                      )?['email']?.toString() ??
+                      'Colportor',
+                  icon: AppIcon.person,
                 ),
               ),
         ],
-      ],
-    );
-  }
-
-  Future<String?> _askForValue({
-    required String title,
-    required String label,
-    String initialValue = "",
-    int maxLines = 1,
-  }) {
-    return showDialog<String>(
-      context: context,
-      builder: (_) => _TextPromptDialog(
-        title: title,
-        label: label,
-        initialValue: initialValue,
-        maxLines: maxLines,
-      ),
-    ).then((value) => value?.trim());
-  }
-
-  void _editGroup(ColportorGroup group) {
-    BottomSheetFormat.content(
-      _EditGroupForm(
-        group: group,
-        onDelete: () => _confirmDeleteGroup(group.id, group.name),
-      ),
-      title: "Editar grupo",
-    ).show(context);
-  }
-
-  Future<void> _addColporter(String groupId) async {
-    final name = await _askForValue(
-      title: "Agregar colportor",
-      label: "Nombre del colportor",
-    );
-    if (name == null || !mounted) return;
-
-    final added = ref
-        .read(groupsProvider.notifier)
-        .addColporter(groupId: groupId, name: name);
-    if (!added) {
-      SnackBarFormat().show(
-        context,
-        "Escribe un nombre nuevo para el colportor.",
-        isError: true,
-      );
-    }
-  }
-
-  Future<void> _addAssociate(String groupId) async {
-    final name = await _askForValue(
-      title: "Agregar asociado",
-      label: "Nombre del asociado",
-    );
-    if (name == null || !mounted) return;
-
-    final added = ref
-        .read(groupsProvider.notifier)
-        .addAssociate(groupId: groupId, name: name);
-    if (!added) {
-      SnackBarFormat().show(
-        context,
-        "El grupo ya tiene un asociado o el nombre está vacío.",
-        isError: true,
-      );
-    }
-  }
-
-  Future<void> _confirmDeleteGroup(String groupId, String groupName) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text("Eliminar grupo"),
-        content: Text("¿Seguro que deseas eliminar el grupo $groupName?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text("Cancelar"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text("Eliminar"),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    ref.read(groupsProvider.notifier).deleteGroup(groupId);
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    navigator.pop();
-  }
-
-  Future<void> _confirmRemoveMember({
-    required String memberType,
-    required String name,
-    required VoidCallback onConfirm,
-  }) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text("Eliminar $memberType"),
-        content: Text("¿Deseas eliminar al $memberType $name de este grupo?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text("Cancelar"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text("Aceptar"),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    onConfirm();
-  }
-
-  void _removeColporter(String groupId, String name) {
-    ref
-        .read(groupsProvider.notifier)
-        .removeColporter(groupId: groupId, name: name);
-  }
-
-  void _removeAssociate(String groupId) {
-    ref.read(groupsProvider.notifier).removeAssociate(groupId);
-  }
-}
-
-class _EditGroupForm extends ConsumerStatefulWidget {
-  final ColportorGroup group;
-  final VoidCallback onDelete;
-
-  const _EditGroupForm({required this.group, required this.onDelete});
-
-  @override
-  ConsumerState<_EditGroupForm> createState() => _EditGroupFormState();
-}
-
-class _EditGroupFormState extends ConsumerState<_EditGroupForm> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
-  late final TextEditingController _descriptionController;
-  String? _imagePath;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.group.name);
-    _descriptionController = TextEditingController(
-      text: widget.group.description,
-    );
-    _imagePath = widget.group.imagePath;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final imageName = _imagePath?.split(RegExp(r'[\\/]')).last;
-
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _GroupImage(path: _imagePath),
-          AppSpacing.heightSmall,
-          TextFormat.subtitle(widget.group.name),
-          AppSpacing.heightSmall,
-          TextFormat.bodySecondary(
-            "Zona asignada: ${widget.group.assignedZone}",
-          ),
-          AppSpacing.heightSmall,
-          FileUploadFormat(
-            label: "Imagen del grupo",
-            fileName: imageName,
-            fileType: FileType.image,
-            allowCamera: false,
-            onFileSelected: (path) => setState(() => _imagePath = path),
-            onRemove: _imagePath == null
-                ? null
-                : () => setState(() => _imagePath = null),
-          ),
-          AppSpacing.heightMedium,
-          InputTextFormart(
-            labelText: "Nombre del grupo",
-            hintText: "Escribe el nombre del grupo",
-            controller: _nameController,
-            maxLength: 80,
-            validator: (value) => value == null || value.trim().isEmpty
-                ? "El nombre del grupo es obligatorio"
-                : null,
-          ),
-          AppSpacing.heightMedium,
-          InputTextFormart(
-            labelText: "Descripción",
-            hintText: "Escribe una descripción",
-            controller: _descriptionController,
-            maxLength: 500,
-            maxLines: 4,
-            minLines: 3,
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: widget.onDelete,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColor.error,
-                minimumSize: Size.zero,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                side: const BorderSide(color: AppColor.error),
-              ),
-              icon: IconTheme(
-                data: const IconThemeData(color: AppColor.error),
-                child: AppIcon.delete,
-              ),
-              label: TextFormat.label(
-                "Eliminar grupo",
-                color: AppColor.error,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          AppSpacing.heightMedium,
-          ButtonFormat.primary(label: "Guardar cambios", onPressed: _save),
-          ButtonFormat.secondary(
-            label: "Cancelar",
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    var confirmed = false;
-    await DialogFormat(
-      title: "Confirmar cambios",
-      content: TextFormat.body(
-        "¿Estás seguro de guardar los cambios del grupo?",
-      ),
-      onPressed: () => confirmed = true,
-    ).show(context);
-    if (!confirmed || !mounted) return;
-
-    ref
-        .read(groupsProvider.notifier)
-        .updateGroupDetails(
-          groupId: widget.group.id,
-          name: _nameController.text,
-          description: _descriptionController.text,
-          imagePath: _imagePath,
-          clearImagePath: _imagePath == null,
-        );
-    Navigator.pop(context);
-  }
-}
-
-class _GroupImage extends StatelessWidget {
-  final String? path;
-
-  const _GroupImage({this.path});
-
-  @override
-  Widget build(BuildContext context) {
-    if (path == null) {
-      return Container(
-        height: 180,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: AppSpacing.borderSmall,
-        ),
-        child: AppIcon.grupos,
-      );
-    }
-
-    return ClipRRect(
-      borderRadius: AppSpacing.borderSmall,
-      child: Image.file(
-        File(path!),
-        width: double.infinity,
-        height: 180,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Container(
-          height: 180,
-          alignment: Alignment.center,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: AppIcon.grupos,
-        ),
-      ),
-    );
-  }
-}
-
-class _TextPromptDialog extends StatefulWidget {
-  final String title;
-  final String label;
-  final String initialValue;
-  final int maxLines;
-
-  const _TextPromptDialog({
-    required this.title,
-    required this.label,
-    required this.initialValue,
-    required this.maxLines,
-  });
-
-  @override
-  State<_TextPromptDialog> createState() => _TextPromptDialogState();
-}
-
-class _TextPromptDialogState extends State<_TextPromptDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialValue);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          maxLines: widget.maxLines,
-          decoration: InputDecoration(labelText: widget.label),
-          validator: (value) => value == null || value.trim().isEmpty
-              ? "Este campo es obligatorio"
-              : null,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text("Cancelar"),
-        ),
-        TextButton(
-          onPressed: () {
-            if (!(_formKey.currentState?.validate() ?? false)) return;
-            Navigator.pop(context, _controller.text);
-          },
-          child: const Text("Guardar"),
-        ),
       ],
     );
   }

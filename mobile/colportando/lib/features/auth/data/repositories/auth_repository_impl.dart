@@ -6,21 +6,16 @@ import 'package:colportando/features/auth/domain/repositories/auth_repository.da
 
 class AuthRepositoryImpl implements IAuthRepository {
   final IAuthRemoteDataSource remoteDataSource;
-  String? _refreshToken;
 
   AuthRepositoryImpl({required this.remoteDataSource});
 
   Future<void> _saveTokens(Map<String, dynamic> session) async {
     SecureStorage.accessToken = session['accessToken'] as String;
-    _refreshToken = session['refreshToken'] as String;
-    await SecureStorage.writeRefreshToken(_refreshToken!);
+    await SecureStorage.writeRefreshToken(session['refreshToken'] as String);
   }
 
-  Future<void> _clearTokens() async {
-    SecureStorage.accessToken = null;
-    _refreshToken = null;
-    await SecureStorage.clearRefreshToken();
-  }
+
+  Future<void> _clearTokens() => SecureStorage.clearRefreshToken();
 
   @override
   Future<Result<User>> login({
@@ -39,8 +34,7 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<Result<void>> refreshSession() async {
-    final refreshToken =
-        _refreshToken ?? await SecureStorage.readRefreshToken();
+    final refreshToken = await SecureStorage.readRefreshToken();
     if (refreshToken == null) return const Result.failure('Sin sesión activa.');
 
     final result = await remoteDataSource.refreshSession(
@@ -57,8 +51,7 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<Result<void>> logout() async {
-    final refreshToken =
-        _refreshToken ?? await SecureStorage.readRefreshToken();
+    final refreshToken = await SecureStorage.readRefreshToken();
     if (refreshToken != null) {
       await remoteDataSource.logout(refreshToken: refreshToken);
     }

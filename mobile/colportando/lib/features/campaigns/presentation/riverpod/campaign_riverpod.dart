@@ -217,9 +217,7 @@ class CampaignNotifier extends Notifier<CampaignState> {
   }
 
   // Consulta el resumen operativo completo del grupo.
-  Future<GroupOverview?> getGroupOverview({
-    required String groupId,
-  }) async {
+  Future<GroupOverview?> getGroupOverview({required String groupId}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await ref.read(getGroupOverviewUsecaseProvider)(
       groupId: groupId,
@@ -234,7 +232,6 @@ class CampaignNotifier extends Notifier<CampaignState> {
 }
 
 // Proveedor global para el módulo de operaciones de campaña.
-final campaignProvider =
-    NotifierProvider<CampaignNotifier, CampaignState>(() {
+final campaignProvider = NotifierProvider<CampaignNotifier, CampaignState>(() {
   return CampaignNotifier();
 });
