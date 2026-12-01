@@ -10,15 +10,16 @@ import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class EditCampignScreen extends StatefulWidget {
+class EditCampignScreen extends ConsumerStatefulWidget {
   const EditCampignScreen({super.key});
 
   @override
-  State<EditCampignScreen> createState() => _EditCampignScreenState();
+  ConsumerState<EditCampignScreen> createState() => _EditCampignScreenState();
 }
 
-class _EditCampignScreenState extends State<EditCampignScreen> {
+class _EditCampignScreenState extends ConsumerState<EditCampignScreen> {
   final TextEditingController _startDateController = TextEditingController();
   final TextEditingController _endDateController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();

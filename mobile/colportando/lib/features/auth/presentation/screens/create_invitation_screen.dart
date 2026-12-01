@@ -35,12 +35,24 @@ class _CreateInvitationScreenState
 
   // Envía la invitación del club al correo ingresado.
   Future<void> _handleSendInvitation() async {
-    final clubId = _selectedClubId;
-    if (clubId == null) return;
+    final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
+    if (club == null || club.clubId.isEmpty) {
+      if (mounted) {
+        SnackBarFormat().show(
+          context,
+          "No se encontró un club asignado para esta cuenta.",
+          isError: true,
+        );
+      }
+      return;
+    }
 
     final isSent = await ref
         .read(authProvider.notifier)
-        .createInvitation(clubId: clubId, email: _emailController.text.trim());
+        .createInvitation(
+          clubId: club.clubId,
+          email: _emailController.text.trim(),
+        );
     if (!mounted) return;
 
     if (isSent != null) {
@@ -101,12 +113,7 @@ class _CreateInvitationScreenState
           validator: GlobalValidator.validateEmail,
         ),
         AppSpacing.heightMedium,
-        ButtonFormat.primary(
-          label: "Enviar invitación",
-          formKey: _formKey,
-          isLoading: authState.isLoading,
-          onPressed: _handleSendInvitation,
-        ),
+        
       ],
     );
   }

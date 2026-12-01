@@ -148,9 +148,19 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
   final TextEditingController _trProgramNameController = TextEditingController(
     text: "Capacitación Inicial de Colportaje",
   );
+  final TextEditingController _trProgramCodeController = TextEditingController(
+    text: "CAP-2026-A",
+  );
+  final TextEditingController _trProgramNameController = TextEditingController(
+    text: "Capacitación Inicial de Colportaje",
+  );
   final TextEditingController _trProgramVersionLabelController =
       TextEditingController(text: "v1.0");
 
+  final TextEditingController _trVersionIdController = TextEditingController();
+  final TextEditingController _trSessionTitleController = TextEditingController(
+    text: "Técnicas de Venta y Abordaje",
+  );
   final TextEditingController _trVersionIdController = TextEditingController();
   final TextEditingController _trSessionTitleController = TextEditingController(
     text: "Técnicas de Venta y Abordaje",
@@ -162,6 +172,7 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
 
   final TextEditingController _trEnrollmentMembershipIdController =
       TextEditingController();
+  final TextEditingController _trSessionIdController = TextEditingController();
   final TextEditingController _trSessionIdController = TextEditingController();
   final TextEditingController _trSessionStatusController =
       TextEditingController(text: "CLOSED");
@@ -190,6 +201,15 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
 
   final TextEditingController _trExpMembershipIdController =
       TextEditingController();
+  final TextEditingController _trExpOutcomeController = TextEditingController(
+    text: "APPROVED",
+  );
+  final TextEditingController _trExpReasonController = TextEditingController(
+    text: "Acreditación por campañas previas",
+  );
+  final TextEditingController _trExpSummaryController = TextEditingController(
+    text: "2 años continuos de experiencia en campo",
+  );
   final TextEditingController _trExpOutcomeController = TextEditingController(
     text: "APPROVED",
   );
@@ -257,6 +277,9 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
   final TextEditingController _cpResolveReasonController =
       TextEditingController(text: "Solicitud procedente tras revisión");
 
+  final TextEditingController _cpAppealReasonController = TextEditingController(
+    text: "Apelo la decisión por causas de fuerza mayor",
+  );
   final TextEditingController _cpAppealReasonController = TextEditingController(
     text: "Apelo la decisión por causas de fuerza mayor",
   );
@@ -655,7 +678,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
               AppSpacing.heightMedium,
               ButtonFormat.secondary(
                 label: "Botón secundario",
-                onPressed: () {},
+                onPressed: () =>
+                    Navigator.pushNamed(context, GlobalRoute.campaign),
               ),
               AppSpacing.heightMedium,
               ButtonFormat.text(
@@ -1268,6 +1292,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                     _cpClubIdController.text = club.clubId;
 
                     // Si el usuario tiene membresía activa en el club, auto-rellena su membershipId
+                    final membershipId = club.membership?['membershipId']
+                        ?.toString();
                     final membershipId = club.membership?['membershipId']
                         ?.toString();
                     if (membershipId != null && membershipId.isNotEmpty) {
@@ -2131,6 +2157,18 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           ),
           AppSpacing.heightMedium,
 
+          // MÓDULO 3: CAPACITACIÓN Y ASISTENCIAS (TRAINING)
+          ContainerFormat(
+            children: [
+              TextFormat.subtitle("Módulo 3: Capacitación y Asistencias"),
+              AppSpacing.heightSmall,
+              TextFormat.body(
+                "Endpoints de programas formativos, sesiones, asistencia QR, criterios y promociones.",
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
+
           // // MÓDULO 3: CAPACITACIÓN Y ASISTENCIAS (TRAINING)
 
           // ContainerFormat(
@@ -2144,6 +2182,74 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T1. Crear Programa de Capacitación (POST /training/programs)
+          ContainerListTile(
+            title: "T1. Crear Programa",
+            subtitle: "POST /training/programs",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trProgramClubIdController,
+                prefixIcon: AppIcon.home,
+                labelText: "Club ID",
+                hintText: "UUID del club",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trProgramCodeController,
+                prefixIcon: AppIcon.capacitaciones,
+                labelText: "Código",
+                hintText: "Ej. CAP-2026-A",
+                maxLength: 60,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trProgramNameController,
+                prefixIcon: AppIcon.capacitaciones,
+                labelText: "Nombre del Programa",
+                hintText: "Nombre descriptivo",
+                maxLength: 180,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trProgramVersionLabelController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Etiqueta de Versión",
+                hintText: "Ej. v1.0",
+                maxLength: 120,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Crear Programa",
+                onPressed: () async {
+                  final clubId =
+                      _trProgramClubIdController.text.trim().isNotEmpty
+                      ? _trProgramClubIdController.text.trim()
+                      : _wsClubIdController.text.trim();
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .createProgram(
+                        clubId: clubId,
+                        code: _trProgramCodeController.text.trim(),
+                        name: _trProgramNameController.text.trim(),
+                        versionLabel: _trProgramVersionLabelController.text
+                            .trim(),
+                      );
+                  if (context.mounted && data != null) {
+                    if (data['versionId'] != null) {
+                      _trVersionIdController.text = data['versionId']
+                          .toString();
+                    }
+                    SnackBarFormat().show(
+                      context,
+                      "Programa creado. Versión ID: ${data['versionId'] ?? 'OK'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T1. Crear Programa de Capacitación (POST /training/programs)
           // ContainerListTile(
           //   title: "T1. Crear Programa",
@@ -2210,6 +2316,69 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T2. Crear Sesión de Capacitación (POST /training/program-versions/{versionId}/sessions)
+          ContainerListTile(
+            title: "T2. Crear Sesión",
+            subtitle: "POST /training/program-versions/{versionId}/sessions",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trVersionIdController,
+                prefixIcon: AppIcon.capacitaciones,
+                labelText: "Version ID",
+                hintText: "UUID de la versión de programa",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trSessionTitleController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Título de la Sesión",
+                hintText: "Título descriptivo",
+                maxLength: 180,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trSessionStartsAtController,
+                prefixIcon: AppIcon.calendar,
+                labelText: "Fecha de Inicio (ISO)",
+                hintText: "YYYY-MM-DDTHH:MM:SSZ",
+                maxLength: 30,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trSessionEndsAtController,
+                prefixIcon: AppIcon.calendar,
+                labelText: "Fecha de Fin (ISO)",
+                hintText: "YYYY-MM-DDTHH:MM:SSZ",
+                maxLength: 30,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Crear Sesión",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .createSession(
+                        versionId: _trVersionIdController.text.trim(),
+                        title: _trSessionTitleController.text.trim(),
+                        startsAt: _trSessionStartsAtController.text.trim(),
+                        endsAt: _trSessionEndsAtController.text.trim(),
+                      );
+                  if (context.mounted && data != null) {
+                    if (data['sessionId'] != null) {
+                      _trSessionIdController.text = data['sessionId']
+                          .toString();
+                    }
+                    SnackBarFormat().show(
+                      context,
+                      "Sesión creada. ID: ${data['sessionId'] ?? 'OK'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T2. Crear Sesión de Capacitación (POST /training/program-versions/{versionId}/sessions)
           // ContainerListTile(
           //   title: "T2. Crear Sesión",
@@ -2273,6 +2442,56 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T3. Inscribir Aspirante (POST /training/program-versions/{versionId}/enrollments)
+          ContainerListTile(
+            title: "T3. Inscribir Aspirante",
+            subtitle: "POST /training/program-versions/{versionId}/enrollments",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trVersionIdController,
+                prefixIcon: AppIcon.capacitaciones,
+                labelText: "Version ID",
+                hintText: "UUID de la versión de programa",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trEnrollmentMembershipIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Membership ID",
+                hintText: "UUID de membresía del aspirante",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Inscribir Aspirante",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .createEnrollment(
+                        versionId: _trVersionIdController.text.trim(),
+                        membershipId: _trEnrollmentMembershipIdController.text
+                            .trim(),
+                      );
+                  if (context.mounted && data != null) {
+                    if (data['enrollmentId'] != null) {
+                      _trAttendanceEnrollmentIdController.text =
+                          data['enrollmentId'].toString();
+                      _trProgressEnrollmentIdController.text =
+                          data['enrollmentId'].toString();
+                      _trDecisionEnrollmentIdController.text =
+                          data['enrollmentId'].toString();
+                    }
+                    SnackBarFormat().show(
+                      context,
+                      "Inscrito. Enrollment ID: ${data['enrollmentId'] ?? 'OK'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T3. Inscribir Aspirante (POST /training/program-versions/{versionId}/enrollments)
           // ContainerListTile(
           //   title: "T3. Inscribir Aspirante",
@@ -2366,6 +2585,71 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T5. Registrar Asistencia (PUT /training/sessions/{sessionId}/attendance/{enrollmentId})
+          ContainerListTile(
+            title: "T5. Registrar Asistencia QR",
+            subtitle:
+                "PUT /training/sessions/{sessionId}/attendance/{enrollmentId}",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trSessionIdController,
+                prefixIcon: AppIcon.calendar,
+                labelText: "Session ID",
+                hintText: "UUID de la sesión abierta",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trAttendanceEnrollmentIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Enrollment ID",
+                hintText: "UUID de inscripción del aspirante",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trAttendanceStatusController,
+                prefixIcon: AppIcon.doneAll,
+                labelText: "Estado (PRESENT / ABSENT / EXCUSED)",
+                hintText: "PRESENT",
+                maxLength: 20,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trAttendanceNotesController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Notas",
+                hintText: "Observación opcional",
+                maxLength: 200,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Registrar Asistencia",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .recordAttendance(
+                        sessionId: _trSessionIdController.text.trim(),
+                        enrollmentId: _trAttendanceEnrollmentIdController.text
+                            .trim(),
+                        attendanceStatus: _trAttendanceStatusController.text
+                            .trim(),
+                        notes:
+                            _trAttendanceNotesController.text.trim().isNotEmpty
+                            ? _trAttendanceNotesController.text.trim()
+                            : null,
+                      );
+                  if (context.mounted && data != null) {
+                    SnackBarFormat().show(
+                      context,
+                      "Asistencia: ${data['attendanceStatus'] ?? 'Registrada'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T5. Registrar Asistencia (PUT /training/sessions/{sessionId}/attendance/{enrollmentId})
           // ContainerListTile(
           //   title: "T5. Registrar Asistencia QR",
@@ -2430,6 +2714,39 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T6. Consultar Progreso Factual (GET /training/enrollments/{enrollmentId}/progress)
+          ContainerListTile(
+            title: "T6. Progreso de Asistencia",
+            subtitle: "GET /training/enrollments/{enrollmentId}/progress",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trProgressEnrollmentIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Enrollment ID",
+                hintText: "UUID de inscripción",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Consultar Progreso",
+                onPressed: () async {
+                  final progress = await ref
+                      .read(trainingProvider.notifier)
+                      .getProgress(
+                        enrollmentId: _trProgressEnrollmentIdController.text
+                            .trim(),
+                      );
+                  if (context.mounted && progress != null) {
+                    SnackBarFormat().show(
+                      context,
+                      "Asistencias: ${progress.presentSessions}/${progress.totalSessions} (${progress.attendanceRate ?? 0}%)",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T6. Consultar Progreso Factual (GET /training/enrollments/{enrollmentId}/progress)
           // ContainerListTile(
           //   title: "T6. Progreso de Asistencia",
@@ -2464,6 +2781,72 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T7. Configurar Criterios de Promoción (PUT /training/program-versions/{versionId}/promotion-criteria)
+          ContainerListTile(
+            title: "T7. Criterios de Promoción",
+            subtitle:
+                "PUT /training/program-versions/{versionId}/promotion-criteria",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trVersionIdController,
+                prefixIcon: AppIcon.capacitaciones,
+                labelText: "Version ID",
+                hintText: "UUID de versión",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trPromotionMinSessionsController,
+                prefixIcon: AppIcon.doneAll,
+                labelText: "Mínimo Sesiones Presentes",
+                hintText: "Ej. 5",
+                maxLength: 5,
+                keyboardType: TextInputType.number,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trPromotionMinRateController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Porcentaje Mínimo Asistencia",
+                hintText: "Ej. 80.0",
+                maxLength: 5,
+                keyboardType: TextInputType.number,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Guardar Criterios",
+                onPressed: () async {
+                  final minSessions =
+                      int.tryParse(
+                        _trPromotionMinSessionsController.text.trim(),
+                      ) ??
+                      5;
+                  final minRate =
+                      double.tryParse(
+                        _trPromotionMinRateController.text.trim(),
+                      ) ??
+                      80.0;
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .configurePromotionCriteria(
+                        versionId: _trVersionIdController.text.trim(),
+                        criteria: {
+                          "minimumPresentSessions": minSessions,
+                          "minimumAttendanceRate": minRate,
+                          "requiredEvidenceCodes": ["EXAM_APPROVED"],
+                        },
+                      );
+                  if (context.mounted && data != null) {
+                    SnackBarFormat().show(
+                      context,
+                      "Criterios de versión guardados con éxito",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T7. Configurar Criterios de Promoción (PUT /training/program-versions/{versionId}/promotion-criteria)
           // ContainerListTile(
           //   title: "T7. Criterios de Promoción",
@@ -2528,6 +2911,58 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T8. Decidir Promoción de Aspirante (POST /training/enrollments/{enrollmentId}/promotion-decisions)
+          ContainerListTile(
+            title: "T8. Decidir Promoción",
+            subtitle:
+                "POST /training/enrollments/{enrollmentId}/promotion-decisions",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trDecisionEnrollmentIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Enrollment ID",
+                hintText: "UUID de inscripción",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trDecisionOutcomeController,
+                prefixIcon: AppIcon.doneAll,
+                labelText: "Resultado (APPROVED / REJECTED)",
+                hintText: "APPROVED",
+                maxLength: 20,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trDecisionReasonController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Motivo",
+                hintText: "Justificación de la directiva",
+                maxLength: 200,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Aplicar Decisión de Promoción",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .decidePromotion(
+                        enrollmentId: _trDecisionEnrollmentIdController.text
+                            .trim(),
+                        outcome: _trDecisionOutcomeController.text.trim(),
+                        reason: _trDecisionReasonController.text.trim(),
+                      );
+                  if (context.mounted && data != null) {
+                    SnackBarFormat().show(
+                      context,
+                      "Decisión: ${data['outcome'] ?? 'Registrada'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T8. Decidir Promoción de Aspirante (POST /training/enrollments/{enrollmentId}/promotion-decisions)
           // ContainerListTile(
           //   title: "T8. Decidir Promoción",
@@ -2580,6 +3015,73 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           // ),
           // AppSpacing.heightSmall,
 
+          // T9. Reconocer Experiencia Previa (POST /training/memberships/{membershipId}/experience-recognitions)
+          ContainerListTile(
+            title: "T9. Reconocimiento de Experiencia",
+            subtitle:
+                "POST /training/memberships/{membershipId}/experience-recognitions",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trExpMembershipIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Membership ID",
+                hintText: "UUID de membresía del aspirante",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trExpOutcomeController,
+                prefixIcon: AppIcon.doneAll,
+                labelText: "Resultado (APPROVED / REJECTED)",
+                hintText: "APPROVED",
+                maxLength: 20,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trExpReasonController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Motivo",
+                hintText: "Justificación",
+                maxLength: 200,
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _trExpSummaryController,
+                prefixIcon: AppIcon.edit,
+                labelText: "Resumen de Experiencia",
+                hintText: "Detalle de campañas o experiencia previa",
+                maxLength: 300,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Reconocer Experiencia",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .decideExperienceRecognition(
+                        membershipId: _trExpMembershipIdController.text.trim(),
+                        outcome: _trExpOutcomeController.text.trim(),
+                        reason: _trExpReasonController.text.trim(),
+                        experienceSummary: _trExpSummaryController.text.trim(),
+                        evidence: [
+                          {
+                            "code": "PREV_CAMPAIGN",
+                            "reference": "EXP-2024-01",
+                            "description": "Participó en campaña verano 2024",
+                          },
+                        ],
+                      );
+                  if (context.mounted && data != null) {
+                    SnackBarFormat().show(
+                      context,
+                      "Experiencia: ${data['outcome'] ?? 'Registrada'}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightSmall,
           // // T9. Reconocer Experiencia Previa (POST /training/memberships/{membershipId}/experience-recognitions)
           // ContainerListTile(
           //   title: "T9. Reconocimiento de Experiencia",
@@ -2646,6 +3148,42 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
           //   ],
           // ),
           // AppSpacing.heightSmall,
+
+          // T10. Historial de Transiciones (GET /training/memberships/{membershipId}/transition-history)
+          ContainerListTile(
+            title: "T10. Historial de Transiciones",
+            subtitle:
+                "GET /training/memberships/{membershipId}/transition-history",
+            expandedChild: [
+              InputTextFormart(
+                controller: _trHistoryMembershipIdController,
+                prefixIcon: AppIcon.person,
+                labelText: "Membership ID",
+                hintText: "UUID de membresía",
+                maxLength: 40,
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: "Consultar Historial",
+                onPressed: () async {
+                  final data = await ref
+                      .read(trainingProvider.notifier)
+                      .getMemberTransitionHistory(
+                        membershipId: _trHistoryMembershipIdController.text
+                            .trim(),
+                      );
+                  if (context.mounted && data != null) {
+                    final events = (data['events'] as List?) ?? [];
+                    SnackBarFormat().show(
+                      context,
+                      "Eventos de transición registrados: ${events.length}",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          AppSpacing.heightMedium,
 
           // // T10. Historial de Transiciones (GET /training/memberships/{membershipId}/transition-history)
           // ContainerListTile(
@@ -2760,6 +3298,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                     if (data['campaignId'] != null) {
                       _cpCampaignIdController.text = data['campaignId']
                           .toString();
+                      _cpCampaignIdController.text = data['campaignId']
+                          .toString();
                     }
                     SnackBarFormat().show(
                       context,
@@ -2851,6 +3391,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                       .createCampaignGroup(
                         campaignId: _cpCampaignIdController.text.trim(),
                         name: _cpGroupNameController.text.trim(),
+                        description:
+                            _cpGroupDescController.text.trim().isNotEmpty
                         description:
                             _cpGroupDescController.text.trim().isNotEmpty
                             ? _cpGroupDescController.text.trim()
@@ -2964,6 +3506,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                         groupId: _cpGroupIdController.text.trim(),
                         participationId: _cpParticipationIdController.text
                             .trim(),
+                        participationId: _cpParticipationIdController.text
+                            .trim(),
                         reason: _cpAssociateReasonController.text.trim(),
                       );
                   if (context.mounted && data != null) {
@@ -3026,6 +3570,8 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                         name: _cpFieldNameController.text.trim(),
                         organization:
                             _cpFieldOrgController.text.trim().isNotEmpty
+                        organization:
+                            _cpFieldOrgController.text.trim().isNotEmpty
                             ? _cpFieldOrgController.text.trim()
                             : null,
                       );
@@ -3079,11 +3625,15 @@ class _PruebaWidgetsState extends ConsumerState<PruebaWidgets> {
                       .requestGroupChange(
                         participationId: _cpParticipationIdController.text
                             .trim(),
+                        participationId: _cpParticipationIdController.text
+                            .trim(),
                         requestedGroupId: _cpReqGroupIdController.text.trim(),
                         reason: _cpReqReasonController.text.trim(),
                       );
                   if (context.mounted && data != null) {
                     if (data['requestId'] != null) {
+                      _cpChangeRequestIdController.text = data['requestId']
+                          .toString();
                       _cpChangeRequestIdController.text = data['requestId']
                           .toString();
                     }
