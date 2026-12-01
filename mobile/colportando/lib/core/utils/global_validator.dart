@@ -40,13 +40,13 @@ class GlobalValidator {
     return !emailRegex.hasMatch(value) ? "Formato de correo inválido" : null;
   }
 
-  // Validador de contraseña (mínimo 8 caracteres según backend).
+  // Validador de contraseña.
   static String? validatePassword(String? value) {
     if (value == null || value.trim().isEmpty) {
       return StringsConstants.campoRequerido;
     }
-    return value.length < 8
-        ? "La contraseña debe tener al menos 8 caracteres"
+    return value.length < 12
+        ? "La contraseña debe tener al menos 12 caracteres"
         : null;
   }
 

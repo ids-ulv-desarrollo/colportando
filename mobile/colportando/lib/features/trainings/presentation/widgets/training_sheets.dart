@@ -449,18 +449,26 @@ class _PromotionDecisionFormState
     super.dispose();
   }
 
+  String _normalizeEvidenceCode(String raw) =>
+      raw.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+
+  String? _validateEvidenceCode(String? value) {
+    final requiredError = GlobalValidator.validateRequiredMaxLength(value, 60);
+    if (requiredError != null) return requiredError;
+    final normalized = _normalizeEvidenceCode(value!);
+    if (!RegExp(r'^[A-Z0-9_-]+$').hasMatch(normalized)) {
+      return 'Usa solo letras, números, guiones o guion bajo.';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false) || _outcome == null) {
       return;
     }
 
-    final evCode = _codeCtrl.text.trim();
+    final evCode = _normalizeEvidenceCode(_codeCtrl.text);
     final evRef = _refCtrl.text.trim();
-    final evidence = (evCode.isNotEmpty && evRef.isNotEmpty)
-        ? [
-            {'code': evCode, 'reference': evRef},
-          ]
-        : null;
 
     final decided = await ref
         .read(trainingProvider.notifier)
@@ -468,7 +476,9 @@ class _PromotionDecisionFormState
           enrollmentId: widget.enrollmentId,
           outcome: _outcome!,
           reason: _reasonCtrl.text.trim(),
-          evidence: evidence,
+          evidence: [
+            {'code': evCode, 'reference': evRef},
+          ],
         );
 
     if (decided != null && mounted) {
@@ -516,16 +526,18 @@ class _PromotionDecisionFormState
           AppSpacing.heightMedium,
           InputTextFormart(
             controller: _codeCtrl,
-            labelText: 'Código de evidencia (opcional)',
+            labelText: 'Código de evidencia',
             hintText: 'Ej. EVAL_FINAL',
             maxLength: 60,
+            validator: _validateEvidenceCode,
           ),
           AppSpacing.heightSmall,
           InputTextFormart(
             controller: _refCtrl,
-            labelText: 'Referencia de evidencia (opcional)',
+            labelText: 'Referencia de evidencia',
             hintText: 'Ej. Acta #12 o URL',
-            maxLength: 200,
+            maxLength: 500,
+            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 500),
           ),
           AppSpacing.heightMedium,
           ButtonFormat.primary(
@@ -588,6 +600,19 @@ class _ExperienceRecognitionFormState
     super.dispose();
   }
 
+  String _normalizeEvidenceCode(String raw) =>
+      raw.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+
+  String? _validateEvidenceCode(String? value) {
+    final requiredError = GlobalValidator.validateRequiredMaxLength(value, 60);
+    if (requiredError != null) return requiredError;
+    final normalized = _normalizeEvidenceCode(value!);
+    if (!RegExp(r'^[A-Z0-9_-]+$').hasMatch(normalized)) {
+      return 'Usa solo letras, números, guiones o guion bajo.';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false) || _outcome == null) {
       return;
@@ -602,7 +627,7 @@ class _ExperienceRecognitionFormState
           experienceSummary: _summaryCtrl.text.trim(),
           evidence: [
             {
-              'code': _codeCtrl.text.trim(),
+              'code': _normalizeEvidenceCode(_codeCtrl.text),
               'reference': _refCtrl.text.trim(),
             },
           ],
@@ -665,15 +690,15 @@ class _ExperienceRecognitionFormState
             labelText: 'Código de evidencia',
             hintText: 'Ej. CONSTANCIA_PREVIA',
             maxLength: 60,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 60),
+            validator: _validateEvidenceCode,
           ),
           AppSpacing.heightSmall,
           InputTextFormart(
             controller: _refCtrl,
             labelText: 'Referencia de evidencia',
             hintText: 'Ej. Folio o documento',
-            maxLength: 200,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 200),
+            maxLength: 500,
+            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 500),
           ),
           AppSpacing.heightMedium,
           ButtonFormat.primary(

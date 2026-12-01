@@ -29,11 +29,16 @@ class ProfileScreen extends ConsumerWidget {
     "COLPORTOR": "Colportor",
   };
 
-  // Cierra la sesión activa y muestra la notificación.
+  // Cierra la sesión activa, muestra la notificación y regresa al inicio.
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
     await ref.read(authProvider.notifier).signOut();
     if (!context.mounted) return;
     SnackBarFormat().show(context, "Sesión cerrada correctamente");
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      GlobalRoute.initial,
+      (route) => false,
+    );
   }
 
   // Sección de un club con su institución, membresía y roles asignados.

@@ -110,11 +110,14 @@ class _TrainingAttendanceCardState
       _memberNames[membershipId] = memberName;
     }
 
+    final targetName = memberName ?? _memberNames[membershipId];
     final state = ref.read(trainingProvider);
     if (state.attendedBySession[sessionId]?.contains(membershipId) == true) {
       SnackBarFormat().show(
         context,
-        'La asistencia de este participante ya se registró en esta sesión.',
+        targetName != null
+            ? 'La asistencia de $targetName ya fue registrada en esta sesión.'
+            : 'La asistencia de este participante ya se registró en esta sesión.',
       );
       return;
     }
@@ -140,7 +143,12 @@ class _TrainingAttendanceCardState
           attendanceStatus: 'PRESENT',
         );
     if (recorded != null && mounted) {
-      SnackBarFormat().show(context, 'Asistencia registrada.');
+      SnackBarFormat().show(
+        context,
+        targetName != null
+            ? 'Asistencia manual registrada para $targetName.'
+            : 'Asistencia registrada por QR.',
+      );
     }
   }
 
@@ -347,7 +355,7 @@ class _TrainingAttendanceCardState
             ),
             AppSpacing.heightSmall,
             ButtonFormat.secondary(
-              label: 'Elegir participante del club',
+              label: 'Pasar lista manual',
               icon: AppIcon.person,
               isLoading: isLoading,
               onPressed: () => _pickMember(sessionId),

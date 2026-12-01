@@ -81,13 +81,16 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     return ExitConfirmationFormat(
       child: Scaffold(
         extendBody: true,
-        drawer: DrawerFormat(
-          items: drawerItems,
-          selectedIndex: _selectedDrawerIndex,
-          onPressed: (index) => setState(() => _selectedDrawerIndex = index),
-          onProfileTap: () => setState(() => _selectedDrawerIndex = -1),
-        ),
-        drawerEdgeDragWidth: 60,
+        drawer: drawerItems.isEmpty
+            ? null
+            : DrawerFormat(
+                items: drawerItems,
+                selectedIndex: _selectedDrawerIndex,
+                onPressed: (index) =>
+                    setState(() => _selectedDrawerIndex = index),
+                onProfileTap: () => setState(() => _selectedDrawerIndex = -1),
+              ),
+        drawerEdgeDragWidth: drawerItems.isEmpty ? 0 : 60,
         body: Row(
           children: [
             if (isTablet)

@@ -55,7 +55,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
     Navigator.pushNamedAndRemoveUntil(
       context,
-      GlobalRoute.signin,
+      GlobalRoute.initial,
       (route) => false,
     );
   }

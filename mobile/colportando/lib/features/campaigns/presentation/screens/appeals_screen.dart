@@ -27,6 +27,7 @@ class AppealsScreen extends ConsumerStatefulWidget {
 
 class _AppealsScreenState extends ConsumerState<AppealsScreen> {
   final GlobalKey<FormState> _actionFormKey = GlobalKey<FormState>();
+  final TextEditingController _requestIdController = TextEditingController();
   final TextEditingController _actionTextController = TextEditingController();
 
   // TEMPORAL: El backend aún no expone un GET para listar solicitudes/apelaciones;
@@ -35,6 +36,7 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
 
   @override
   void dispose() {
+    _requestIdController.dispose();
     _actionTextController.dispose();
     super.dispose();
   }
@@ -118,6 +120,80 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
         ),
       ),
       title: '$actionLabel ${isAppeal ? 'apelación' : 'solicitud'}',
+    ).show(context);
+  }
+
+  void _openDirectAppealDialog() {
+    _requestIdController.clear();
+    _actionTextController.clear();
+
+    BottomSheetFormat.content(
+      Form(
+        key: _actionFormKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InputTextFormart(
+              controller: _requestIdController,
+              labelText: 'ID de solicitud',
+              hintText: 'UUID de la solicitud rechazada',
+              maxLength: 60,
+              validator: GlobalValidator.validateUuid,
+            ),
+            AppSpacing.heightSmall,
+            InputTextFormart(
+              controller: _actionTextController,
+              labelText: 'Motivo de apelación',
+              hintText: 'Explica por qué apelas la decisión',
+              maxLength: 500,
+              maxLines: 3,
+              validator: GlobalValidator.validateRequired,
+            ),
+            AppSpacing.heightMedium,
+            ButtonFormat.primary(
+              label: 'Enviar apelación',
+              formKey: _actionFormKey,
+              onPressed: () async {
+                Navigator.pop(context);
+                final requestId = _requestIdController.text.trim();
+                final reason = _actionTextController.text.trim();
+                final result = await ref
+                    .read(campaignProvider.notifier)
+                    .createGroupChangeAppeal(
+                      requestId: requestId,
+                      reason: reason,
+                    );
+                if (!mounted || result == null) return;
+
+                final currentEmail =
+                    ref.read(workspaceProvider).workspace?.email ?? '';
+                // TEMPORAL: Registra la apelación directa sin depender de conocer el grupo.
+                setState(() {
+                  _sessionRequests.insert(0, {
+                    'requestId': requestId,
+                    'appealId': result['groupChangeAppealId']?.toString(),
+                    'currentGroupName': 'Solicitud',
+                    'requestedGroupName': requestId.substring(0, 8),
+                    'reason': reason,
+                    'appealReason': reason,
+                    'resolution': null,
+                    'status': 'APPEALED',
+                    'userEmail': currentEmail,
+                  });
+                });
+                SnackBarFormat().show(context, 'Apelación enviada.');
+              },
+            ),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Cancelar',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+      title: 'Apelar solicitud',
     ).show(context);
   }
 
@@ -210,6 +286,11 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
           ButtonFormat.primary(
             label: 'Solicitar cambio de grupo',
             onPressed: _openCreateRequestDialog,
+          ),
+          AppSpacing.heightSmall,
+          ButtonFormat.secondary(
+            label: 'Apelar solicitud',
+            onPressed: _openDirectAppealDialog,
           ),
           AppSpacing.heightMedium,
         ],
