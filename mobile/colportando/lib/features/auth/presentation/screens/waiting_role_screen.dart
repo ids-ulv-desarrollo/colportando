@@ -1,4 +1,7 @@
+import 'package:colportando/core/router/global_route.dart';
+import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +19,13 @@ class WaitingRoleScreen extends StatelessWidget {
         AppSpacing.heightSmall,
         TextFormat.body(
           "Espera a que el administrador te asigne tu rol.",
-          textAlign: TextAlign.center,
+          textAlign: .center,
+        ),
+        AppSpacing.heightMedium,
+        ButtonFormat.secondary(
+          label: "Ver perfil",
+          icon: AppIcon.person,
+          onPressed: () => Navigator.pushNamed(context, GlobalRoute.profile),
         ),
       ],
     );

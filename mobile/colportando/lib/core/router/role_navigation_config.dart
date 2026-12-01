@@ -4,7 +4,7 @@ import 'package:colportando/core/widgets/drawer_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
-import 'package:colportando/features/campaigns/presentation/screens/agenda_screen.dart';
+// import 'package:colportando/features/campaigns/presentation/screens/agenda_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/appeals_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/campaigns_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/fields_screen.dart';
@@ -15,7 +15,7 @@ import 'package:colportando/features/sales/presentation/screens/payments_screen.
 import 'package:colportando/features/sales/presentation/screens/sales_screen.dart';
 import 'package:colportando/features/trainings/presentation/screens/trainings_screen.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
-import 'package:colportando/prueba_widgets.dart';
+import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 // Roles y condiciones reales devueltos por el backend en workspace/context.
@@ -132,13 +132,56 @@ class RoleNavigationConfig {
   // Devuelve la configuración de barra inferior y drawer según el club activo.
   static RoleNavigationConfig fromClub(WorkspaceClub? club) {
     return switch (resolveRole(club)) {
-      AppRole.clubAdmin || AppRole.campaignManager => _directiva,
+      AppRole.clubAdmin => _clubAdmin,
+      AppRole.campaignManager => _directiva,
       AppRole.trainingCoordinator => _trainingCoordinator,
       AppRole.associate => _associate,
       AppRole.colportor => _colportor,
       AppRole.aspirant => _aspirant,
     };
   }
+
+  static const _clubAdmin = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.campana,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.person,
+        label: 'Participantes',
+        screen: ParticipantsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.capacitaciones,
+        label: 'Capacitaciones',
+        screen: TrainingsScreen(),
+      ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.libro,
+        label: 'Materiales',
+        screen: CatalogScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.lockOutline,
+        label: 'Roles y accesos',
+        screen: ClubRolesScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.adquisiciones,
+        label: 'Adquisiciones',
+        screen: AcquisitionsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.apelaciones,
+        label: 'Apelaciones',
+        screen: AppealsScreen(),
+      ),
+    ],
+  );
 
   static const _directiva = RoleNavigationConfig._(
     bottom: [
@@ -322,12 +365,6 @@ class RoleNavigationConfig {
         screen: CatalogScreen(),
       ),
     ],
-    drawer: [
-      _NavOption(
-        icon: AppIcon.cancel,
-        label: 'Widgets prueba',
-        screen: PruebaWidgets(),
-      ),
-    ],
+    drawer: [],
   );
 }

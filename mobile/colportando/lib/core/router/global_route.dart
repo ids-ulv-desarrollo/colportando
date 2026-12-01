@@ -12,12 +12,11 @@ import 'package:colportando/features/campaigns/presentation/screens/add_campaign
 import 'package:colportando/features/campaigns/presentation/screens/campaigns_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/edit_campign_screen.dart';
 import 'package:colportando/features/groups/presentation/screens/detail_groups_screen.dart';
-import 'package:colportando/features/groups/presentation/screens/groups_screen.dart';
 import 'package:colportando/features/groups/presentation/screens/groups_screens2.dart';
 import 'package:colportando/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/add_participants_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/participants_screen.dart';
-import 'package:colportando/prueba_widgets.dart';
+import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 class GlobalRoute {
@@ -52,11 +51,9 @@ class GlobalRoute {
   // Navegación principal
   static const String mainNavigation = "/main_navigation";
 
-  // Perfil
+  // Perfil y roles
   static const String profile = "/profile";
-
-  // Pruebas
-  static const String pruebaWidgets = "/prueba_widgets";
+  static const String clubRoles = "/club_roles";
 
   static Map<String, WidgetBuilder> routes = {
     initial: (context) => const AuthGate(),
@@ -68,6 +65,7 @@ class GlobalRoute {
     createInvitation: (context) => const CreateInvitationScreen(),
     mainNavigation: (context) => const MainNavigationScreen(),
     profile: (context) => const ProfileScreen(),
+    clubRoles: (context) => const ClubRolesScreen(),
     notifications: (context) => const NotificationScreen(),
     campaign: (context) => const CampaignsScreen(),
     addCampign: (context) => const AddCampaignScreen(),
@@ -78,7 +76,6 @@ class GlobalRoute {
       return ParticipantsScreen(campaignId: args?['campaignId']);
     },
     addParticipants: (context) => const AddParticipantsScreen(),
-    // groups: (context) => const GroupsScreen(),
     groups2: (context) {
       final args =
           ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
@@ -89,6 +86,5 @@ class GlobalRoute {
           ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
       return DetailGroupsScreen(groupId: args?['groupId'] ?? '');
     },
-    pruebaWidgets: (context) => const PruebaWidgets(),
   };
 }
