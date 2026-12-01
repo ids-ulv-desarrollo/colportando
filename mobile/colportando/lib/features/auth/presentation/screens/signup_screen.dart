@@ -80,7 +80,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       );
       Navigator.pushNamedAndRemoveUntil(
         context,
-        GlobalRoute.signin,
+        GlobalRoute.initial,
         (route) => false,
       );
     }

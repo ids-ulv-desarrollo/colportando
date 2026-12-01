@@ -122,18 +122,25 @@ class AuthNotifier extends Notifier<AuthState> {
     () => ref.read(requestPasswordResetUsecaseProvider)(email: email),
   );
 
-  // Confirma el cambio de contraseña con el código recibido.
+  // Confirma el cambio de contraseña con el código recibido y limpia la sesión previa.
   Future<bool> confirmPasswordReset({
     required String email,
     required String code,
     required String newPassword,
-  }) => _runAction(
-    () => ref.read(confirmPasswordResetUsecaseProvider)(
-      email: email,
-      code: code,
-      newPassword: newPassword,
-    ),
-  );
+  }) async {
+    final wasAuthenticated = state.isAuthenticated;
+    final ok = await _runAction(
+      () => ref.read(confirmPasswordResetUsecaseProvider)(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      ),
+    );
+    if (ok && wasAuthenticated) {
+      await signOut();
+    }
+    return ok;
+  }
 
   // Invita a un aspirante a un club (rol directiva).
   Future<Map<String, dynamic>?> createInvitation({
@@ -179,6 +186,7 @@ class AuthNotifier extends Notifier<AuthState> {
     String? secondFamilyName,
     String? phoneE164,
   }) async {
+    final wasAuthenticated = state.isAuthenticated;
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await ref.read(acceptInvitationUsecaseProvider)(
       email: email,
@@ -193,6 +201,9 @@ class AuthNotifier extends Notifier<AuthState> {
       isLoading: false,
       errorMessage: result.isFailure ? result.error : null,
     );
+    if (result.isSuccess && wasAuthenticated) {
+      await signOut();
+    }
     return result.data;
   }
 
