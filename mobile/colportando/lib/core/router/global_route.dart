@@ -13,11 +13,13 @@ import 'package:colportando/features/campaigns/presentation/screens/campaigns_sc
 import 'package:colportando/features/campaigns/presentation/screens/edit_campign_screen.dart';
 import 'package:colportando/features/groups/presentation/screens/detail_groups_screen.dart';
 import 'package:colportando/features/groups/presentation/screens/groups_screens2.dart';
+import 'package:colportando/features/groups/presentation/screens/groups_screens2.dart';
 import 'package:colportando/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/add_participants_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/participants_screen.dart';
 import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 
 class GlobalRoute {
   static const String initial = '/';

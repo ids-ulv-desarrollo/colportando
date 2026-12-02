@@ -150,7 +150,7 @@ class RoleNavigationConfig {
       ),
       _NavOption(
         icon: AppIcon.person,
-        label: 'Participantes',
+        label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
       _NavOption(
@@ -193,7 +193,7 @@ class RoleNavigationConfig {
       // _NavOption(icon: AppIcon.grupos, label: 'Grupos', screen: GroupsScreen()),
       _NavOption(
         icon: AppIcon.person,
-        label: 'Participantes',
+        label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
       _NavOption(
@@ -236,7 +236,7 @@ class RoleNavigationConfig {
       ),
       _NavOption(
         icon: AppIcon.person,
-        label: 'Participantes',
+        label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
       // _NavOption(

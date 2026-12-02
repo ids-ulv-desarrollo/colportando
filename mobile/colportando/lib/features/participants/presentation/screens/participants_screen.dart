@@ -212,7 +212,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
     return ScaffoldFormat(
       titleAppBar: _isCampaignMode
           ? 'Participantes de campaña'
-          : 'Participantes',
+          : 'Miembros del club',
       isLoading: _isLoading,
       children: [
         if (!_isCampaignMode && canManage) ...[

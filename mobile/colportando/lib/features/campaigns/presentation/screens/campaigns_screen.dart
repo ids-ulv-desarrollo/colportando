@@ -325,7 +325,19 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
     super.dispose();
   }
 
+  Map<String, dynamic>? get _activeCampaign {
+    return _allCampaigns.where((campaign) {
+      final status = (campaign['status'] ?? '').toString().toUpperCase();
+      final name = (campaign['name'] ?? '').toString().toLowerCase();
+
+      final matchesSearch = _searchQuery.isEmpty || name.contains(_searchQuery);
+      return status == 'ACTIVE' && matchesSearch;
+    }).firstOrNull;
+  }
+
   List<Map<String, dynamic>> get _filteredCampaigns {
+    final activeCampaignId = _activeCampaign?['campaignId']?.toString();
+
     return _allCampaigns.where((campaign) {
       final status = (campaign['status'] ?? '').toString().toUpperCase();
       final name = (campaign['name'] ?? '').toString().toLowerCase();
@@ -338,12 +350,107 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
           (_selectedStateFilter == "Cancelada" && status == "CANCELLED");
       final matchesSearch = _searchQuery.isEmpty || name.contains(_searchQuery);
 
-      return matchesState && matchesSearch;
+      final isShownInActiveContainer =
+          _selectedStateFilter == 'Todas' &&
+          activeCampaignId != null &&
+          activeCampaignId.isNotEmpty &&
+          campaign['campaignId']?.toString() == activeCampaignId;
+
+      return matchesState && matchesSearch && !isShownInActiveContainer;
     }).toList();
+  }
+
+  Widget _buildCampaignTile(
+    BuildContext context,
+    Map<String, dynamic> campaign,
+    bool canManage,
+  ) {
+    return ContainerListTile(
+      onPressed: () => BottomSheetFormat(
+        title: "Detalles",
+        children: [
+          Row(
+            children: [
+              Expanded(child: TextFormat.subtitle(campaign['name'])),
+              if (canManage)
+                ButtonFormat.icon(
+                  icon: AppIcon.edit,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _showChangeStatusDialog(campaign);
+                  },
+                ),
+            ],
+          ),
+          AppSpacing.heightMedium,
+          ContainerFormat(
+            children: [
+              TextFormat.subtitle('Estado:  ${campaign['status']}'),
+              AppSpacing.heightMedium,
+              TextFormat.subtitle('Periodo'),
+              AppSpacing.heightSmall,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormat.body('Inicio:  ${campaign['startsOn']}'),
+                  ),
+                  Expanded(
+                    child: TextFormat.body('Fin:  ${campaign['endsOn']}'),
+                  ),
+                ],
+              ),
+              AppSpacing.heightMedium,
+              TextFormat.body(
+                'Participantes:  ${campaign['participantCount']}',
+              ),
+              AppSpacing.heightMedium,
+              TextFormat.body('Grupos:  ${campaign['groupCount']}'),
+              AppSpacing.heightMedium,
+              ButtonFormat.primary(
+                label: "Ver grupos",
+                icon: AppIcon.grupos,
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.pushNamed(
+                    context,
+                    GlobalRoute.groups2,
+                    arguments: {
+                      'campaignId': campaign['campaignId']?.toString() ?? '',
+                    },
+                  );
+                },
+              ),
+              if (canManage) ...[
+                AppSpacing.heightMedium,
+                ButtonFormat.secondary(
+                  label: "Ver participantes",
+                  icon: AppIcon.participaciones,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(
+                      context,
+                      GlobalRoute.participants,
+                      arguments: {
+                        'campaignId': campaign['campaignId']?.toString() ?? '',
+                      },
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ],
+      ).show(context),
+      title: campaign["name"],
+      subtitle: campaign["status"],
+      icon: AppIcon.campana,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final showActiveCampaign = _selectedStateFilter == "Todas";
+    final activeCampaign = showActiveCampaign ? _activeCampaign : null;
     final filteredList = _filteredCampaigns;
     final activeClub = ref
         .watch(workspaceProvider)
@@ -401,6 +508,18 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
           },
         ),
         AppSpacing.heightMedium,
+        if (showActiveCampaign) ...[
+          ContainerFormat(
+            children: [
+              TextFormat.subtitle("Campaña activa:"),
+              if (activeCampaign != null)
+                _buildCampaignTile(context, activeCampaign, canManage)
+              else
+                TextFormat.body('No hay una campaña activa.'),
+            ],
+          ),
+          AppSpacing.heightMedium,
+        ],
 
         // Lista de campañas filtradas
         ListViewFormat(
@@ -410,92 +529,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
           itemCount: filteredList.length,
           itemBuilder: (context, index) {
             final campaign = filteredList[index];
-            return ContainerListTile(
-              onPressed: () => BottomSheetFormat(
-                title: "Detalles",
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: TextFormat.subtitle(campaign['name'])),
-                      if (canManage)
-                        ButtonFormat.icon(
-                          icon: AppIcon.edit,
-                          onPressed: () {
-                            Navigator.pop(context);
-                            _showChangeStatusDialog(campaign);
-                          },
-                        ),
-                    ],
-                  ),
-                  AppSpacing.heightMedium,
-                  ContainerFormat(
-                    children: [
-                      TextFormat.subtitle('Estado:  ${campaign['status']}'),
-                      AppSpacing.heightMedium,
-                      TextFormat.subtitle('Periodo'),
-                      AppSpacing.heightSmall,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormat.body(
-                              'Inicio:  ${campaign['startsOn']}',
-                            ),
-                          ),
-                          Expanded(
-                            child: TextFormat.body(
-                              'Fin:  ${campaign['endsOn']}',
-                            ),
-                          ),
-                        ],
-                      ),
-                      AppSpacing.heightMedium,
-                      TextFormat.body(
-                        'Participantes:  ${campaign['participantCount']}',
-                      ),
-                      AppSpacing.heightMedium,
-                      TextFormat.body('Grupos:  ${campaign['groupCount']}'),
-                      AppSpacing.heightMedium,
-                      ButtonFormat.primary(
-                        label: "Ver grupos",
-                        icon: AppIcon.grupos,
-                        onPressed: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(
-                            context,
-                            GlobalRoute.groups2,
-                            arguments: {
-                              'campaignId':
-                                  campaign['campaignId']?.toString() ?? '',
-                            },
-                          );
-                        },
-                      ),
-                      if (canManage) ...[
-                        AppSpacing.heightMedium,
-                        ButtonFormat.secondary(
-                          label: "Ver participantes",
-                          icon: AppIcon.participaciones,
-                          onPressed: () {
-                            Navigator.pop(context);
-                            Navigator.pushNamed(
-                              context,
-                              GlobalRoute.participants,
-                              arguments: {
-                                'campaignId':
-                                    campaign['campaignId']?.toString() ?? '',
-                              },
-                            );
-                          },
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ).show(context),
-              title: campaign["name"],
-              subtitle: campaign["status"],
-              icon: AppIcon.campana,
-            );
+            return _buildCampaignTile(context, campaign, canManage);
           },
         ),
       ],
