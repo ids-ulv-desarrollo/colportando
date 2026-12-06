@@ -1,15 +1,16 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
-import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_safe.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/responsive_grid.dart';
+import 'package:colportando/core/widgets/skeleton_format.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 // Scaffold base y reutilizable para cualquier pantalla de la app.
-class ScaffoldFormat extends StatelessWidget {
+class ScaffoldFormat extends StatefulWidget {
   final List<Widget> children;
   final String? titleAppBar;
   final Widget? leading;
@@ -48,42 +49,70 @@ class ScaffoldFormat extends StatelessWidget {
   });
 
   @override
+  State<ScaffoldFormat> createState() => _ScaffoldFormatState();
+}
+
+class _ScaffoldFormatState extends State<ScaffoldFormat> {
+  bool _isFabVisible = true;
+
+  bool _handleScrollNotification(UserScrollNotification notification) {
+    if (widget.floatingActionButton == null) return false;
+    final direction = notification.direction;
+    if (direction == ScrollDirection.reverse && _isFabVisible) {
+      setState(() => _isFabVisible = false);
+    } else if (direction == ScrollDirection.forward && !_isFabVisible) {
+      setState(() => _isFabVisible = true);
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Determina el contenido principal según si es cuadrícula responsiva o lista vertical estándar.
-    final Widget mainContent = (isResponsive && children.isNotEmpty)
+    final Widget columnContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: widget.mainAxisAlignment ?? MainAxisAlignment.start,
+      children: widget.children,
+    );
+    final Widget mainContent = (widget.isResponsive && widget.children.isNotEmpty)
         ? ResponsiveGrid(
-            items: children,
-            isLoading: isLoading,
-            skeletonItem: skeletonItem,
-            skeletonCount: skeletonCount,
+            items: widget.children,
+            isLoading: widget.isLoading,
+            skeletonItem: widget.skeletonItem,
+            skeletonCount: widget.skeletonCount,
           )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: mainAxisAlignment ?? MainAxisAlignment.start,
-            children: children,
-          );
+        : (widget.isLoading
+              ? SkeletonFormat(
+                  isLoading: true,
+                  child: widget.skeletonItem ?? columnContent,
+                )
+              : columnContent);
 
     // Ancho máximo: expande a desktopMaxWidth en escritorio o vista responsiva.
     final double effectiveMaxWidth =
-        (AppBreakpoint.isDesktop(context) || isResponsive)
+        (AppBreakpoint.isDesktop(context) || widget.isResponsive)
         ? AppBreakpoint.desktopMaxWidth
         : AppBreakpoint.contentMaxWidth;
 
     // Aplica SafeArea, padding estándar y scroll mediante AppSafe.
-    final Widget content = AppSafe(
-      onRefresh: onRefresh,
+    final Widget rawContent = AppSafe(
+      onRefresh: widget.onRefresh,
       maxWidth: effectiveMaxWidth,
       child: mainContent,
     );
 
+    final Widget content = widget.floatingActionButton != null
+        ? NotificationListener<UserScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: rawContent,
+          )
+        : rawContent;
+
     // Muestra el botón de menú si el Scaffold padre (ej. MainNavigationScreen) tiene Drawer.
     final hasAncestorDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
-    final isTransparentAppBar = titleAppBar == null;
-    final menuColor = isTransparentAppBar
-        ? context.colorScheme.onSurface
-        : AppColor.white;
+    final menuColor = context.colorScheme.onSurface;
     final effectiveLeading =
-        leading ??
+        widget.leading ??
         (hasAncestorDrawer
             ? Padding(
                 padding: AppSpacing.paddingSmall,
@@ -95,24 +124,52 @@ class ScaffoldFormat extends StatelessWidget {
             : null);
 
     final hasAppBar =
-        titleAppBar != null || effectiveLeading != null || actions != null;
+        widget.titleAppBar != null ||
+        effectiveLeading != null ||
+        widget.actions != null;
+
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final Widget? animatedFab = widget.floatingActionButton == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: IgnorePointer(
+              ignoring: !_isFabVisible,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                offset: _isFabVisible ? Offset.zero : const Offset(0, 1.5),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 180),
+                  opacity: _isFabVisible ? 1 : 0,
+                  child: widget.floatingActionButton!,
+                ),
+              ),
+            ),
+          );
 
     return Scaffold(
       appBar: hasAppBar
           ? AppBar(
-              backgroundColor: titleAppBar == null ? Colors.transparent : null,
-              title: titleAppBar != null ? Text(titleAppBar!) : null,
-              actions: actions,
+              backgroundColor: widget.titleAppBar == null
+                  ? Colors.transparent
+                  : null,
+              title: widget.titleAppBar != null
+                  ? Text(widget.titleAppBar!)
+                  : null,
+              actions: widget.actions,
               leading: effectiveLeading,
             )
           : null,
-      body: formKey != null ? Form(key: formKey, child: content) : content,
-      floatingActionButton: floatingActionButton,
-      floatingActionButtonLocation: floatingActionButtonLocation,
+      body: widget.formKey != null
+          ? Form(key: widget.formKey, child: content)
+          : content,
+      floatingActionButton: animatedFab,
+      floatingActionButtonLocation: widget.floatingActionButtonLocation,
       // Extiende el cuerpo para que el contenido se muestre detrás de la barra de navegación si se requiere.
-      extendBody: extendBody,
+      extendBody: widget.extendBody,
       // Barra de navegación inferior para navegar entre páginas.
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: widget.bottomNavigationBar,
     );
   }
 }

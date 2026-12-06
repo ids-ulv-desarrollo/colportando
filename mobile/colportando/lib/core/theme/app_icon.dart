@@ -67,10 +67,8 @@ class AppIcon {
   );
 
   // Icono de menú desplegable.
-  static Widget menu({Color? color}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedMenu04,
-    color: color,
-  );
+  static Widget menu({Color? color}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedMenu04, color: color);
   static const Widget moreHoriz = HugeIcon(
     icon: HugeIcons.strokeRoundedMoreHorizontal,
   );
@@ -96,6 +94,7 @@ class AppIcon {
     icon: HugeIcons.strokeRoundedCheckList,
   );
   static const Widget campana = HugeIcon(icon: HugeIcons.strokeRoundedSignpost);
+  static const Widget club = HugeIcon(icon: HugeIcons.strokeRoundedLandmark);
   static const Widget capacitaciones = HugeIcon(
     icon: HugeIcons.strokeRoundedComputerUser,
   );
@@ -123,6 +122,22 @@ class AppIcon {
   static const Widget libro = HugeIcon(icon: HugeIcons.strokeRoundedBook04);
   static const Widget categoria = HugeIcon(icon: HugeIcons.strokeRoundedTags);
   static const Widget marcador = HugeIcon(icon: HugeIcons.strokeRoundedStar);
+  static const Widget acreditar = HugeIcon(
+    icon: HugeIcons.strokeRoundedStarAward02,
+  );
+  static const Widget historial = HugeIcon(
+    icon: HugeIcons.strokeRoundedUserTime02,
+  );
+  static const Widget criterios = HugeIcon(
+    icon: HugeIcons.strokeRoundedSquareAsterisk,
+  );
+  static const Widget qr = HugeIcon(icon: HugeIcons.strokeRoundedQrCode01);
+  static const Widget agregarParticipante = HugeIcon(
+    icon: HugeIcons.strokeRoundedAddMale,
+  );
+  static const Widget agregarCapacitacion = HugeIcon(
+    icon: HugeIcons.strokeRoundedComputerAdd,
+  );
   static final Widget marcadorSolid = SvgPicture.asset(
     'assets/icons/star_solid.svg',
   );

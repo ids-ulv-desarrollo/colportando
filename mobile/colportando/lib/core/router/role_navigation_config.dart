@@ -1,6 +1,5 @@
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/widgets/bottom_bar_format.dart';
-import 'package:colportando/core/widgets/drawer_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
@@ -85,9 +84,9 @@ class RoleNavigationConfig {
     for (final option in _bottom) option.screen,
   ];
 
-  List<DrawerItem> get drawerItems => [
+  List<BottomBarItem> get drawerItems => [
     for (final option in _drawer)
-      DrawerItem(icon: option.icon, label: option.label),
+      BottomBarItem(icon: option.icon, label: option.label),
   ];
 
   List<Widget> get drawerScreens => [
@@ -149,7 +148,7 @@ class RoleNavigationConfig {
         screen: CampaignsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.person,
+        icon: AppIcon.grupos,
         label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
@@ -192,7 +191,7 @@ class RoleNavigationConfig {
       ),
       // _NavOption(icon: AppIcon.grupos, label: 'Grupos', screen: GroupsScreen()),
       _NavOption(
-        icon: AppIcon.person,
+        icon: AppIcon.grupos,
         label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
@@ -235,7 +234,7 @@ class RoleNavigationConfig {
         screen: TrainingsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.person,
+        icon: AppIcon.grupos,
         label: 'Miembros',
         screen: ParticipantsScreen(),
       ),

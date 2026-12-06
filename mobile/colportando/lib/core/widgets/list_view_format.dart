@@ -1,4 +1,5 @@
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/widgets/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/skeleton_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:flutter/material.dart';
@@ -29,12 +30,22 @@ class ListViewFormat extends StatelessWidget {
     this.height,
   });
 
+  // Tarjeta base para el shimmer cuando no se pasa un skeletonItem personalizado.
+  static Widget _defaultSkeletonItem() {
+    return const ContainerListTile(
+      title: 'Cargando elemento',
+      subtitle: 'Cargando información...',
+      footerText: 'Estado',
+      showTrailing: false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isHorizontal = scrollDirection == Axis.horizontal;
 
     // Se muestra el skeleton placeholder si la petición está activa y la lista está vacía.
-    if (isLoading && itemCount == 0) {
+    if (isLoading && itemCount == 0 && !isHorizontal) {
       return SkeletonFormat(
         isLoading: true,
         child: ListView.separated(
@@ -42,8 +53,9 @@ class ListViewFormat extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           padding: padding ?? EdgeInsets.zero,
           itemCount: skeletonCount,
-          separatorBuilder: (_, _) => AppSpacing.heightMedium,
-          itemBuilder: (context, index) => skeletonItem,
+          separatorBuilder: (_, _) => AppSpacing.heightSmall,
+          itemBuilder: (context, index) =>
+              skeletonItem ?? _defaultSkeletonItem(),
         ),
       );
     }
@@ -77,7 +89,7 @@ class ListViewFormat extends StatelessWidget {
       padding: padding ?? EdgeInsets.zero,
       itemCount: itemCount,
       separatorBuilder: (_, _) =>
-          isHorizontal ? AppSpacing.widthMedium : AppSpacing.heightMedium,
+          isHorizontal ? AppSpacing.widthSmall : AppSpacing.heightSmall,
       itemBuilder: itemBuilder,
     );
 

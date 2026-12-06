@@ -40,6 +40,7 @@ class ButtonFormat {
 
   // Botón de acción destacado para crear o agregar registros en una pantalla.
   static Widget add({
+    Widget? icon,
     required String label,
     required VoidCallback? onPressed,
   }) {
@@ -49,12 +50,26 @@ class ButtonFormat {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppIcon.add,
+            icon ?? AppIcon.add,
             AppSpacing.widthSmall,
             TextFormat.body(label),
           ],
         ),
       ],
+    );
+  }
+
+  // Botón flotante compacto para crear o agregar registros.
+  static Widget fab({
+    Widget? icon,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return FloatingActionButton(
+      onPressed: onPressed,
+      tooltip: label,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: icon ?? AppIcon.add,
     );
   }
 

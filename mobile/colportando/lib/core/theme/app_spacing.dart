@@ -32,7 +32,7 @@ class AppSpacing {
   );
 
   // Espaciado alto y ancho
-  static const SizedBox heightSmall = SizedBox(height: 8);
+  static const SizedBox heightSmall = SizedBox(height: 10);
   static const SizedBox heightMedium = SizedBox(height: 16);
   static const SizedBox widthSmall = SizedBox(width: 8);
   static const SizedBox widthMedium = SizedBox(width: 16);

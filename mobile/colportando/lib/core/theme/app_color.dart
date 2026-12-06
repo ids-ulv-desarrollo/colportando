@@ -4,9 +4,9 @@ class AppColor {
   // MODO CLARO
 
   // Fondo general de las pantallas (Scaffold, vistas completas)
-  static const Color background = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFF8FAFC);
   // Fondo para cards, contenedores e inputs (Tarjetas, textfields filled, shimmers)
-  static const Color surface = Color(0xFFF8FAFC);
+  static const Color surface = Color(0xFFFFFFFF);
   // Íconos, títulos, subtítulos y texto principal
   static const Color black = Color(0xFF0F172A);
   // Texto secundario, bordes e inactivos (Placeholders/hinttext, dividers)
