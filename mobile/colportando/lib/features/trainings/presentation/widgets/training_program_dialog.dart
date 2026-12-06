@@ -129,34 +129,34 @@ class _CreateTrainingProgramDialogState
                 GlobalValidator.validateRequiredMaxLength(value, 50),
           ),
           AppSpacing.heightMedium,
-          InkWell(
-            onTap: isLoading ? null : () => _selectDate(_startsOnController),
-            child: AbsorbPointer(
-              child: InputTextFormart(
-                controller: _startsOnController,
-                labelText: 'Fecha de inicio (opcional)',
-                hintText: 'YYYY-MM-DD',
-                prefixIcon: AppIcon.calendar,
-                maxLength: 10,
-                validator: GlobalValidator.validateOptionalDate,
-              ),
+          InputTextFormart(
+            controller: _startsOnController,
+            labelText: 'Fecha de inicio (opcional)',
+            hintText: 'YYYY-MM-DD',
+            maxLength: 10,
+            validator: GlobalValidator.validateOptionalDate,
+            suffixIcon: ButtonFormat.icon(
+              icon: AppIcon.calendar,
+              onPressed: () {
+                if (!isLoading) _selectDate(_startsOnController);
+              },
             ),
           ),
           AppSpacing.heightMedium,
-          InkWell(
-            onTap: isLoading ? null : () => _selectDate(_endsOnController),
-            child: AbsorbPointer(
-              child: InputTextFormart(
-                controller: _endsOnController,
-                labelText: 'Fecha de fin (opcional)',
-                hintText: 'YYYY-MM-DD',
-                prefixIcon: AppIcon.calendar,
-                maxLength: 10,
-                validator: (value) => GlobalValidator.validateEndDate(
-                  value,
-                  _startsOnController.text,
-                ),
-              ),
+          InputTextFormart(
+            controller: _endsOnController,
+            labelText: 'Fecha de fin (opcional)',
+            hintText: 'YYYY-MM-DD',
+            maxLength: 10,
+            validator: (value) => GlobalValidator.validateEndDate(
+              value,
+              _startsOnController.text,
+            ),
+            suffixIcon: ButtonFormat.icon(
+              icon: AppIcon.calendar,
+              onPressed: () {
+                if (!isLoading) _selectDate(_endsOnController);
+              },
             ),
           ),
           AppSpacing.heightMedium,

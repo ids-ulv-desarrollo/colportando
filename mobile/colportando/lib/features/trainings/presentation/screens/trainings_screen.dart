@@ -1,14 +1,16 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
+import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/circular_loading.dart';
+import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
+import 'package:colportando/core/widgets/icon_format.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/skeleton_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/state_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
@@ -182,34 +184,15 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Capacitaciones',
       onRefresh: isAuthenticated ? _loadPrograms : null,
+      floatingActionButton: (isAuthenticated && activeClub != null && canManage)
+          ? ButtonFormat.fab(
+              icon: AppIcon.agregarCapacitacion,
+              label: 'Crear capacitación',
+              onPressed: () => _openCreateProgram(activeClub),
+            )
+          : null,
       children: [
-        if (isAuthenticated && activeClub != null && canManage) ...[
-          ButtonFormat.add(
-            label: 'Agregar capacitación',
-            onPressed: () => _openCreateProgram(activeClub),
-          ),
-          AppSpacing.heightMedium,
-        ],
-        TextFormat.subtitle('Programas de capacitación'),
-        AppSpacing.heightMedium,
-        if (!isAuthenticated)
-          TextFormat.bodySecondary(
-            'Inicia sesión para consultar los programas de capacitación.',
-          )
-        else if (workspaceState.workspace == null)
-          if (workspaceState.isLoading)
-            const _ProgramsSkeleton()
-          else ...[
-            TextFormat.bodySecondary('Clubes no disponibles.'),
-            AppSpacing.heightSmall,
-            ButtonFormat.secondary(
-              label: 'Reintentar',
-              onPressed: _loadPrograms,
-            ),
-          ]
-        else if (activeClub == null)
-          TextFormat.bodySecondary('No perteneces a ningún club.')
-        else ...[
+        if (isAuthenticated && activeClub != null) ...[
           if (clubs.length > 1) ...[
             DropdownFormat<String>(
               labelText: 'Club',
@@ -236,32 +219,91 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
             ),
             AppSpacing.heightMedium,
           ] else ...[
-            TextFormat.bodySecondary(
-              'Club: ${activeClub.clubName} · ${activeClub.institutionName}',
-            ),
-            AppSpacing.heightSmall,
-          ],
-          if (canManage) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            ContainerFormat(
               children: [
-                ButtonFormat.secondary(
-                  label: 'Acreditar experiencia',
-                  isLoading: trainingState.isLoading,
-                  onPressed: () =>
-                      _handleExperienceRecognition(activeClub.clubId),
+                Row(
+                  children: [
+                    const IconFormat(icon: AppIcon.club),
+                    AppSpacing.widthSmall,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextFormat.subtitle(activeClub.clubName),
+                          TextFormat.bodySecondary(activeClub.institutionName),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                ButtonFormat.secondary(
-                  label: 'Historial de participante',
-                  isLoading: trainingState.isLoading,
-                  onPressed: () => _handleMemberHistory(activeClub.clubId),
-                ),
+                if (canManage) ...[
+                  AppSpacing.heightMedium,
+                  if (AppBreakpoint.isTablet(context))
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ButtonFormat.secondary(
+                            label: 'Acreditar experiencia',
+                            icon: AppIcon.acreditar,
+                            isLoading: trainingState.isLoading,
+                            onPressed: () =>
+                                _handleExperienceRecognition(activeClub.clubId),
+                          ),
+                        ),
+                        AppSpacing.widthSmall,
+                        Expanded(
+                          child: ButtonFormat.secondary(
+                            label: 'Historial de condición',
+                            icon: AppIcon.historial,
+                            isLoading: trainingState.isLoading,
+                            onPressed: () =>
+                                _handleMemberHistory(activeClub.clubId),
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    ButtonFormat.secondary(
+                      label: 'Acreditar experiencia',
+                      icon: AppIcon.acreditar,
+                      isLoading: trainingState.isLoading,
+                      onPressed: () =>
+                          _handleExperienceRecognition(activeClub.clubId),
+                    ),
+                    AppSpacing.heightSmall,
+                    ButtonFormat.secondary(
+                      label: 'Historial de condición',
+                      icon: AppIcon.historial,
+                      isLoading: trainingState.isLoading,
+                      onPressed: () => _handleMemberHistory(activeClub.clubId),
+                    ),
+                  ],
+                ],
               ],
             ),
             AppSpacing.heightMedium,
           ],
-          AppSpacing.heightMedium,
+        ],
+        TextFormat.subtitle('Programas de capacitación'),
+        AppSpacing.heightMedium,
+        if (!isAuthenticated)
+          TextFormat.bodySecondary(
+            'Inicia sesión para consultar los programas de capacitación.',
+          )
+        else if (workspaceState.workspace == null)
+          if (workspaceState.isLoading)
+            const _ProgramsSkeleton()
+          else ...[
+            TextFormat.bodySecondary('Clubes no disponibles.'),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Reintentar',
+              onPressed: _loadPrograms,
+            ),
+          ]
+        else if (activeClub == null)
+          TextFormat.bodySecondary('No perteneces a ningún club.')
+        else ...[
           if (trainingState.isLoading) ...[
             Row(
               children: [
@@ -286,8 +328,8 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                 return ContainerListTile(
                   icon: AppIcon.capacitaciones,
                   title: program['name']?.toString() ?? 'Programa',
-                  subsubtitle: StateFormat(
-                    code: program['code']?.toString(),
+                  footerText: program['code']?.toString(),
+                  status: StateFormat(
                     status: status,
                     label: GlobalLabels.translate(status),
                     primaryStatus: 'ACTIVE',
@@ -310,12 +352,10 @@ class _ProgramsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const item = SkeletonFormat(
-      isLoading: true,
-      child: ContainerListTile(
-        icon: AppIcon.capacitaciones,
-        title: 'Cargando programa',
-      ),
+    const item = ContainerListTile(
+      icon: AppIcon.capacitaciones,
+      title: 'Cargando programa',
+      showTrailing: false,
     );
     return ListViewFormat(
       isLoading: true,

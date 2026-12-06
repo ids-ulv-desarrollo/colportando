@@ -3,6 +3,7 @@ import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/widgets/book_card_format.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
@@ -107,27 +108,24 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Libros',
       onRefresh: _loadMaterials,
+      floatingActionButton: (canManage && catalog == null)
+          ? ButtonFormat.fab(
+              label: 'Agregar libro',
+              onPressed: () async {
+                final created = await BottomSheetFormat.content(
+                  const CreateBookForm(),
+                  title: 'Nuevo libro',
+                ).show<bool>(context);
+                if (created == true) _loadMaterials();
+              },
+            )
+          : (canIncludeBooks
+                ? ButtonFormat.fab(
+                    label: 'Incluir libros',
+                    onPressed: _includeBooks,
+                  )
+                : null),
       children: [
-        if (canManage && catalog == null) ...[
-          ButtonFormat.add(
-            label: 'Agregar libro',
-            onPressed: () async {
-              final created = await BottomSheetFormat.content(
-                const CreateBookForm(),
-                title: 'Nuevo libro',
-              ).show<bool>(context);
-              if (created == true) _loadMaterials();
-            },
-          ),
-          AppSpacing.heightMedium,
-        ],
-        if (canIncludeBooks) ...[
-          ButtonFormat.add(
-            label: 'Incluir libros',
-            onPressed: _includeBooks,
-          ),
-          AppSpacing.heightMedium,
-        ],
         InputTextFormart(
           hintText: 'Buscar libro',
           onChanged: (value) {
@@ -150,11 +148,13 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               0 => FilterChipFormat(
                 label: '',
                 icon: _FavoriteIcon(isSelected: _showFavorites),
+                count: _favoriteMaterialIds.length,
                 isSelected: _showFavorites,
                 onSelected: (value) => setState(() => _showFavorites = value),
               ),
               1 => FilterChipFormat(
                 label: 'Todos',
+                count: _materials.length,
                 isSelected: _statusFilter == null,
                 onSelected: (_) => setState(() => _statusFilter = null),
               ),
@@ -163,7 +163,14 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => _showStatusMenu(chipContext),
                   child: FilterChipFormat(
-                    label: _statusFilter ?? 'Estado',
+                    label: _statusFilter != null
+                        ? GlobalLabels.translate(_statusFilter)
+                        : 'Estado',
+                    count: _statusFilter != null
+                        ? _materials
+                              .where((m) => m.status == _statusFilter)
+                              .length
+                        : null,
                     isSelected: _statusFilter != null,
                   ),
                 ),
@@ -212,36 +219,61 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               final cardWidth =
                   (constraints.maxWidth - ((crossAxisCount - 1) * 16)) /
                   crossAxisCount;
-              return Wrap(
-                spacing: 16,
-                runSpacing: 16,
+              final rowCount = (materials.length / crossAxisCount).ceil();
+              return Column(
                 children: [
-                  for (final material in materials)
-                    SizedBox(
-                      width: cardWidth,
-                      child: _CatalogMaterialTile(
-                        material: material,
-                        isFavorite: _favoriteMaterialIds.contains(
-                          material.materialId,
-                        ),
-                        imageHeight: cardWidth * 1.25,
-                        onFavorite: () {
-                          setState(() {
-                            if (!_favoriteMaterialIds.add(
-                              material.materialId,
-                            )) {
-                              _favoriteMaterialIds.remove(material.materialId);
-                            }
-                          });
-                          SnackBarFormat().show(
-                            context,
-                            _favoriteMaterialIds.contains(material.materialId)
-                                ? 'Libro agregado a favoritos'
-                                : 'Libro eliminado de favoritos',
-                          );
-                        },
+                  for (var row = 0; row < rowCount; row++) ...[
+                    if (row > 0) AppSpacing.heightMedium,
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var col = 0; col < crossAxisCount; col++) ...[
+                            if (col > 0) const SizedBox(width: 16),
+                            if ((row * crossAxisCount + col) <
+                                materials.length)
+                              Builder(
+                                builder: (context) {
+                                  final material =
+                                      materials[row * crossAxisCount + col];
+                                  return SizedBox(
+                                    width: cardWidth,
+                                    child: _CatalogMaterialTile(
+                                      material: material,
+                                      isFavorite: _favoriteMaterialIds.contains(
+                                        material.materialId,
+                                      ),
+                                      imageHeight: cardWidth * 1.25,
+                                      onFavorite: () {
+                                        setState(() {
+                                          if (!_favoriteMaterialIds.add(
+                                            material.materialId,
+                                          )) {
+                                            _favoriteMaterialIds.remove(
+                                              material.materialId,
+                                            );
+                                          }
+                                        });
+                                        SnackBarFormat().show(
+                                          context,
+                                          _favoriteMaterialIds.contains(
+                                                material.materialId,
+                                              )
+                                              ? 'Libro agregado a favoritos'
+                                              : 'Libro eliminado de favoritos',
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                              )
+                            else
+                              SizedBox(width: cardWidth),
+                          ],
+                        ],
                       ),
                     ),
+                  ],
                 ],
               );
             },
@@ -409,7 +441,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
             value: status,
             child: Row(
               children: [
-                Expanded(child: TextFormat.body(status)),
+                Expanded(child: TextFormat.body(GlobalLabels.translate(status))),
                 if (_statusFilter == status) const Icon(Icons.check_circle),
               ],
             ),
@@ -544,10 +576,11 @@ class _CatalogMaterialTile extends StatelessWidget {
       onPressed: () => _showMaterialDetails(context),
       titleTrailing: StateFormat(
         status: material.status,
-        label: material.status,
+        label: GlobalLabels.translate(material.status),
         primaryStatus: 'ACTIVE',
         secondaryStatus: 'INACTIVE',
-        tertiaryStatus: 'DRAFT',
+        tertiaryStatus: 'ARCHIVED',
+        quaternaryStatus: 'DRAFT',
       ),
       leadingAction: ButtonFormat.icon(
         icon: _FavoriteIcon(isSelected: isFavorite),
@@ -586,10 +619,11 @@ class _CatalogMaterialTile extends StatelessWidget {
           StateFormat(
             code: 'Estado',
             status: material.status,
-            label: material.status,
+            label: GlobalLabels.translate(material.status),
             primaryStatus: 'ACTIVE',
             secondaryStatus: 'INACTIVE',
-            tertiaryStatus: 'DRAFT',
+            tertiaryStatus: 'ARCHIVED',
+            quaternaryStatus: 'DRAFT',
           ),
           AppSpacing.heightMedium,
           ButtonFormat.secondary(

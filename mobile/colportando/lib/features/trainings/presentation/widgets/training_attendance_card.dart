@@ -287,38 +287,34 @@ class _TrainingAttendanceCardState
                       GlobalValidator.validateRequiredMaxLength(v, 100),
                 ),
                 AppSpacing.heightMedium,
-                InkWell(
-                  onTap: isLoading
-                      ? null
-                      : () => _selectDateTime(_startsController),
-                  child: AbsorbPointer(
-                    child: InputTextFormart(
-                      controller: _startsController,
-                      labelText: 'Inicio',
-                      hintText: 'YYYY-MM-DD HH:mm',
-                      prefixIcon: AppIcon.calendar,
-                      maxLength: 16,
-                      validator: GlobalValidator.validateDateTime,
-                    ),
+                InputTextFormart(
+                  controller: _startsController,
+                  labelText: 'Inicio',
+                  hintText: 'YYYY-MM-DD HH:mm',
+                  maxLength: 16,
+                  validator: GlobalValidator.validateDateTime,
+                  suffixIcon: ButtonFormat.icon(
+                    icon: AppIcon.calendar,
+                    onPressed: () {
+                      if (!isLoading) _selectDateTime(_startsController);
+                    },
                   ),
                 ),
                 AppSpacing.heightMedium,
-                InkWell(
-                  onTap: isLoading
-                      ? null
-                      : () => _selectDateTime(_endsController),
-                  child: AbsorbPointer(
-                    child: InputTextFormart(
-                      controller: _endsController,
-                      labelText: 'Fin',
-                      hintText: 'YYYY-MM-DD HH:mm',
-                      prefixIcon: AppIcon.calendar,
-                      maxLength: 16,
-                      validator: (v) => GlobalValidator.validateEndDateTime(
-                        v,
-                        _startsController.text,
-                      ),
-                    ),
+                InputTextFormart(
+                  controller: _endsController,
+                  labelText: 'Fin',
+                  hintText: 'YYYY-MM-DD HH:mm',
+                  maxLength: 16,
+                  validator: (v) => GlobalValidator.validateEndDateTime(
+                    v,
+                    _startsController.text,
+                  ),
+                  suffixIcon: ButtonFormat.icon(
+                    icon: AppIcon.calendar,
+                    onPressed: () {
+                      if (!isLoading) _selectDateTime(_endsController);
+                    },
                   ),
                 ),
                 AppSpacing.heightMedium,
@@ -349,7 +345,7 @@ class _TrainingAttendanceCardState
           if (isOpen && sessionId != null) ...[
             ButtonFormat.primary(
               label: 'Escanear QR de participante',
-              icon: AppIcon.camera,
+              icon: AppIcon.qr,
               isLoading: isLoading,
               onPressed: () => _scanQr(sessionId),
             ),
