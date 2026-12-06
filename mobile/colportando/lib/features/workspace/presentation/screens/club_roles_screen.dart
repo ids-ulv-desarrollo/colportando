@@ -340,10 +340,11 @@ class _ClubRolesScreenState extends ConsumerState<ClubRolesScreen> {
             itemBuilder: (context, index) {
               final member = filteredMembers[index];
               final condition = (member['condition'] ?? '').toString();
+              final displayName = _memberDisplayName(member);
               return ContainerListTile(
-                title: _memberDisplayName(member),
+                title: displayName,
                 subtitle: (member['email'] ?? '').toString(),
-                icon: AppIcon.person,
+                avatarName: displayName,
                 onPressed: () => _openAssignRoleSheet(member),
                 subsubtitle: condition.isEmpty
                     ? null

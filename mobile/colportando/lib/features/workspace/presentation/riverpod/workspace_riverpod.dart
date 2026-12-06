@@ -1,3 +1,4 @@
+import 'package:colportando/core/error/result.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_di.dart';
@@ -26,10 +27,26 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     return const WorkspaceState();
   }
 
+  bool get _hasActiveSession => ref.read(authProvider).isAuthenticated;
+
+  Future<T?> _run<T>(Future<Result<T>> Function() action) async {
+    if (!_hasActiveSession) return null;
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    final result = await action();
+    if (!_hasActiveSession) return null;
+    state = state.copyWith(
+      isLoading: false,
+      errorMessage: result.isFailure ? result.error : null,
+    );
+    return result.data;
+  }
+
   // Consulta el contexto de clubes, membresías y roles del usuario autenticado.
   Future<void> getContext() async {
+    if (!_hasActiveSession) return;
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await ref.read(getWorkspaceContextUsecaseProvider)();
+    if (!_hasActiveSession) return;
 
     if (result.isSuccess) {
       state = state.copyWith(isLoading: false, workspace: result.data);
@@ -41,73 +58,34 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
   // Lista las membresías registradas en un club.
   Future<Map<String, dynamic>?> listClubMemberships({
     required String clubId,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(listClubMembershipsUsecaseProvider)(
-      clubId: clubId,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+  }) => _run(
+    () => ref.read(listClubMembershipsUsecaseProvider)(clubId: clubId),
+  );
 
   // Lista las campañas visibles en el club seleccionado.
   Future<Map<String, dynamic>?> listClubCampaigns({
     required String clubId,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(listClubCampaignsUsecaseProvider)(
-      clubId: clubId,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+  }) => _run(
+    () => ref.read(listClubCampaignsUsecaseProvider)(clubId: clubId),
+  );
 
   // Lista los grupos visibles dentro de una campaña específica.
   Future<Map<String, dynamic>?> listCampaignGroups({
     required String campaignId,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(listCampaignGroupsUsecaseProvider)(
-      campaignId: campaignId,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+  }) => _run(
+    () => ref.read(listCampaignGroupsUsecaseProvider)(campaignId: campaignId),
+  );
 
   // Lista los programas de capacitación visibles en el club.
   Future<Map<String, dynamic>?> listClubTrainingPrograms({
     required String clubId,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(listClubTrainingProgramsUsecaseProvider)(
-      clubId: clubId,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+  }) => _run(
+    () => ref.read(listClubTrainingProgramsUsecaseProvider)(clubId: clubId),
+  );
 
   // Lista los roles fijos asignables dentro de un club.
-  Future<List<dynamic>?> listClubRoles({required String clubId}) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(listClubRolesUsecaseProvider)(clubId: clubId);
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+  Future<List<dynamic>?> listClubRoles({required String clubId}) =>
+      _run(() => ref.read(listClubRolesUsecaseProvider)(clubId: clubId));
 
   // Asigna un rol fijo del sistema en el ámbito del club.
   Future<Map<String, dynamic>?> assignClubRole({
@@ -115,37 +93,25 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     required String accountId,
     required String roleCode,
     String? reason,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(assignClubRoleUsecaseProvider)(
+  }) => _run(
+    () => ref.read(assignClubRoleUsecaseProvider)(
       clubId: clubId,
       accountId: accountId,
       roleCode: roleCode,
       reason: reason,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+    ),
+  );
 
   // Revoca una asignación de rol sin eliminar el historial.
   Future<Map<String, dynamic>?> revokeAccessAssignment({
     required String accessAssignmentId,
     required String reason,
-  }) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(revokeAccessAssignmentUsecaseProvider)(
+  }) => _run(
+    () => ref.read(revokeAccessAssignmentUsecaseProvider)(
       accessAssignmentId: accessAssignmentId,
       reason: reason,
-    );
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: result.isFailure ? result.error : null,
-    );
-    return result.data;
-  }
+    ),
+  );
 }
 
 // Proveedor global que consume la interfaz de usuario.

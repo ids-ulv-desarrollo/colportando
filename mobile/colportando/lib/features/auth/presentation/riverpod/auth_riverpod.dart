@@ -209,6 +209,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   // Revoca la sesión en el servidor, limpia almacenamiento seguro y reinicia el estado.
   Future<void> signOut() async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
     await ref.read(logoutUsecaseProvider)();
     state = const AuthState(isInitializing: false);
   }
