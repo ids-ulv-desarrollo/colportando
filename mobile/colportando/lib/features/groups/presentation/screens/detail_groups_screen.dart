@@ -1,18 +1,23 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/date_picker_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
+import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/campaigns/domain/entities/group_overview.dart';
+import 'package:colportando/features/campaigns/presentation/riverpod/campaign_di.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
+import 'package:colportando/features/campaigns/presentation/widgets/group_change_request_dialog.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,8 +41,12 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
   final TextEditingController _fieldNameController = TextEditingController();
   final TextEditingController _fieldOrgController = TextEditingController();
   final TextEditingController _fieldDescController = TextEditingController();
+  final TextEditingController _fieldStartsOnController =
+      TextEditingController();
+  final TextEditingController _fieldEndsOnController = TextEditingController();
 
   List<Map<String, dynamic>> _clubMemberships = const [];
+  Set<String> _campaignEnrolledIds = const {};
   bool _isInitialLoading = true;
 
   @override
@@ -52,6 +61,8 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
     _fieldNameController.dispose();
     _fieldOrgController.dispose();
     _fieldDescController.dispose();
+    _fieldStartsOnController.dispose();
+    _fieldEndsOnController.dispose();
     super.dispose();
   }
 
@@ -81,6 +92,35 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
       if (response != null && response['items'] is List) {
         _clubMemberships = List<Map<String, dynamic>>.from(response['items']);
       }
+
+      // Recolecta participantes ya inscritos en cualquier grupo de la campaña.
+      final currentOverview = ref.read(campaignProvider).groupOverview;
+      if (currentOverview != null && currentOverview.campaignId.isNotEmpty) {
+        final enrolled = <String>{
+          for (final p in currentOverview.participants) p.membershipId,
+        };
+        final groupsResp = await ref
+            .read(workspaceProvider.notifier)
+            .listCampaignGroups(campaignId: currentOverview.campaignId);
+        final rawGroups = groupsResp?['items'];
+        if (rawGroups is List && mounted) {
+          final getOverview = ref.read(getGroupOverviewUsecaseProvider);
+          final otherOverviews = await Future.wait([
+            for (final g in rawGroups.whereType<Map>())
+              if ((g['groupId']?.toString() ?? '').isNotEmpty &&
+                  g['groupId']?.toString() != currentOverview.groupId)
+                getOverview(groupId: g['groupId'].toString()),
+          ]);
+          for (final result in otherOverviews) {
+            final data = result.data;
+            if (data == null) continue;
+            for (final p in data.participants) {
+              enrolled.add(p.membershipId);
+            }
+          }
+        }
+        _campaignEnrolledIds = enrolled;
+      }
     } finally {
       if (mounted) {
         setState(() => _isInitialLoading = false);
@@ -102,9 +142,10 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
   }
 
   Future<void> _openEnrollDialog(GroupOverview overview) async {
-    final enrolledIds = overview.participants
-        .map((p) => p.membershipId)
-        .toSet();
+    final enrolledIds = {
+      ..._campaignEnrolledIds,
+      for (final p in overview.participants) p.membershipId,
+    };
     final availableMembers = _clubMemberships.where((member) {
       final id = member['membershipId']?.toString() ?? '';
       final condition = (member['memberCondition'] ?? '')
@@ -172,9 +213,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                       context,
                       'Colportor inscrito en el grupo.',
                     );
-                    await ref
-                        .read(campaignProvider.notifier)
-                        .getGroupOverview(groupId: overview.groupId);
+                    await _loadData();
                   },
                 ),
                 AppSpacing.heightSmall,
@@ -310,7 +349,50 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
               labelText: 'Descripción (opcional)',
               maxLines: 3,
               hintText: 'Ej. Sector comercial',
-              maxLength: 200,
+              maxLength: 500,
+            ),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _fieldStartsOnController,
+              labelText: 'Fecha de inicio',
+              hintText: 'YYYY-MM-DD',
+              maxLength: 10,
+              validator: (v) => GlobalValidator.parseIsoDate(v ?? '') == null
+                  ? 'Selecciona una fecha válida (AAAA-MM-DD)'
+                  : null,
+              suffixIcon: ButtonFormat.icon(
+                icon: AppIcon.calendar,
+                onPressed: () async {
+                  final picked = await const DatePickerFormat().show(context);
+                  if (picked != null) {
+                    _fieldStartsOnController.text = GlobalFormatDate.toApi(
+                      picked,
+                    );
+                  }
+                },
+              ),
+            ),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _fieldEndsOnController,
+              labelText: 'Fecha de fin (opcional)',
+              hintText: 'YYYY-MM-DD',
+              maxLength: 10,
+              validator: (v) => GlobalValidator.validateEndDate(
+                v,
+                _fieldStartsOnController.text,
+              ),
+              suffixIcon: ButtonFormat.icon(
+                icon: AppIcon.calendar,
+                onPressed: () async {
+                  final picked = await const DatePickerFormat().show(context);
+                  if (picked != null) {
+                    _fieldEndsOnController.text = GlobalFormatDate.toApi(
+                      picked,
+                    );
+                  }
+                },
+              ),
             ),
             AppSpacing.heightMedium,
             ButtonFormat.primary(
@@ -320,6 +402,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 Navigator.pop(context);
                 final org = _fieldOrgController.text.trim();
                 final desc = _fieldDescController.text.trim();
+                final endsOn = _fieldEndsOnController.text.trim();
                 final result = await ref
                     .read(campaignProvider.notifier)
                     .createOperationalField(
@@ -328,6 +411,8 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                       name: _fieldNameController.text.trim(),
                       organization: org.isNotEmpty ? org : null,
                       description: desc.isNotEmpty ? desc : null,
+                      startsOn: _fieldStartsOnController.text.trim(),
+                      endsOn: endsOn.isNotEmpty ? endsOn : null,
                     );
                 if (!mounted || result == null) return;
                 SnackBarFormat().show(context, 'Campo agregado al grupo.');
@@ -348,6 +433,24 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
     ).show(context);
   }
 
+  static const GroupOverview _skeletonOverview = GroupOverview(
+    groupId: '',
+    campaignId: '',
+    name: 'Cargando grupo',
+    associateParticipationId: 'associate',
+    participants: [
+      GroupParticipant(
+        participationId: 'associate',
+        membershipId: 'Asociado del grupo',
+      ),
+      GroupParticipant(
+        participationId: 'colporter',
+        membershipId: 'Colportor del grupo',
+      ),
+    ],
+    fields: [GroupField(fieldId: 'field', name: 'Campo asignado')],
+  );
+
   @override
   Widget build(BuildContext context) {
     ref.listen<CampaignState>(campaignProvider, (previous, next) {
@@ -361,39 +464,62 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
     final overview = campaignState.groupOverview;
     final hasValidOverview =
         overview != null && overview.groupId == widget.groupId;
+    final effectiveOverview = hasValidOverview
+        ? overview
+        : (_isInitialLoading ? _skeletonOverview : null);
 
     GroupParticipant? associate;
-    if (hasValidOverview && overview.associateParticipationId != null) {
-      for (final participant in overview.participants) {
-        if (participant.participationId == overview.associateParticipationId) {
+    if (effectiveOverview != null &&
+        effectiveOverview.associateParticipationId != null) {
+      for (final participant in effectiveOverview.participants) {
+        if (participant.participationId ==
+            effectiveOverview.associateParticipationId) {
           associate = participant;
           break;
         }
       }
     }
 
-    final colporters = hasValidOverview
-        ? overview.participants
+    final colporters = effectiveOverview != null
+        ? effectiveOverview.participants
               .where(
                 (participant) =>
                     participant.participationId !=
-                    overview.associateParticipationId,
+                    effectiveOverview.associateParticipationId,
               )
               .toList()
         : const <GroupParticipant>[];
-    final activeClub = ref.watch(workspaceProvider).workspace?.clubs.firstOrNull;
+    final activeClub = ref
+        .watch(workspaceProvider)
+        .workspace
+        ?.clubs
+        .firstOrNull;
     final canManage = RoleNavigationConfig.isManagementRole(activeClub);
 
     return ScaffoldFormat(
       titleAppBar: 'Detalle del grupo',
-      isLoading: _isInitialLoading || campaignState.isLoading,
+      onRefresh: _loadData,
+      isLoading: _isInitialLoading,
       children: [
-        if (_isInitialLoading)
-          const SizedBox.shrink()
-        else if (!hasValidOverview)
+        if (effectiveOverview == null)
           TextFormat.bodySecondary('No se pudo cargar el detalle del grupo.')
         else ...[
-          TextFormat.title(overview.name),
+          TextFormat.title(effectiveOverview.name),
+          if (!canManage) ...[
+            AppSpacing.heightMedium,
+            ButtonFormat.secondary(
+              icon: AppIcon.apelaciones,
+              label: 'Solicitar cambio de grupo',
+              onPressed: () {
+                BottomSheetFormat.content(
+                  GroupChangeRequestDialog(
+                    onCreated: (_) => Navigator.pop(context),
+                  ),
+                  title: 'Solicitar cambio de grupo',
+                ).show(context);
+              },
+            ),
+          ],
           if (canManage) ...[
             AppSpacing.heightMedium,
             Row(
@@ -402,7 +528,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                   child: ButtonFormat.primary(
                     icon: AppIcon.person,
                     label: 'Agregar colportor',
-                    onPressed: () => _openEnrollDialog(overview),
+                    onPressed: () => _openEnrollDialog(effectiveOverview),
                   ),
                 ),
                 AppSpacing.widthSmall,
@@ -410,7 +536,8 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                   child: ButtonFormat.secondary(
                     icon: AppIcon.asociados,
                     label: 'Designar asociado',
-                    onPressed: () => _openAssignAssociateDialog(overview),
+                    onPressed: () =>
+                        _openAssignAssociateDialog(effectiveOverview),
                   ),
                 ),
               ],
@@ -427,27 +554,29 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
               subtitle:
                   _memberById(associate.membershipId)?['email']?.toString() ??
                   '',
-              icon: AppIcon.asociados,
+              avatarName: _memberDisplayName(associate.membershipId),
             ),
           AppSpacing.heightMedium,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextFormat.subtitle('Campos (${overview.fields.length})'),
+              TextFormat.subtitle(
+                'Campos (${effectiveOverview.fields.length})',
+              ),
               if (canManage)
                 ButtonFormat.icon(
                   icon: AppIcon.add,
-                  onPressed: () => _openCreateFieldDialog(overview),
+                  onPressed: () => _openCreateFieldDialog(effectiveOverview),
                 ),
             ],
           ),
           AppSpacing.heightSmall,
-          if (overview.fields.isEmpty)
+          if (effectiveOverview.fields.isEmpty)
             TextFormat.bodySecondary('Sin campos asignados.')
           else
             ContainerFormat(
               children: [
-                for (final field in overview.fields)
+                for (final field in effectiveOverview.fields)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
@@ -463,22 +592,20 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
           AppSpacing.heightMedium,
           TextFormat.subtitle('Colportores (${colporters.length})'),
           AppSpacing.heightSmall,
-          if (colporters.isEmpty)
-            TextFormat.bodySecondary('Sin colportores inscritos en este grupo.')
-          else
-            for (final participant in colporters)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ContainerListTile(
-                  title: _memberDisplayName(participant.membershipId),
-                  subtitle:
-                      _memberById(
-                        participant.membershipId,
-                      )?['email']?.toString() ??
-                      'Colportor',
-                  icon: AppIcon.person,
-                ),
-              ),
+          ListViewFormat(
+            itemCount: colporters.length,
+            emptyMessage: 'Sin colportores inscritos en este grupo.',
+            itemBuilder: (context, index) {
+              final participant = colporters[index];
+              return ContainerListTile(
+                title: _memberDisplayName(participant.membershipId),
+                subtitle:
+                    _memberById(participant.membershipId)?['email']?.toString() ??
+                    'Colportor',
+                avatarName: _memberDisplayName(participant.membershipId),
+              );
+            },
+          ),
         ],
       ],
     );

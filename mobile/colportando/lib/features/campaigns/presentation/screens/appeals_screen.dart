@@ -12,7 +12,6 @@ import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
-import 'package:colportando/features/campaigns/presentation/widgets/group_change_request_dialog.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,17 +38,6 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
     _requestIdController.dispose();
     _actionTextController.dispose();
     super.dispose();
-  }
-
-  void _openCreateRequestDialog() {
-    BottomSheetFormat.content(
-      GroupChangeRequestDialog(
-        onCreated: (created) {
-          setState(() => _sessionRequests.insert(0, created));
-        },
-      ),
-      title: 'Solicitar cambio de grupo',
-    ).show(context);
   }
 
   void _openResolveDialog({
@@ -281,19 +269,14 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Apelaciones',
       isLoading: ref.watch(campaignProvider).isLoading,
+      floatingActionButton: !isCampaignAdmin
+          ? ButtonFormat.fab(
+              icon: AppIcon.apelaciones,
+              label: 'Apelar solicitud',
+              onPressed: _openDirectAppealDialog,
+            )
+          : null,
       children: [
-        if (!isCampaignAdmin) ...[
-          ButtonFormat.primary(
-            label: 'Solicitar cambio de grupo',
-            onPressed: _openCreateRequestDialog,
-          ),
-          AppSpacing.heightSmall,
-          ButtonFormat.secondary(
-            label: 'Apelar solicitud',
-            onPressed: _openDirectAppealDialog,
-          ),
-          AppSpacing.heightMedium,
-        ],
         TextFormat.subtitle(
           isCampaignAdmin
               ? 'Solicitudes y apelaciones'

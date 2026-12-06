@@ -124,7 +124,8 @@ class CampaignNotifier extends Notifier<CampaignState> {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   }) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await ref.read(createOperationalFieldUsecaseProvider)(
@@ -133,7 +134,8 @@ class CampaignNotifier extends Notifier<CampaignState> {
       name: name,
       organization: organization,
       description: description,
-      territoryNotes: territoryNotes,
+      startsOn: startsOn,
+      endsOn: endsOn,
     );
     state = state.copyWith(
       isLoading: false,
