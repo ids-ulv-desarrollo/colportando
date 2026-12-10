@@ -192,7 +192,7 @@ class _GroupsScreensState extends ConsumerState<GroupsScreens> {
                           labelText: 'Nombre del grupo',
                           hintText: 'Ej. Grupo Alpha',
                           maxLength: 30,
-                          prefixIcon: AppIcon.grupos,
+                          prefixIcon: AppIcon.groups,
                           validator: GlobalValidator.validateRequired,
                         ),
                         AppSpacing.heightMedium,
@@ -247,7 +247,7 @@ class _GroupsScreensState extends ConsumerState<GroupsScreens> {
           itemBuilder: (context, index) {
             final group = filteredList[index];
             return ContainerListTile(
-              icon: AppIcon.grupos,
+              icon: AppIcon.groups,
               title: group['name'] ?? 'Sin nombre',
               subtitle:
                   "Participantes: ${group['participantCount'] ?? 0} · Campos: ${group['fieldCount'] ?? 0}",

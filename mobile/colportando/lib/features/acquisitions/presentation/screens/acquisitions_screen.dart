@@ -1,3 +1,4 @@
+import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
@@ -19,32 +20,32 @@ class AcquisitionsScreen extends ConsumerWidget {
     );
     return ScaffoldFormat(
       titleAppBar: 'Adquisiciones',
-      children: [
-        ButtonFormat.add(
-          label: 'Registrar pedido',
-          onPressed: isLoading
-              ? null
-              : () {
-                  final club = ref
-                      .read(workspaceProvider)
-                      .workspace
-                      ?.clubs
-                      .firstOrNull;
-                  if (club == null || club.clubId.isEmpty) {
-                    SnackBarFormat().show(
-                      context,
-                      'No se encontró un club asignado para esta cuenta.',
-                      isError: true,
-                    );
-                    return;
-                  }
-                  BottomSheetFormat.content(
-                    CreateAcquisitionForm(club: club),
-                    title: 'Nuevo pedido',
-                  ).show<void>(context);
-                },
-        ),
-      ],
+      floatingActionButton: ButtonFormat.fab(
+        icon: AppIcon.addAcquisition,
+        label: 'Registrar pedido',
+        onPressed: isLoading
+            ? null
+            : () {
+                final club = ref
+                    .read(workspaceProvider)
+                    .workspace
+                    ?.clubs
+                    .firstOrNull;
+                if (club == null || club.clubId.isEmpty) {
+                  SnackBarFormat().show(
+                    context,
+                    'No se encontró un club asignado para esta cuenta.',
+                    isError: true,
+                  );
+                  return;
+                }
+                BottomSheetFormat.content(
+                  CreateAcquisitionForm(club: club),
+                  title: 'Nuevo pedido',
+                ).show<void>(context);
+              },
+      ),
+      children: const [],
     );
   }
 }

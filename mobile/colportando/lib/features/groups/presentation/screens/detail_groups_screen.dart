@@ -333,7 +333,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
               labelText: 'Nombre del campo',
               hintText: 'Ej. Zona Centro',
               maxLength: 100,
-              prefixIcon: AppIcon.campos,
+              prefixIcon: AppIcon.fields,
               validator: GlobalValidator.validateRequired,
             ),
             AppSpacing.heightMedium,
@@ -508,7 +508,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
           if (!canManage) ...[
             AppSpacing.heightMedium,
             ButtonFormat.secondary(
-              icon: AppIcon.apelaciones,
+              icon: AppIcon.appeals,
               label: 'Solicitar cambio de grupo',
               onPressed: () {
                 BottomSheetFormat.content(
@@ -534,7 +534,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 AppSpacing.widthSmall,
                 Expanded(
                   child: ButtonFormat.secondary(
-                    icon: AppIcon.asociados,
+                    icon: AppIcon.associates,
                     label: 'Designar asociado',
                     onPressed: () =>
                         _openAssignAssociateDialog(effectiveOverview),
@@ -581,7 +581,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        AppIcon.campos,
+                        AppIcon.fields,
                         AppSpacing.widthSmall,
                         Expanded(child: TextFormat.body(field.name)),
                       ],

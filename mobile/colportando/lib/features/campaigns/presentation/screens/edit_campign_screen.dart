@@ -64,7 +64,7 @@ class _EditCampignScreenState extends ConsumerState<EditCampignScreen> {
         TextFormat.body("Nombre de la campaña"),
         AppSpacing.heightMedium,
         const InputTextFormart(
-          prefixIcon: AppIcon.campana,
+          prefixIcon: AppIcon.campaign,
           validator: GlobalValidator.validateRequired,
           labelText: "Nombre",
           hintText: "Ingresa un nuevo nombre",

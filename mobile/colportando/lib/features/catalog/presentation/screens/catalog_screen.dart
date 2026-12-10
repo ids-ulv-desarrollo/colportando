@@ -88,6 +88,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       onRefresh: _loadCampaigns,
       floatingActionButton: canManage
           ? ButtonFormat.fab(
+              icon: AppIcon.addCatalog,
               label: 'Crear catálogo',
               onPressed: _openCreateCatalog,
             )
@@ -98,7 +99,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
             children: [
               Expanded(
                 child: CatalogNavigationCard(
-                  icon: AppIcon.libro,
+                  icon: AppIcon.book,
                   title: 'Libros',
                   onPressed: () => Navigator.push(
                     context,
@@ -120,7 +121,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               AppSpacing.widthSmall,
               Expanded(
                 child: CatalogNavigationCard(
-                  icon: AppIcon.categoria,
+                  icon: AppIcon.category,
                   title: 'Categorías',
                   onPressed: () => Navigator.push(
                     context,

@@ -110,10 +110,11 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
       onRefresh: _loadMaterials,
       floatingActionButton: (canManage && catalog == null)
           ? ButtonFormat.fab(
+              icon: AppIcon.addBook,
               label: 'Agregar libro',
               onPressed: () async {
-                final created = await BottomSheetFormat.content(
-                  const CreateBookForm(),
+                final created = await const BottomSheetFormat.content(
+                  CreateBookForm(),
                   title: 'Nuevo libro',
                 ).show<bool>(context);
                 if (created == true) _loadMaterials();
@@ -121,6 +122,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
             )
           : (canIncludeBooks
                 ? ButtonFormat.fab(
+                    icon: AppIcon.addBook,
                     label: 'Incluir libros',
                     onPressed: _includeBooks,
                   )
@@ -208,7 +210,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
         else if (materials.isEmpty)
           ListViewFormat(
             itemCount: 0,
-            emptyWidget: AppIcon.libro,
+            emptyWidget: AppIcon.book,
             emptyMessage: 'No hay libros que coincidan.',
             itemBuilder: (context, index) => const SizedBox.shrink(),
           )
@@ -586,7 +588,7 @@ class _CatalogMaterialTile extends StatelessWidget {
         icon: _FavoriteIcon(isSelected: isFavorite),
         onPressed: onFavorite,
       ),
-      categoryLeading: AppIcon.categoria,
+      categoryLeading: AppIcon.category,
       categoryTrailing: Flexible(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -644,7 +646,7 @@ class _FavoriteIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = isSelected ? AppIcon.marcadorSolid : AppIcon.marcador;
+    final icon = isSelected ? AppIcon.bookmarkSolid : AppIcon.bookmark;
     return isSelected
         ? ColorFiltered(
             colorFilter: const ColorFilter.mode(
@@ -668,7 +670,7 @@ class _BookCover extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         color: AppColor.gray.withValues(alpha: 0.15),
-        child: const Center(child: AppIcon.libro),
+        child: const Center(child: AppIcon.book),
       ),
     );
   }

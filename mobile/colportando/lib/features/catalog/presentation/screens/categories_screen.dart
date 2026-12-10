@@ -131,7 +131,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         AppSpacing.heightMedium,
         ListViewFormat(
           itemCount: categories.length,
-          emptyWidget: AppIcon.categoria,
+          emptyWidget: AppIcon.category,
           emptyMessage: 'No hay categorías que coincidan.',
           itemBuilder: (context, index) {
             final category = categories[index];
@@ -198,7 +198,7 @@ class _CategoryTile extends StatelessWidget {
       title: category.name,
       subtitle: '${category.bookCount} libros incluidos',
       subsubtitle: _StatusBadge(status: category.status),
-      icon: AppIcon.categoria,
+      icon: AppIcon.category,
       expandedChild: [
         Padding(
           padding: AppSpacing.paddingSymetric8_0,

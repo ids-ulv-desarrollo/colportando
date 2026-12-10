@@ -88,57 +88,88 @@ class AppIcon {
   );
 
   // Menú lateral / Drawer (Directiva, Colportor, Asociado)
-  static const Widget asociados = HugeIcon(icon: HugeIcons.strokeRoundedMuslim);
-  static const Widget grupos = HugeIcon(icon: HugeIcons.strokeRoundedUserGroup);
-  static const Widget participaciones = HugeIcon(
+  static const Widget associates = HugeIcon(icon: HugeIcons.strokeRoundedMuslim);
+  static const Widget groups = HugeIcon(icon: HugeIcons.strokeRoundedUserGroup);
+  static const Widget participations = HugeIcon(
     icon: HugeIcons.strokeRoundedCheckList,
   );
-  static const Widget campana = HugeIcon(icon: HugeIcons.strokeRoundedSignpost);
+  static const Widget campaign = HugeIcon(icon: HugeIcons.strokeRoundedSignpost);
   static const Widget club = HugeIcon(icon: HugeIcons.strokeRoundedLandmark);
-  static const Widget capacitaciones = HugeIcon(
+  static const Widget trainings = HugeIcon(
     icon: HugeIcons.strokeRoundedComputerUser,
   );
-  static const Widget campos = HugeIcon(icon: HugeIcons.strokeRoundedMapPin);
-  static const Widget apelaciones = HugeIcon(
+  static const Widget fields = HugeIcon(icon: HugeIcons.strokeRoundedMapPin);
+  static const Widget appeals = HugeIcon(
     icon: HugeIcons.strokeRoundedUserSwitch,
   );
-  static const Widget depositos = HugeIcon(
+  static const Widget deposits = HugeIcon(
     icon: HugeIcons.strokeRoundedMoneyReceive01,
   );
-  static const Widget catalogo = HugeIcon(
+  static const Widget catalog = HugeIcon(
     icon: HugeIcons.strokeRoundedCatalogue,
   );
-  static const Widget ventas = HugeIcon(icon: HugeIcons.strokeRoundedInvoice);
-  static const Widget pagos = HugeIcon(icon: HugeIcons.strokeRoundedPayment01);
-  static const Widget credito = HugeIcon(
+  static const Widget sales = HugeIcon(icon: HugeIcons.strokeRoundedInvoice);
+  static const Widget payments = HugeIcon(icon: HugeIcons.strokeRoundedPayment01);
+  static const Widget credit = HugeIcon(
     icon: HugeIcons.strokeRoundedCreditCard,
   );
-  static const Widget adquisiciones = HugeIcon(
-    icon: HugeIcons.strokeRoundedTag01,
+  static const Widget acquisitions = _SvgIcon(
+    'assets/icons/Adquisición.svg',
   );
-  static const Widget materiales = (HugeIcon(
+  static const Widget materials = HugeIcon(
     icon: HugeIcons.strokeRoundedBookshelf02,
-  ));
-  static const Widget libro = HugeIcon(icon: HugeIcons.strokeRoundedBook04);
-  static const Widget categoria = HugeIcon(icon: HugeIcons.strokeRoundedTags);
-  static const Widget marcador = HugeIcon(icon: HugeIcons.strokeRoundedStar);
-  static const Widget acreditar = HugeIcon(
+  );
+  static const Widget book = HugeIcon(icon: HugeIcons.strokeRoundedBook04);
+  static const Widget category = HugeIcon(icon: HugeIcons.strokeRoundedTags);
+  static const Widget bookmark = HugeIcon(icon: HugeIcons.strokeRoundedStar);
+  static const Widget accredit = HugeIcon(
     icon: HugeIcons.strokeRoundedStarAward02,
   );
-  static const Widget historial = HugeIcon(
+  static const Widget history = HugeIcon(
     icon: HugeIcons.strokeRoundedUserTime02,
   );
-  static const Widget criterios = HugeIcon(
+  static const Widget criteria = HugeIcon(
     icon: HugeIcons.strokeRoundedSquareAsterisk,
   );
   static const Widget qr = HugeIcon(icon: HugeIcons.strokeRoundedQrCode01);
-  static const Widget agregarParticipante = HugeIcon(
+  static const Widget addParticipant = HugeIcon(
     icon: HugeIcons.strokeRoundedAddMale,
   );
-  static const Widget agregarCapacitacion = HugeIcon(
+  static const Widget addTraining = HugeIcon(
     icon: HugeIcons.strokeRoundedComputerAdd,
   );
-  static final Widget marcadorSolid = SvgPicture.asset(
-    'assets/icons/star_solid.svg',
+  static const Widget addBook = _SvgIcon('assets/icons/Book_add.svg');
+  static const Widget addCampaign = _SvgIcon(
+    'assets/icons/campana_add.svg',
   );
+  static const Widget addCatalog = _SvgIcon(
+    'assets/icons/catalogo_add.svg',
+  );
+  static const Widget addAcquisition = _SvgIcon(
+    'assets/icons/Adquisición_add.svg',
+  );
+  static const Widget bookmarkSolid = _SvgIcon('assets/icons/star_solid.svg');
+}
+
+// Renderiza un SVG adaptando su tamaño y color al IconTheme activo.
+class _SvgIcon extends StatelessWidget {
+  final String assetPath;
+
+  const _SvgIcon(this.assetPath);
+
+  @override
+  Widget build(BuildContext context) {
+    final iconTheme = IconTheme.of(context);
+    final color = iconTheme.color;
+    final size = iconTheme.size ?? 24;
+
+    return SvgPicture.asset(
+      assetPath,
+      width: size,
+      height: size,
+      colorFilter: color != null
+          ? ColorFilter.mode(color, BlendMode.srcIn)
+          : null,
+    );
+  }
 }

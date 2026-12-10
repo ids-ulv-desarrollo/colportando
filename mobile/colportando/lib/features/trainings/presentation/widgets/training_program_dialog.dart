@@ -104,7 +104,7 @@ class _CreateTrainingProgramDialogState
             controller: _codeController,
             labelText: 'Código',
             hintText: 'Ej. CAP-2026',
-            prefixIcon: AppIcon.capacitaciones,
+            prefixIcon: AppIcon.trainings,
             maxLength: 50,
             validator: GlobalValidator.validateTrainingCode,
           ),

@@ -251,7 +251,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
           children: [
             InputTextFormart(
               controller: _nameController,
-              prefixIcon: AppIcon.campana,
+              prefixIcon: AppIcon.campaign,
               labelText: 'Nombre de la campaña',
               hintText: 'Ej. Campaña Verano 2026',
               maxLength: 180,
@@ -415,7 +415,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
             AppSpacing.heightMedium,
             ButtonFormat.primary(
               label: "Ver grupos",
-              icon: AppIcon.grupos,
+              icon: AppIcon.groups,
               onPressed: () {
                 Navigator.pop(context);
                 Navigator.pushNamed(
@@ -431,7 +431,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
               AppSpacing.heightMedium,
               ButtonFormat.secondary(
                 label: "Ver participantes",
-                icon: AppIcon.participaciones,
+                icon: AppIcon.participations,
                 onPressed: () {
                   Navigator.pop(context);
                   Navigator.pushNamed(
@@ -467,7 +467,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         tertiaryStatus: 'CANCELLED',
         quaternaryStatus: 'PLANNED',
       ),
-      icon: AppIcon.campana,
+      icon: AppIcon.campaign,
     );
   }
 
@@ -496,6 +496,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
       isLoading: _isLoading,
       floatingActionButton: canManage
           ? ButtonFormat.fab(
+              icon: AppIcon.addCampaign,
               label: 'Crear campaña',
               onPressed: _showCreateCampaignDialog,
             )

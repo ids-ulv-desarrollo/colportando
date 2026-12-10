@@ -162,8 +162,8 @@ class _CreateCategoryFormState extends ConsumerState<CreateCategoryForm> {
             controller: _descriptionController,
             maxLength: 500,
             maxLines: 3,
-            inputFormatters: [
-              const WordLimitTextInputFormatter(
+            inputFormatters: const [
+              WordLimitTextInputFormatter(
                 maxWords: TextFormat.descriptionWordLimit,
               ),
             ],
@@ -339,7 +339,7 @@ class _CategoryBookSelectorState extends ConsumerState<_CategoryBookSelector> {
                 child: books.isEmpty
                     ? ListViewFormat(
                         itemCount: 0,
-                        emptyWidget: AppIcon.libro,
+                        emptyWidget: AppIcon.book,
                         emptyMessage: 'No hay libros que coincidan.',
                         itemBuilder: (_, _) => const SizedBox.shrink(),
                       )

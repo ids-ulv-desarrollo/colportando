@@ -30,7 +30,7 @@ class CampaignCatalogTile extends StatelessWidget {
         tertiaryStatus: 'ARCHIVED',
         quaternaryStatus: 'DRAFT',
       ),
-      icon: AppIcon.catalogo,
+      icon: AppIcon.catalog,
       showTrailing: true,
       onPressed: onDetails,
     );

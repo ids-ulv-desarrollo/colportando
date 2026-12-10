@@ -226,7 +226,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
       isLoading: _isLoading,
       floatingActionButton: (!_isCampaignMode && canManage)
           ? ButtonFormat.fab(
-              icon: AppIcon.agregarParticipante,
+              icon: AppIcon.addParticipant,
               label: 'Invitar participante',
               onPressed: () {
                 _emailController.clear();

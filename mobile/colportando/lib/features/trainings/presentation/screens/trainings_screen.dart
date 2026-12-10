@@ -186,7 +186,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
       onRefresh: isAuthenticated ? _loadPrograms : null,
       floatingActionButton: (isAuthenticated && activeClub != null && canManage)
           ? ButtonFormat.fab(
-              icon: AppIcon.agregarCapacitacion,
+              icon: AppIcon.addTraining,
               label: 'Crear capacitación',
               onPressed: () => _openCreateProgram(activeClub),
             )
@@ -244,7 +244,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                         Expanded(
                           child: ButtonFormat.secondary(
                             label: 'Acreditar experiencia',
-                            icon: AppIcon.acreditar,
+                            icon: AppIcon.accredit,
                             isLoading: trainingState.isLoading,
                             onPressed: () =>
                                 _handleExperienceRecognition(activeClub.clubId),
@@ -254,7 +254,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                         Expanded(
                           child: ButtonFormat.secondary(
                             label: 'Historial de condición',
-                            icon: AppIcon.historial,
+                            icon: AppIcon.history,
                             isLoading: trainingState.isLoading,
                             onPressed: () =>
                                 _handleMemberHistory(activeClub.clubId),
@@ -265,7 +265,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                   else ...[
                     ButtonFormat.secondary(
                       label: 'Acreditar experiencia',
-                      icon: AppIcon.acreditar,
+                      icon: AppIcon.accredit,
                       isLoading: trainingState.isLoading,
                       onPressed: () =>
                           _handleExperienceRecognition(activeClub.clubId),
@@ -273,7 +273,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                     AppSpacing.heightSmall,
                     ButtonFormat.secondary(
                       label: 'Historial de condición',
-                      icon: AppIcon.historial,
+                      icon: AppIcon.history,
                       isLoading: trainingState.isLoading,
                       onPressed: () => _handleMemberHistory(activeClub.clubId),
                     ),
@@ -326,7 +326,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                 final program = trainingState.programs[index];
                 final status = program['status']?.toString() ?? '';
                 return ContainerListTile(
-                  icon: AppIcon.capacitaciones,
+                  icon: AppIcon.trainings,
                   title: program['name']?.toString() ?? 'Programa',
                   footerText: program['code']?.toString(),
                   status: StateFormat(
@@ -353,7 +353,7 @@ class _ProgramsSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const item = ContainerListTile(
-      icon: AppIcon.capacitaciones,
+      icon: AppIcon.trainings,
       title: 'Cargando programa',
       showTrailing: false,
     );

@@ -81,13 +81,13 @@ Future<String?> showTrainingProgramDetailSheet(
         if (canManage && canOperate) ...[
           ButtonFormat.primary(
             label: 'Pase de lista',
-            icon: AppIcon.participaciones,
+            icon: AppIcon.participations,
             onPressed: () => Navigator.pop(context, 'attendance'),
           ),
           AppSpacing.heightSmall,
           ButtonFormat.secondary(
             label: 'Criterios de promoción',
-            icon: AppIcon.criterios,
+            icon: AppIcon.criteria,
             onPressed: () => Navigator.pop(context, 'criteria'),
           ),
           AppSpacing.heightSmall,

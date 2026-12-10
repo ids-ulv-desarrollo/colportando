@@ -271,7 +271,7 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
       isLoading: ref.watch(campaignProvider).isLoading,
       floatingActionButton: !isCampaignAdmin
           ? ButtonFormat.fab(
-              icon: AppIcon.apelaciones,
+              icon: AppIcon.appeals,
               label: 'Apelar solicitud',
               onPressed: _openDirectAppealDialog,
             )
@@ -305,7 +305,7 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
                   _StatusBadge(status: status),
                 ],
               ),
-              icon: AppIcon.apelaciones,
+              icon: AppIcon.appeals,
               onPressed: () => BottomSheetFormat(
                 title: 'Detalle',
                 children: [

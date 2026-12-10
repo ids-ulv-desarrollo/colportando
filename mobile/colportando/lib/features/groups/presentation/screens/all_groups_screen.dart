@@ -62,7 +62,7 @@ class AllGroupsScreen extends ConsumerWidget {
               subsubtitle: TextFormat.label(
                 "${group.colporters.length} colportores",
               ),
-              icon: AppIcon.grupos,
+              icon: AppIcon.groups,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -86,14 +86,14 @@ class _ZonesList extends ConsumerWidget {
 
     return ListViewFormat(
       itemCount: zones.length,
-      emptyWidget: AppIcon.campos,
+      emptyWidget: AppIcon.fields,
       emptyMessage: "Aún no hay zonas creadas.",
       itemBuilder: (context, index) {
         final zone = zones[index];
         return ContainerListTile(
           title: zone.name,
           subtitle: "Fecha de creación: ${zone.formattedCreatedAt}",
-          icon: AppIcon.campos,
+          icon: AppIcon.fields,
         );
       },
     );
