@@ -6,6 +6,7 @@ import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +44,8 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
   Widget build(BuildContext context) {
     // No redibuja la vista; se ejecuta algo puntual (mostrar alertas) cuando el estado cambia.
     ref.listen<AuthState>(authProvider, (previous, next) {
-      if (next.errorMessage != null) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
     });
@@ -51,9 +53,29 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
     final authState = ref.watch(authProvider);
 
     return ScaffoldFormat(
-      titleAppBar: "Iniciar Sesión",
       formKey: _formKey,
       children: [
+        // Bloque de marca alineado a la izquierda dentro del flujo con scroll.
+        Row(
+          children: [
+            // Decorativo: el nombre de la marca ya aparece como texto al lado.
+            Image.asset(
+              'assets/images/logo_t.png',
+              height: 48,
+              excludeFromSemantics: true,
+            ),
+            AppSpacing.widthSmall,
+            // Marca subordinada al título de la pantalla y flexible ante texto ampliado.
+            Flexible(child: TextFormat.subtitle("Colportando")),
+          ],
+        ),
+        AppSpacing.heightMedium,
+        AppSpacing.heightMedium,
+        TextFormat.title("Iniciar Sesión", fontWeight: FontWeight.bold),
+        AppSpacing.heightSmall,
+        TextFormat.bodySecondary("Ingresa tus credenciales para continuar."),
+        AppSpacing.heightMedium,
+        AppSpacing.heightSmall,
         InputTextFormart(
           controller: _emailController,
           labelText: "Correo electrónico",
@@ -84,15 +106,18 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
         ),
         AppSpacing.heightMedium,
         ButtonFormat.primary(
-          icon: AppIcon.doneAll,
+          icon: AppIcon.arrowRight,
           label: "Iniciar Sesión",
           formKey: _formKey,
           isLoading: authState.isLoading,
           onPressed: _handleLogin,
         ),
+        AppSpacing.heightMedium,
+        AppSpacing.heightMedium,
+        TextFormat.bodySecondary("¿Tienes una invitación?", textAlign: .center),
         AppSpacing.heightSmall,
-        ButtonFormat.text(
-          label: "Iniciar con invitación",
+        ButtonFormat.secondary(
+          label: "Crear cuenta",
           onPressed: () =>
               Navigator.pushNamed(context, GlobalRoute.inspectInvitation),
         ),

@@ -19,17 +19,17 @@ class NotificationScreen extends StatelessWidget {
           subtitle: "Se ha actualizado la lista de libros y materiales.",
         ),
         ContainerListTile(
-          icon: AppIcon.depositos,
+          icon: AppIcon.deposits,
           title: "Depósito confirmado",
           subtitle: "Tu depósito reciente ha sido verificado con éxito.",
         ),
         ContainerListTile(
-          icon: AppIcon.capacitaciones,
+          icon: AppIcon.trainings,
           title: "Próxima capacitación",
           subtitle: "Taller virtual este sábado a las 9:00 AM.",
         ),
         ContainerListTile(
-          icon: AppIcon.apelaciones,
+          icon: AppIcon.appeals,
           title: "Estado de apelación",
           subtitle: "Tu solicitud se encuentra en proceso de revisión.",
         ),

@@ -9,6 +9,7 @@ import 'package:colportando/core/widgets/button_format.dart';
 import 'package:colportando/core/widgets/container_format.dart';
 import 'package:colportando/core/widgets/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
+import 'package:colportando/core/widgets/filter_chip_format.dart';
 import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/qr_generator_format.dart';
@@ -72,7 +73,7 @@ Future<String?> showTrainingProgramDetailSheet(
         if (membershipId != null) ...[
           ButtonFormat.primary(
             label: 'Ver mi QR de asistencia',
-            icon: AppIcon.participaciones,
+            icon: AppIcon.qr,
             onPressed: () => Navigator.pop(context, 'qr'),
           ),
           AppSpacing.heightSmall,
@@ -80,13 +81,13 @@ Future<String?> showTrainingProgramDetailSheet(
         if (canManage && canOperate) ...[
           ButtonFormat.primary(
             label: 'Pase de lista',
-            icon: AppIcon.camera,
+            icon: AppIcon.participations,
             onPressed: () => Navigator.pop(context, 'attendance'),
           ),
           AppSpacing.heightSmall,
           ButtonFormat.secondary(
             label: 'Criterios de promoción',
-            icon: AppIcon.edit,
+            icon: AppIcon.criteria,
             onPressed: () => Navigator.pop(context, 'criteria'),
           ),
           AppSpacing.heightSmall,
@@ -119,10 +120,7 @@ Future<void> showTrainingAttendanceSheet(
 }
 
 // Muestra el código QR de la membresía actual del usuario en un BottomSheet.
-Future<void> showTrainingQrSheet(
-  BuildContext context,
-  String membershipId,
-) {
+Future<void> showTrainingQrSheet(BuildContext context, String membershipId) {
   return BottomSheetFormat.content(
     Column(
       mainAxisSize: MainAxisSize.min,
@@ -180,37 +178,133 @@ Future<Map<String, dynamic>?> showClubMemberPickerSheet(
       .toList();
 
   return BottomSheetFormat.content(
-    ListViewFormat(
-      itemCount: members.length,
-      emptyMessage: onlyAspirants
-          ? 'No hay aspirantes disponibles en este club.'
-          : 'No hay miembros registrados en este club.',
-      itemBuilder: (_, index) {
-        final member = members[index];
-        final condition = member['memberCondition']?.toString() ?? '';
-        final membershipStatus = member['membershipStatus']?.toString() ?? '';
-        final email = member['email']?.toString() ?? '';
-        return ContainerListTile(
-          icon: AppIcon.person,
-          title: describeTrainingMember(member),
-          subtitle: email.isNotEmpty && email != describeTrainingMember(member)
-              ? email
-              : (membershipStatus.isNotEmpty
-                    ? 'Estatus: ${GlobalLabels.translate(membershipStatus)}'
-                    : null),
-          subsubtitle: StateFormat(
-            status: condition,
-            label: GlobalLabels.translate(condition),
-            primaryStatus: 'COLPORTOR',
-            secondaryStatus: 'SUSPENDED',
-            tertiaryStatus: 'ASPIRANT',
-          ),
-          onPressed: () => Navigator.pop(context, member),
-        );
-      },
-    ),
+    _ClubMemberPickerBody(members: members, onlyAspirants: onlyAspirants),
     title: 'Seleccionar participante',
   ).show<Map<String, dynamic>>(context);
+}
+
+// Contenido con buscador y filtros por condición para seleccionar un miembro del club.
+class _ClubMemberPickerBody extends StatefulWidget {
+  final List<Map<String, dynamic>> members;
+  final bool onlyAspirants;
+
+  const _ClubMemberPickerBody({
+    required this.members,
+    required this.onlyAspirants,
+  });
+
+  @override
+  State<_ClubMemberPickerBody> createState() => _ClubMemberPickerBodyState();
+}
+
+class _ClubMemberPickerBodyState extends State<_ClubMemberPickerBody> {
+  String _search = '';
+  String _conditionFilter = 'Todos';
+
+  @override
+  Widget build(BuildContext context) {
+    final allMembers = widget.members;
+    final colportorsCount = allMembers
+        .where(
+          (m) =>
+              (m['memberCondition'] ?? '').toString().toUpperCase() ==
+              'COLPORTOR',
+        )
+        .length;
+    final aspirantsCount = allMembers
+        .where(
+          (m) =>
+              (m['memberCondition'] ?? '').toString().toUpperCase() ==
+              'ASPIRANT',
+        )
+        .length;
+
+    final filtered = allMembers.where((member) {
+      final condition = (member['memberCondition'] ?? '')
+          .toString()
+          .toUpperCase();
+      final matchesCondition =
+          widget.onlyAspirants ||
+          _conditionFilter == 'Todos' ||
+          (_conditionFilter == 'Colportores' && condition == 'COLPORTOR') ||
+          (_conditionFilter == 'Aspirantes' && condition == 'ASPIRANT');
+      if (!matchesCondition) return false;
+      if (_search.isEmpty) return true;
+      final q = _search.toLowerCase();
+      final name = describeTrainingMember(member).toLowerCase();
+      final email = (member['email'] ?? '').toString().toLowerCase();
+      return name.contains(q) || email.contains(q);
+    }).toList();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InputTextFormart(
+          hintText: 'Buscar participante',
+          prefixIcon: AppIcon.search,
+          maxLength: 50,
+          onChanged: (value) => setState(() => _search = value.trim()),
+        ),
+        if (!widget.onlyAspirants) ...[
+          AppSpacing.heightSmall,
+          ListViewFormat(
+            scrollDirection: Axis.horizontal,
+            height: 38,
+            itemCount: 3,
+            itemBuilder: (_, index) {
+              final options = [
+                ('Todos', allMembers.length, null),
+                ('Colportores', colportorsCount, AppColor.primary),
+                ('Aspirantes', aspirantsCount, AppColor.warning),
+              ];
+              final (label, count, dotColor) = options[index];
+              return FilterChipFormat(
+                label: label,
+                count: count,
+                dotColor: dotColor,
+                isSelected: _conditionFilter == label,
+                onSelected: (_) => setState(() => _conditionFilter = label),
+              );
+            },
+          ),
+        ],
+        AppSpacing.heightSmall,
+        ListViewFormat(
+          itemCount: filtered.length,
+          emptyMessage: widget.onlyAspirants
+              ? 'No hay aspirantes disponibles en este club.'
+              : 'No hay miembros que coincidan.',
+          itemBuilder: (_, index) {
+            final member = filtered[index];
+            final condition = member['memberCondition']?.toString() ?? '';
+            final membershipStatus =
+                member['membershipStatus']?.toString() ?? '';
+            final email = member['email']?.toString() ?? '';
+            final name = describeTrainingMember(member);
+            return ContainerListTile(
+              avatarName: name,
+              title: name,
+              subtitle: email.isNotEmpty && email != name ? email : null,
+              footerText: condition.isNotEmpty
+                  ? GlobalLabels.translate(condition)
+                  : null,
+              status: StateFormat(
+                code: 'Membresía',
+                status: membershipStatus,
+                label: GlobalLabels.translate(membershipStatus),
+                primaryStatus: 'ACTIVE',
+                secondaryStatus: 'SUSPENDED',
+                tertiaryStatus: 'ENDED',
+                quaternaryStatus: 'PENDING',
+              ),
+              onPressed: () => Navigator.pop(context, member),
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 // Muestra el progreso factual de asistencia de un aspirante en un BottomSheet.
@@ -296,8 +390,9 @@ class _PromotionCriteriaFormState
   @override
   void initState() {
     super.initState();
-    final existing =
-        ref.read(trainingProvider).criteriaByVersion[widget.versionId];
+    final existing = ref
+        .read(trainingProvider)
+        .criteriaByVersion[widget.versionId];
     _sessionsCtrl = TextEditingController(
       text: existing?['minimumPresentSessions']?.toString() ?? '',
     );
@@ -449,18 +544,26 @@ class _PromotionDecisionFormState
     super.dispose();
   }
 
+  String _normalizeEvidenceCode(String raw) =>
+      raw.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+
+  String? _validateEvidenceCode(String? value) {
+    final requiredError = GlobalValidator.validateRequiredMaxLength(value, 60);
+    if (requiredError != null) return requiredError;
+    final normalized = _normalizeEvidenceCode(value!);
+    if (!RegExp(r'^[A-Z0-9_-]+$').hasMatch(normalized)) {
+      return 'Usa solo letras, números, guiones o guion bajo.';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false) || _outcome == null) {
       return;
     }
 
-    final evCode = _codeCtrl.text.trim();
+    final evCode = _normalizeEvidenceCode(_codeCtrl.text);
     final evRef = _refCtrl.text.trim();
-    final evidence = (evCode.isNotEmpty && evRef.isNotEmpty)
-        ? [
-            {'code': evCode, 'reference': evRef},
-          ]
-        : null;
 
     final decided = await ref
         .read(trainingProvider.notifier)
@@ -468,7 +571,9 @@ class _PromotionDecisionFormState
           enrollmentId: widget.enrollmentId,
           outcome: _outcome!,
           reason: _reasonCtrl.text.trim(),
-          evidence: evidence,
+          evidence: [
+            {'code': evCode, 'reference': evRef},
+          ],
         );
 
     if (decided != null && mounted) {
@@ -511,21 +616,24 @@ class _PromotionDecisionFormState
             hintText: 'Motivo de la decisión',
             maxLength: 1000,
             maxLines: 3,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 1000),
+            validator: (v) =>
+                GlobalValidator.validateRequiredMaxLength(v, 1000),
           ),
           AppSpacing.heightMedium,
           InputTextFormart(
             controller: _codeCtrl,
-            labelText: 'Código de evidencia (opcional)',
+            labelText: 'Código de evidencia',
             hintText: 'Ej. EVAL_FINAL',
             maxLength: 60,
+            validator: _validateEvidenceCode,
           ),
           AppSpacing.heightSmall,
           InputTextFormart(
             controller: _refCtrl,
-            labelText: 'Referencia de evidencia (opcional)',
+            labelText: 'Referencia de evidencia',
             hintText: 'Ej. Acta #12 o URL',
-            maxLength: 200,
+            maxLength: 500,
+            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 500),
           ),
           AppSpacing.heightMedium,
           ButtonFormat.primary(
@@ -588,6 +696,19 @@ class _ExperienceRecognitionFormState
     super.dispose();
   }
 
+  String _normalizeEvidenceCode(String raw) =>
+      raw.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+
+  String? _validateEvidenceCode(String? value) {
+    final requiredError = GlobalValidator.validateRequiredMaxLength(value, 60);
+    if (requiredError != null) return requiredError;
+    final normalized = _normalizeEvidenceCode(value!);
+    if (!RegExp(r'^[A-Z0-9_-]+$').hasMatch(normalized)) {
+      return 'Usa solo letras, números, guiones o guion bajo.';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false) || _outcome == null) {
       return;
@@ -602,7 +723,7 @@ class _ExperienceRecognitionFormState
           experienceSummary: _summaryCtrl.text.trim(),
           evidence: [
             {
-              'code': _codeCtrl.text.trim(),
+              'code': _normalizeEvidenceCode(_codeCtrl.text),
               'reference': _refCtrl.text.trim(),
             },
           ],
@@ -657,7 +778,8 @@ class _ExperienceRecognitionFormState
             hintText: 'Motivo de la resolución',
             maxLength: 1000,
             maxLines: 3,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 1000),
+            validator: (v) =>
+                GlobalValidator.validateRequiredMaxLength(v, 1000),
           ),
           AppSpacing.heightMedium,
           InputTextFormart(
@@ -665,15 +787,15 @@ class _ExperienceRecognitionFormState
             labelText: 'Código de evidencia',
             hintText: 'Ej. CONSTANCIA_PREVIA',
             maxLength: 60,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 60),
+            validator: _validateEvidenceCode,
           ),
           AppSpacing.heightSmall,
           InputTextFormart(
             controller: _refCtrl,
             labelText: 'Referencia de evidencia',
             hintText: 'Ej. Folio o documento',
-            maxLength: 200,
-            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 200),
+            maxLength: 500,
+            validator: (v) => GlobalValidator.validateRequiredMaxLength(v, 500),
           ),
           AppSpacing.heightMedium,
           ButtonFormat.primary(

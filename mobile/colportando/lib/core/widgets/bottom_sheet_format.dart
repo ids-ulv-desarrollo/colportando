@@ -43,7 +43,7 @@ class BottomSheetFormat extends StatelessWidget {
               TextFormat.subtitle(title!),
               AppSpacing.heightMedium,
             ],
-            if (content != null) content!,
+            ?content,
             ...children,
           ],
         ),

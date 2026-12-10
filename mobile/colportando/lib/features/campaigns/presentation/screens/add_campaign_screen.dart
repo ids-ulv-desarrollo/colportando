@@ -112,7 +112,7 @@ class _AddCampaignScreenState extends ConsumerState<AddCampaignScreen> {
         InputTextFormart(
           validator: GlobalValidator.validateRequired,
           controller: _cpNameController,
-          prefixIcon: AppIcon.campana,
+          prefixIcon: AppIcon.campaign,
           labelText: "Nombre de la campaña",
           hintText: "Ej. Campaña Verano 2026",
           maxLength: 180,

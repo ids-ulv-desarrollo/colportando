@@ -47,7 +47,8 @@ abstract class ICampaignRemoteDataSource {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   });
 
   Future<Result<Map<String, dynamic>>> requestGroupChange({
@@ -104,7 +105,7 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
       'name': name,
       'startsOn': startsOn,
       'endsOn': endsOn,
-      if (description != null) 'description': description,
+      'description': ?description,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -132,7 +133,7 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
     token: accessToken,
     body: {
       'name': name,
-      if (description != null) 'description': description,
+      'description': ?description,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -177,16 +178,18 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   }) => client.post<Map<String, dynamic>>(
     '/operations/campaigns/$campaignId/fields',
     token: accessToken,
     body: {
       'groupId': groupId,
       'name': name,
-      if (organization != null) 'organization': organization,
-      if (description != null) 'description': description,
-      if (territoryNotes != null) 'territoryNotes': territoryNotes,
+      'organization': ?organization,
+      'description': ?description,
+      'startsOn': startsOn,
+      'endsOn': ?endsOn,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );

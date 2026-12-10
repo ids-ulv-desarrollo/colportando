@@ -80,7 +80,8 @@ class CampaignRepositoryImpl implements ICampaignRepository {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   }) => remoteDataSource.createOperationalField(
     accessToken: _token,
     campaignId: campaignId,
@@ -88,7 +89,8 @@ class CampaignRepositoryImpl implements ICampaignRepository {
     name: name,
     organization: organization,
     description: description,
-    territoryNotes: territoryNotes,
+    startsOn: startsOn,
+    endsOn: endsOn,
   );
 
   @override

@@ -1,10 +1,9 @@
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/widgets/bottom_bar_format.dart';
-import 'package:colportando/core/widgets/drawer_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
-import 'package:colportando/features/campaigns/presentation/screens/agenda_screen.dart';
+// import 'package:colportando/features/campaigns/presentation/screens/agenda_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/appeals_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/campaigns_screen.dart';
 import 'package:colportando/features/campaigns/presentation/screens/fields_screen.dart';
@@ -15,7 +14,7 @@ import 'package:colportando/features/sales/presentation/screens/payments_screen.
 import 'package:colportando/features/sales/presentation/screens/sales_screen.dart';
 import 'package:colportando/features/trainings/presentation/screens/trainings_screen.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
-import 'package:colportando/prueba_widgets.dart';
+import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 // Roles y condiciones reales devueltos por el backend en workspace/context.
@@ -85,9 +84,9 @@ class RoleNavigationConfig {
     for (final option in _bottom) option.screen,
   ];
 
-  List<DrawerItem> get drawerItems => [
+  List<BottomBarItem> get drawerItems => [
     for (final option in _drawer)
-      DrawerItem(icon: option.icon, label: option.label),
+      BottomBarItem(icon: option.icon, label: option.label),
   ];
 
   List<Widget> get drawerScreens => [
@@ -132,7 +131,8 @@ class RoleNavigationConfig {
   // Devuelve la configuración de barra inferior y drawer según el club activo.
   static RoleNavigationConfig fromClub(WorkspaceClub? club) {
     return switch (resolveRole(club)) {
-      AppRole.clubAdmin || AppRole.campaignManager => _directiva,
+      AppRole.clubAdmin => _clubAdmin,
+      AppRole.campaignManager => _directiva,
       AppRole.trainingCoordinator => _trainingCoordinator,
       AppRole.associate => _associate,
       AppRole.colportor => _colportor,
@@ -140,45 +140,87 @@ class RoleNavigationConfig {
     };
   }
 
-  static const _directiva = RoleNavigationConfig._(
+  static const _clubAdmin = RoleNavigationConfig._(
     bottom: [
       _NavOption(
-        icon: AppIcon.campana,
+        icon: AppIcon.campaign,
         label: 'Campañas',
         screen: CampaignsScreen(),
       ),
-      // _NavOption(icon: AppIcon.grupos, label: 'Grupos', screen: GroupsScreen()),
       _NavOption(
-        icon: AppIcon.person,
-        label: 'Participantes',
+        icon: AppIcon.groups,
+        label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.capacitaciones,
+        icon: AppIcon.trainings,
+        label: 'Capacitaciones',
+        screen: TrainingsScreen(),
+      ),
+    ],
+    drawer: [
+      _NavOption(
+        icon: AppIcon.book,
+        label: 'Materiales',
+        screen: CatalogScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.lockOutline,
+        label: 'Roles y accesos',
+        screen: ClubRolesScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.acquisitions,
+        label: 'Adquisiciones',
+        screen: AcquisitionsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.appeals,
+        label: 'Apelaciones',
+        screen: AppealsScreen(),
+      ),
+    ],
+  );
+
+  static const _directiva = RoleNavigationConfig._(
+    bottom: [
+      _NavOption(
+        icon: AppIcon.campaign,
+        label: 'Campañas',
+        screen: CampaignsScreen(),
+      ),
+      // _NavOption(icon: AppIcon.groups, label: 'Grupos', screen: GroupsScreen()),
+      _NavOption(
+        icon: AppIcon.groups,
+        label: 'Miembros',
+        screen: ParticipantsScreen(),
+      ),
+      _NavOption(
+        icon: AppIcon.trainings,
         label: 'Capacitaciones',
         screen: TrainingsScreen(),
       ),
     ],
     drawer: [
       // _NavOption(
-      //   icon: AppIcon.capacitaciones,
+      //   icon: AppIcon.trainings,
       //   label: 'Capacitaciones',
       //   screen: TrainingsScreen(),
       // ),
-      // _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
+      // _NavOption(icon: AppIcon.fields, label: 'Campos', screen: FieldsScreen()),
       _NavOption(
-        icon: AppIcon.apelaciones,
+        icon: AppIcon.appeals,
         label: 'Apelaciones',
         screen: AppealsScreen(),
       ),
       // _NavOption(
-      //   icon: AppIcon.depositos,
+      //   icon: AppIcon.deposits,
       //   label: 'Depósitos',
       //   screen: DepositsScreen(),
       // ),
       _NavOption(
-        icon: AppIcon.catalogo,
-        label: 'Catálogo',
+        icon: AppIcon.catalog,
+        label: 'Materiales',
         screen: CatalogScreen(),
       ),
     ],
@@ -187,13 +229,13 @@ class RoleNavigationConfig {
   static const _trainingCoordinator = RoleNavigationConfig._(
     bottom: [
       _NavOption(
-        icon: AppIcon.capacitaciones,
+        icon: AppIcon.trainings,
         label: 'Capacitación',
         screen: TrainingsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.person,
-        label: 'Participantes',
+        icon: AppIcon.groups,
+        label: 'Miembros',
         screen: ParticipantsScreen(),
       ),
       // _NavOption(
@@ -204,13 +246,13 @@ class RoleNavigationConfig {
     ],
     drawer: [
       _NavOption(
-        icon: AppIcon.campana,
+        icon: AppIcon.campaign,
         label: 'Campañas',
         screen: CampaignsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.catalogo,
-        label: 'Catálogo',
+        icon: AppIcon.catalog,
+        label: 'Materiales',
         screen: CatalogScreen(),
       ),
     ],
@@ -223,37 +265,37 @@ class RoleNavigationConfig {
         label: 'Colportores',
         screen: ParticipantsScreen(),
       ),
-      _NavOption(icon: AppIcon.campos, label: 'Campos', screen: FieldsScreen()),
+      _NavOption(icon: AppIcon.fields, label: 'Campos', screen: FieldsScreen()),
       _NavOption(
-        icon: AppIcon.adquisiciones,
-        label: 'Pedidos',
+        icon: AppIcon.acquisitions,
+        label: 'Adquisiciones',
         screen: AcquisitionsScreen(),
       ),
     ],
     drawer: [
       _NavOption(
-        icon: AppIcon.campana,
+        icon: AppIcon.campaign,
         label: 'Campañas',
         screen: CampaignsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.catalogo,
-        label: 'Catálogo',
+        icon: AppIcon.catalog,
+        label: 'Materiales',
         screen: CatalogScreen(),
       ),
       // _NavOption(
-      //   icon: AppIcon.depositos,
+      //   icon: AppIcon.deposits,
       //   label: 'Depósitos',
       //   screen: DepositsScreen(),
       // ),
       // _NavOption(
-      //   icon: AppIcon.credito,
+      //   icon: AppIcon.credit,
       //   label: 'Créditos',
       //   screen: CreditsScreen(),
       // ),
       // TEMPORAL (pruebas): Comentar esta línea cuando Backend habilite participationId para Colportor.
       _NavOption(
-        icon: AppIcon.apelaciones,
+        icon: AppIcon.appeals,
         label: 'Apelaciones',
         screen: AppealsScreen(),
       ),
@@ -262,42 +304,42 @@ class RoleNavigationConfig {
 
   static const _colportor = RoleNavigationConfig._(
     bottom: [
-      _NavOption(icon: AppIcon.ventas, label: 'Ventas', screen: SalesScreen()),
-      _NavOption(icon: AppIcon.pagos, label: 'Pagos', screen: PaymentsScreen()),
+      _NavOption(icon: AppIcon.sales, label: 'Ventas', screen: SalesScreen()),
+      _NavOption(icon: AppIcon.payments, label: 'Pagos', screen: PaymentsScreen()),
       _NavOption(
-        icon: AppIcon.catalogo,
-        label: 'Catálogo',
+        icon: AppIcon.catalog,
+        label: 'Materiales',
         screen: CatalogScreen(),
       ),
       _NavOption(
-        icon: AppIcon.adquisiciones,
-        label: 'Pedidos',
+        icon: AppIcon.acquisitions,
+        label: 'Adquisiciones',
         screen: AcquisitionsScreen(),
       ),
     ],
     drawer: [
       _NavOption(
-        icon: AppIcon.campana,
+        icon: AppIcon.campaign,
         label: 'Campañas',
         screen: CampaignsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.depositos,
+        icon: AppIcon.deposits,
         label: 'Depósitos',
         screen: DepositsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.credito,
+        icon: AppIcon.credit,
         label: 'Créditos',
         screen: CreditsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.capacitaciones,
+        icon: AppIcon.trainings,
         label: 'Capacitaciones',
         screen: TrainingsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.apelaciones,
+        icon: AppIcon.appeals,
         label: 'Apelaciones',
         screen: AppealsScreen(),
       ),
@@ -312,22 +354,16 @@ class RoleNavigationConfig {
         screen: WaitingRoleScreen(),
       ),
       _NavOption(
-        icon: AppIcon.capacitaciones,
+        icon: AppIcon.trainings,
         label: 'Capacitación',
         screen: TrainingsScreen(),
       ),
       _NavOption(
-        icon: AppIcon.catalogo,
-        label: 'Catálogo',
+        icon: AppIcon.catalog,
+        label: 'Materiales',
         screen: CatalogScreen(),
       ),
     ],
-    drawer: [
-      _NavOption(
-        icon: AppIcon.cancel,
-        label: 'Widgets prueba',
-        screen: PruebaWidgets(),
-      ),
-    ],
+    drawer: [],
   );
 }

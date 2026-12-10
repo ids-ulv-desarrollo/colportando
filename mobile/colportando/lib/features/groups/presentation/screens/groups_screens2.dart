@@ -16,20 +16,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla de grupos operativos de la campaña.
-class GroupsScreens2 extends ConsumerStatefulWidget {
+class GroupsScreens extends ConsumerStatefulWidget {
   final String campaignId;
-  const GroupsScreens2({super.key, required this.campaignId});
+  const GroupsScreens({super.key, required this.campaignId});
 
   @override
-  ConsumerState<GroupsScreens2> createState() => _GroupsScreens2State();
+  ConsumerState<GroupsScreens> createState() => _GroupsScreensState();
 }
 
-class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
+class _GroupsScreensState extends ConsumerState<GroupsScreens> {
   final TextEditingController _groupNameController = TextEditingController();
   final TextEditingController _groupDescController = TextEditingController();
   final GlobalKey<FormState> _dialogFormKey = GlobalKey<FormState>();
   final TextEditingController _searchController = TextEditingController();
-  bool _isLoading = false;
+  bool _isLoading = true;
   String _searchQuery = '';
   String _resolvedCampaignId = '';
   List<Map<String, dynamic>> _allGroups = [];
@@ -173,60 +173,59 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
     return ScaffoldFormat(
       titleAppBar: "Grupos",
       isLoading: _isLoading,
-      children: [
-        if (canManage) ...[
-          ButtonFormat.add(
-            label: 'Crear grupo',
-            onPressed: () {
-              _groupNameController.clear();
-              _groupDescController.clear();
+      floatingActionButton: canManage
+          ? ButtonFormat.fab(
+              label: 'Crear grupo',
+              onPressed: () {
+                _groupNameController.clear();
+                _groupDescController.clear();
 
-              BottomSheetFormat.content(
-                Form(
-                  key: _dialogFormKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      InputTextFormart(
-                        controller: _groupNameController,
-                        labelText: 'Nombre del grupo',
-                        hintText: 'Ej. Grupo Alpha',
-                        maxLength: 30,
-                        prefixIcon: AppIcon.grupos,
-                        validator: GlobalValidator.validateRequired,
-                      ),
-                      AppSpacing.heightMedium,
-                      InputTextFormart(
-                        controller: _groupDescController,
-                        labelText: 'Descripción (opcional)',
-                        maxLines: 3,
-                        hintText: 'Ej. Descripción del grupo',
-                        maxLength: 100,
-                      ),
-                      AppSpacing.heightMedium,
-                      ButtonFormat.primary(
-                        label: 'Crear grupo',
-                        formKey: _dialogFormKey,
-                        onPressed: () {
-                          Navigator.pop(context);
-                          _handleCreateGroup();
-                        },
-                      ),
-                      AppSpacing.heightSmall,
-                      ButtonFormat.secondary(
-                        label: 'Cancelar',
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
+                BottomSheetFormat.content(
+                  Form(
+                    key: _dialogFormKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InputTextFormart(
+                          controller: _groupNameController,
+                          labelText: 'Nombre del grupo',
+                          hintText: 'Ej. Grupo Alpha',
+                          maxLength: 30,
+                          prefixIcon: AppIcon.groups,
+                          validator: GlobalValidator.validateRequired,
+                        ),
+                        AppSpacing.heightMedium,
+                        InputTextFormart(
+                          controller: _groupDescController,
+                          labelText: 'Descripción (opcional)',
+                          maxLines: 3,
+                          hintText: 'Ej. Descripción del grupo',
+                          maxLength: 100,
+                        ),
+                        AppSpacing.heightMedium,
+                        ButtonFormat.primary(
+                          label: 'Crear grupo',
+                          formKey: _dialogFormKey,
+                          onPressed: () {
+                            Navigator.pop(context);
+                            _handleCreateGroup();
+                          },
+                        ),
+                        AppSpacing.heightSmall,
+                        ButtonFormat.secondary(
+                          label: 'Cancelar',
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                title: 'Crear grupo',
-              ).show(context);
-            },
-          ),
-          AppSpacing.heightMedium,
-        ],
+                  title: 'Crear grupo',
+                ).show(context);
+              },
+            )
+          : null,
+      children: [
         InputTextFormart(
           controller: _searchController,
           hintText: 'Buscar grupo',
@@ -240,6 +239,7 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
         ),
         AppSpacing.heightMedium,
         ListViewFormat(
+          isLoading: _isLoading,
           emptyMessage: _searchQuery.isEmpty
               ? "No hay grupos en esta campaña"
               : "No se encontraron resultados para '$_searchQuery'",
@@ -247,6 +247,7 @@ class _GroupsScreens2State extends ConsumerState<GroupsScreens2> {
           itemBuilder: (context, index) {
             final group = filteredList[index];
             return ContainerListTile(
+              icon: AppIcon.groups,
               title: group['name'] ?? 'Sin nombre',
               subtitle:
                   "Participantes: ${group['participantCount'] ?? 0} · Campos: ${group['fieldCount'] ?? 0}",

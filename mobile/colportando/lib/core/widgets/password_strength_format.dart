@@ -21,7 +21,7 @@ class PasswordStrengthFormat extends StatelessWidget {
   (double percent, Color color, String label)? _evaluate(String text) {
     if (text.isEmpty) return null;
 
-    if (text.length < 8) {
+    if (text.length < 12) {
       return (0.33, AppColor.error, 'Débil');
     }
 

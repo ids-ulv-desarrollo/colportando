@@ -155,8 +155,8 @@ class _DetailCatalogFormState extends ConsumerState<DetailCatalogForm> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 side: const BorderSide(color: AppColor.error),
               ),
-              icon: IconTheme(
-                data: const IconThemeData(color: AppColor.error),
+              icon: const IconTheme(
+                data: IconThemeData(color: AppColor.error),
                 child: AppIcon.delete,
               ),
               label: TextFormat.label(

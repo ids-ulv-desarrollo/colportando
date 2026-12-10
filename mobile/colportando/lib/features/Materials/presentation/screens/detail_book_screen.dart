@@ -99,7 +99,7 @@ class _DetailBookScreenState extends ConsumerState<DetailBookScreen> {
         AppSpacing.heightSmall,
         Row(
           children: [
-            AppIcon.categoria,
+            AppIcon.category,
             AppSpacing.widthSmall,
             Expanded(
               child: TextFormat.bodySecondary(
@@ -378,7 +378,7 @@ class _FavoriteIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = isSelected ? AppIcon.marcadorSolid : AppIcon.marcador;
+    final icon = isSelected ? AppIcon.bookmarkSolid : AppIcon.bookmark;
     return isSelected
         ? ColorFiltered(
             colorFilter: const ColorFilter.mode(

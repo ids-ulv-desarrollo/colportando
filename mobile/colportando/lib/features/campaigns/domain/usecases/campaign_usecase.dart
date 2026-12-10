@@ -92,14 +92,16 @@ class CreateOperationalFieldUsecase {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   }) => repository.createOperationalField(
     campaignId: campaignId,
     groupId: groupId,
     name: name,
     organization: organization,
     description: description,
-    territoryNotes: territoryNotes,
+    startsOn: startsOn,
+    endsOn: endsOn,
   );
 }
 

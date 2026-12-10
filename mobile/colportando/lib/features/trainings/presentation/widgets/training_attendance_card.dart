@@ -110,11 +110,14 @@ class _TrainingAttendanceCardState
       _memberNames[membershipId] = memberName;
     }
 
+    final targetName = memberName ?? _memberNames[membershipId];
     final state = ref.read(trainingProvider);
     if (state.attendedBySession[sessionId]?.contains(membershipId) == true) {
       SnackBarFormat().show(
         context,
-        'La asistencia de este participante ya se registró en esta sesión.',
+        targetName != null
+            ? 'La asistencia de $targetName ya fue registrada en esta sesión.'
+            : 'La asistencia de este participante ya se registró en esta sesión.',
       );
       return;
     }
@@ -140,7 +143,12 @@ class _TrainingAttendanceCardState
           attendanceStatus: 'PRESENT',
         );
     if (recorded != null && mounted) {
-      SnackBarFormat().show(context, 'Asistencia registrada.');
+      SnackBarFormat().show(
+        context,
+        targetName != null
+            ? 'Asistencia manual registrada para $targetName.'
+            : 'Asistencia registrada por QR.',
+      );
     }
   }
 
@@ -279,38 +287,34 @@ class _TrainingAttendanceCardState
                       GlobalValidator.validateRequiredMaxLength(v, 100),
                 ),
                 AppSpacing.heightMedium,
-                InkWell(
-                  onTap: isLoading
-                      ? null
-                      : () => _selectDateTime(_startsController),
-                  child: AbsorbPointer(
-                    child: InputTextFormart(
-                      controller: _startsController,
-                      labelText: 'Inicio',
-                      hintText: 'YYYY-MM-DD HH:mm',
-                      prefixIcon: AppIcon.calendar,
-                      maxLength: 16,
-                      validator: GlobalValidator.validateDateTime,
-                    ),
+                InputTextFormart(
+                  controller: _startsController,
+                  labelText: 'Inicio',
+                  hintText: 'YYYY-MM-DD HH:mm',
+                  maxLength: 16,
+                  validator: GlobalValidator.validateDateTime,
+                  suffixIcon: ButtonFormat.icon(
+                    icon: AppIcon.calendar,
+                    onPressed: () {
+                      if (!isLoading) _selectDateTime(_startsController);
+                    },
                   ),
                 ),
                 AppSpacing.heightMedium,
-                InkWell(
-                  onTap: isLoading
-                      ? null
-                      : () => _selectDateTime(_endsController),
-                  child: AbsorbPointer(
-                    child: InputTextFormart(
-                      controller: _endsController,
-                      labelText: 'Fin',
-                      hintText: 'YYYY-MM-DD HH:mm',
-                      prefixIcon: AppIcon.calendar,
-                      maxLength: 16,
-                      validator: (v) => GlobalValidator.validateEndDateTime(
-                        v,
-                        _startsController.text,
-                      ),
-                    ),
+                InputTextFormart(
+                  controller: _endsController,
+                  labelText: 'Fin',
+                  hintText: 'YYYY-MM-DD HH:mm',
+                  maxLength: 16,
+                  validator: (v) => GlobalValidator.validateEndDateTime(
+                    v,
+                    _startsController.text,
+                  ),
+                  suffixIcon: ButtonFormat.icon(
+                    icon: AppIcon.calendar,
+                    onPressed: () {
+                      if (!isLoading) _selectDateTime(_endsController);
+                    },
                   ),
                 ),
                 AppSpacing.heightMedium,
@@ -341,13 +345,13 @@ class _TrainingAttendanceCardState
           if (isOpen && sessionId != null) ...[
             ButtonFormat.primary(
               label: 'Escanear QR de participante',
-              icon: AppIcon.camera,
+              icon: AppIcon.qr,
               isLoading: isLoading,
               onPressed: () => _scanQr(sessionId),
             ),
             AppSpacing.heightSmall,
             ButtonFormat.secondary(
-              label: 'Elegir participante del club',
+              label: 'Pasar lista manual',
               icon: AppIcon.person,
               isLoading: isLoading,
               onPressed: () => _pickMember(sessionId),

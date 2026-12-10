@@ -38,7 +38,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final canManage = RoleNavigationConfig.canManageCatalog(
       ref.watch(workspaceProvider).workspace?.clubs.firstOrNull,
     );
-    final categories = _filteredCategories(ref.watch(categoriesProvider));
+    final allCategories = ref.watch(categoriesProvider);
+    final categories = _filteredCategories(allCategories);
     final availableBooks = {
       ...widget.availableBooks,
       ...ref.watch(booksProvider).map((book) => book.name),
@@ -46,17 +47,16 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
     return ScaffoldFormat(
       titleAppBar: 'Categorías',
+      floatingActionButton: canManage
+          ? ButtonFormat.fab(
+              label: 'Agregar categoría',
+              onPressed: () => BottomSheetFormat.content(
+                CreateCategoryForm(availableBooks: availableBooks),
+                title: 'Nueva categoría',
+              ).show(context),
+            )
+          : null,
       children: [
-        if (canManage) ...[
-          ButtonFormat.add(
-            label: 'Agregar categoría',
-            onPressed: () => BottomSheetFormat.content(
-              CreateCategoryForm(availableBooks: availableBooks),
-              title: 'Nueva categoría',
-            ).show(context),
-          ),
-          AppSpacing.heightMedium,
-        ],
         InputTextFormart(
           hintText: 'Buscar categoría',
           onChanged: (value) => setState(() => _search = value.trim()),
@@ -71,6 +71,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             return switch (index) {
               0 => FilterChipFormat(
                 label: 'Todos',
+                count: allCategories.length,
                 isSelected: _statusFilter == _CategoryStatusFilter.all,
                 onSelected: (_) =>
                     setState(() => _statusFilter = _CategoryStatusFilter.all),
@@ -79,6 +80,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 label: _statusFilter == _CategoryStatusFilter.inactive
                     ? 'Desactivadas'
                     : 'Activas',
+                count: allCategories
+                    .where(
+                      (c) =>
+                          c.status ==
+                          (_statusFilter == _CategoryStatusFilter.inactive
+                              ? inactiveCategoryStatus
+                              : activeCategoryStatus),
+                    )
+                    .length,
                 isSelected:
                     _statusFilter == _CategoryStatusFilter.active ||
                     _statusFilter == _CategoryStatusFilter.inactive,
@@ -121,7 +131,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         AppSpacing.heightMedium,
         ListViewFormat(
           itemCount: categories.length,
-          emptyWidget: AppIcon.categoria,
+          emptyWidget: AppIcon.category,
           emptyMessage: 'No hay categorías que coincidan.',
           itemBuilder: (context, index) {
             final category = categories[index];
@@ -188,7 +198,7 @@ class _CategoryTile extends StatelessWidget {
       title: category.name,
       subtitle: '${category.bookCount} libros incluidos',
       subsubtitle: _StatusBadge(status: category.status),
-      icon: AppIcon.categoria,
+      icon: AppIcon.category,
       expandedChild: [
         Padding(
           padding: AppSpacing.paddingSymetric8_0,

@@ -98,8 +98,8 @@ class TrainingRemoteDataSourceImpl implements ITrainingRemoteDataSource {
       'code': code,
       'name': name,
       'versionLabel': versionLabel,
-      if (startsOn != null) 'startsOn': startsOn,
-      if (endsOn != null) 'endsOn': endsOn,
+      'startsOn': ?startsOn,
+      'endsOn': ?endsOn,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -158,7 +158,7 @@ class TrainingRemoteDataSourceImpl implements ITrainingRemoteDataSource {
     token: accessToken,
     body: {
       'attendanceStatus': attendanceStatus,
-      if (notes != null) 'notes': notes,
+      'notes': ?notes,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -198,7 +198,7 @@ class TrainingRemoteDataSourceImpl implements ITrainingRemoteDataSource {
     body: {
       'outcome': outcome,
       'reason': reason,
-      if (evidence != null) 'evidence': evidence,
+      'evidence': ?evidence,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );

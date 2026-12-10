@@ -78,7 +78,7 @@ class BookCardFormat extends StatelessWidget {
           crossAxisAlignment: titleCrossAxisAlignment,
           children: [
             TextFormat.bodySecondary(titleLabel),
-            if (titleTrailing != null) titleTrailing!,
+            ?titleTrailing,
           ],
         ),
         TextFormat.body(title),
@@ -94,14 +94,14 @@ class BookCardFormat extends StatelessWidget {
 
   Widget _buildCategoryContent() {
     final customItems = [
-      if (categoryLeading != null) categoryLeading!,
-      if (categoryTrailing != null) categoryTrailing!,
+      ?categoryLeading,
+      ?categoryTrailing,
     ];
     final items = customItems.isNotEmpty
         ? customItems
         : category?.trim().isNotEmpty == true
         ? [
-            AppIcon.categoria,
+            AppIcon.category,
             Flexible(
               child: _SingleLineTitle(
                 text: category!.trim(),
@@ -109,7 +109,7 @@ class BookCardFormat extends StatelessWidget {
               ),
             ),
           ]
-        : [AppIcon.categoria];
+        : [AppIcon.category];
 
     return Flex(
       direction: categoryDirection,

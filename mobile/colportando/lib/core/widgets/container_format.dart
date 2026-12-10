@@ -7,6 +7,7 @@ class ContainerFormat extends StatelessWidget {
   final VoidCallback? onPressed;
   final Color? color;
   final double? width;
+  final EdgeInsetsGeometry? padding;
 
   const ContainerFormat({
     super.key,
@@ -14,6 +15,7 @@ class ContainerFormat extends StatelessWidget {
     this.onPressed,
     this.color,
     this.width,
+    this.padding,
   });
 
   @override
@@ -22,7 +24,7 @@ class ContainerFormat extends StatelessWidget {
       width: width ?? double.infinity,
       decoration: BoxDecoration(
         color: color ?? context.colorScheme.surface,
-        borderRadius: AppSpacing.borderSmall,
+        borderRadius: AppSpacing.borderMedium,
         boxShadow: [
           BoxShadow(
             color: context.colorScheme.onSurface.withOpacity(0.2),
@@ -31,15 +33,18 @@ class ContainerFormat extends StatelessWidget {
           ),
         ],
       ),
-      child: InkWell(
-        borderRadius: AppSpacing.borderSmall,
-        onTap: onPressed,
-        child: Padding(
-          padding: AppSpacing.paddingSmall,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: .stretch,
-            children: children,
+      child: ClipRRect(
+        borderRadius: AppSpacing.borderMedium,
+        child: InkWell(
+          borderRadius: AppSpacing.borderMedium,
+          onTap: onPressed,
+          child: Padding(
+            padding: padding ?? AppSpacing.paddingSmall,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: .stretch,
+              children: children,
+            ),
           ),
         ),
       ),

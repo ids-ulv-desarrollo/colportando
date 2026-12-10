@@ -440,19 +440,19 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
                 : null,
           ),
           AppSpacing.heightMedium,
-          InkWell(
-            onTap: _catalogCreated ? null : _selectCutoffDate,
-            child: AbsorbPointer(
-              child: InputTextFormart(
-                controller: _sourceCutAtController,
-                labelText: 'Fecha de corte del origen',
-                hintText: 'YYYY-MM-DD',
-                suffixIcon: AppIcon.calendar,
-                maxLength: 10,
-                validator: (value) => DateTime.tryParse(value ?? '') == null
-                    ? 'Selecciona una fecha de corte válida'
-                    : null,
-              ),
+          InputTextFormart(
+            controller: _sourceCutAtController,
+            labelText: 'Fecha de corte del origen',
+            hintText: 'YYYY-MM-DD',
+            maxLength: 10,
+            validator: (value) => DateTime.tryParse(value ?? '') == null
+                ? 'Selecciona una fecha de corte válida'
+                : null,
+            suffixIcon: ButtonFormat.icon(
+              icon: AppIcon.calendar,
+              onPressed: () {
+                if (!_catalogCreated) _selectCutoffDate();
+              },
             ),
           ),
           AppSpacing.heightMedium,

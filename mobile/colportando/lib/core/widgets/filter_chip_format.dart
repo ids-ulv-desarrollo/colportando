@@ -4,11 +4,14 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/theme/app_text.dart';
 import 'package:flutter/material.dart';
 
+// Chip de filtro reutilizable con soporte opcional de ícono, punto de color y contador.
 class FilterChipFormat extends StatelessWidget {
   final String label;
   final bool isSelected;
   final Function(bool)? onSelected;
   final Widget? icon;
+  final int? count;
+  final Color? dotColor;
 
   const FilterChipFormat({
     super.key,
@@ -16,40 +19,66 @@ class FilterChipFormat extends StatelessWidget {
     required this.isSelected,
     this.onSelected,
     this.icon,
+    this.count,
+    this.dotColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final textColor = isSelected
+        ? AppColor.white
+        : context.colorScheme.onSurface;
+    final badgeBg = isSelected
+        ? AppColor.white.withValues(alpha: 0.22)
+        : context.colorScheme.onSurface.withValues(alpha: 0.10);
+
     final chip = Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       decoration: BoxDecoration(
-        color: isSelected ? AppColor.secondary : context.colorScheme.surface,
-
-        borderRadius: AppSpacing.borderSmall,
+        color: isSelected ? AppColor.primary : context.colorScheme.surface,
+        borderRadius: AppSpacing.borderMedium,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (dotColor != null) ...[
+            Icon(
+              Icons.circle,
+              size: 7,
+              color: isSelected ? AppColor.white : dotColor,
+            ),
+            if (label.isNotEmpty) const SizedBox(width: 6),
+          ],
           if (icon != null) ...[
             icon!,
             if (label.isNotEmpty) AppSpacing.widthSmall,
           ],
           if (label.isNotEmpty)
-            Text(
-              label,
-              style: AppText.body.copyWith(
-                color: isSelected
-                    ? AppColor.white
-                    : context.colorScheme.onSurface,
+            Text(label, style: AppText.body.copyWith(color: textColor)),
+          if (count != null) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: badgeBg,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '$count',
+                style: AppText.label.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
+          ],
         ],
       ),
     );
 
     if (onSelected == null) return chip;
     return InkWell(
-      borderRadius: AppSpacing.borderSmall,
+      borderRadius: AppSpacing.borderMedium,
       onTap: () => onSelected!(!isSelected),
       child: chip,
     );

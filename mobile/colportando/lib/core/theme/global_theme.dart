@@ -42,10 +42,13 @@ class GlobalTheme {
     ),
 
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColor.secondary,
-      foregroundColor: AppColor.white,
-      iconTheme: const IconThemeData(color: AppColor.white),
-      titleTextStyle: AppText.titleWhite,
+      backgroundColor: AppColor.background,
+      foregroundColor: AppColor.black,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: const IconThemeData(color: AppColor.black),
+      titleTextStyle: AppText.title,
     ),
 
     datePickerTheme: DatePickerThemeData(
@@ -96,7 +99,7 @@ class GlobalTheme {
       // Color del fondo del switch según su estado.
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) return AppColor.primary;
-        return AppColor.surface;
+        return AppColor.background;
       }),
       // Color del borde del switch según su estado.
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
@@ -111,7 +114,7 @@ class GlobalTheme {
         textStyle: AppText.bodySecondary,
         backgroundColor: AppColor.primary,
         foregroundColor: AppColor.white,
-        disabledBackgroundColor: AppColor.surface,
+        disabledBackgroundColor: AppColor.background,
         disabledForegroundColor: AppColor.gray,
         shape: const RoundedRectangleBorder(
           borderRadius: AppSpacing.borderSmall,
@@ -152,7 +155,7 @@ class GlobalTheme {
     iconTheme: const IconThemeData(color: AppColor.black),
 
     // Barra de navegación inferior.
-    bottomAppBarTheme: const BottomAppBarThemeData(color: AppColor.secondary),
+    bottomAppBarTheme: const BottomAppBarThemeData(color: AppColor.surface),
     // Botón flotante para acciones principales.
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColor.primary,
@@ -298,8 +301,11 @@ class GlobalTheme {
     ),
 
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColor.secondary,
+      backgroundColor: AppColor.backgroundDark,
       foregroundColor: AppColor.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
       iconTheme: const IconThemeData(color: AppColor.white),
       titleTextStyle: AppText.titleWhite,
     ),
@@ -413,7 +419,7 @@ class GlobalTheme {
     iconTheme: const IconThemeData(color: AppColor.white),
 
     // Barra de navegación inferior.
-    bottomAppBarTheme: const BottomAppBarThemeData(color: AppColor.secondary),
+    bottomAppBarTheme: const BottomAppBarThemeData(color: AppColor.surfaceDark),
     // Botón flotante para acciones principales.
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColor.primary,

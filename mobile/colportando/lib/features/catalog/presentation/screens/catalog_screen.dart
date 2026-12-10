@@ -4,9 +4,7 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/dialog_format.dart';
 import 'package:colportando/core/widgets/dropdown_format.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
@@ -15,7 +13,8 @@ import 'package:colportando/core/widgets/state_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/books_screen.dart';
 import 'package:colportando/features/catalog/presentation/screens/categories_screen.dart';
-import 'package:colportando/features/catalog/presentation/widgets/add_catalog_item_form.dart';
+import 'package:colportando/features/catalog/presentation/widgets/campaign_catalog_tile.dart';
+import 'package:colportando/features/catalog/presentation/widgets/catalog_navigation_card.dart';
 import 'package:colportando/features/catalog/presentation/widgets/create_catalog_form.dart';
 import 'package:colportando/features/catalog/presentation/screens/resources_screen.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
@@ -87,36 +86,53 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Materiales',
       onRefresh: _loadCampaigns,
+      floatingActionButton: canManage
+          ? ButtonFormat.fab(
+              icon: AppIcon.addCatalog,
+              label: 'Crear catálogo',
+              onPressed: _openCreateCatalog,
+            )
+          : null,
       children: [
         if (canManage) ...[
-          _NavigationCard(
-            icon: AppIcon.libro,
-            title: 'Libros',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const BooksScreen()),
-            ),
-          ),
-          AppSpacing.heightMedium,
-          _NavigationCard(
-            icon: AppIcon.file,
-            title: 'Recursos',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ResourcesScreen()),
-            ),
-          ),
-          AppSpacing.heightMedium,
-          _NavigationCard(
-            icon: AppIcon.categoria,
-            title: 'Categorías',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    CategoriesScreen(availableBooks: availableBooks),
+          Row(
+            children: [
+              Expanded(
+                child: CatalogNavigationCard(
+                  icon: AppIcon.book,
+                  title: 'Libros',
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const BooksScreen()),
+                  ),
+                ),
               ),
-            ),
+              AppSpacing.widthSmall,
+              Expanded(
+                child: CatalogNavigationCard(
+                  icon: AppIcon.file,
+                  title: 'Recursos',
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ResourcesScreen()),
+                  ),
+                ),
+              ),
+              AppSpacing.widthSmall,
+              Expanded(
+                child: CatalogNavigationCard(
+                  icon: AppIcon.category,
+                  title: 'Categorías',
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          CategoriesScreen(availableBooks: availableBooks),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           AppSpacing.heightMedium,
         ],
@@ -130,8 +146,25 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               for (final campaign in _campaigns)
                 DropdownMenuItem(
                   value: campaign['campaignId'],
-                  child: TextFormat.body(
-                    '${campaign['name']} · ${GlobalLabels.translate(campaign['status'])}',
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          campaign['name'] ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      StateFormat(
+                        status: campaign['status'] ?? '',
+                        label: GlobalLabels.translate(campaign['status']),
+                        primaryStatus: 'ACTIVE',
+                        secondaryStatus: 'CLOSED',
+                        tertiaryStatus: 'CANCELLED',
+                        quaternaryStatus: 'PLANNED',
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -147,33 +180,21 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   },
           ),
         AppSpacing.heightSmall,
-        if (isLoading)
-          const Center(child: CircularLoading())
-        else if (_selectedCampaignId == null)
-          TextFormat.subtitle('No hay campañas activas o próximas disponibles.')
-        else if (catalogs.isEmpty)
-          ListViewFormat(
-            itemCount: 0,
-            emptyMessage: 'No hay catálogos para esta campaña.',
-            itemBuilder: (context, index) => const SizedBox.shrink(),
-          )
-        else
-          for (final catalog in catalogs) ...[
-            _CampaignCatalogTile(
+        ListViewFormat(
+          isLoading: isLoading,
+          itemCount: catalogs.length,
+          emptyMessage: _selectedCampaignId == null
+              ? 'No hay campañas activas o próximas disponibles.'
+              : 'No hay catálogos para esta campaña.',
+          itemBuilder: (context, index) {
+            final catalog = catalogs[index];
+            return CampaignCatalogTile(
               catalog: catalog,
               onDetails: () =>
                   _showCatalogDetails(context, catalog, canManage: canManage),
-            ),
-            AppSpacing.heightSmall,
-          ],
-        if (canManage) ...[
-          AppSpacing.heightSmall,
-          ButtonFormat.primary(
-            label: 'Crear catálogo',
-            onPressed: _openCreateCatalog,
-            isLoading: isLoading,
-          ),
-        ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -297,7 +318,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       'ACTIVE' => 'CLOSED',
       _ => null,
     };
-    final clubId = _clubId;
 
     final action = await BottomSheetFormat.content(
       Column(
@@ -321,13 +341,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           TextFormat.body('Moneda: ${catalog.currency}'),
           TextFormat.body('Libros incluidos: ${catalog.items.length}'),
           AppSpacing.heightMedium,
-          if (canManage && catalog.status == 'DRAFT' && clubId != null) ...[
-            ButtonFormat.primary(
-              label: 'Agregar material',
-              onPressed: () => Navigator.pop(context, 'addItem'),
-            ),
-            AppSpacing.heightSmall,
-          ],
+          ButtonFormat.primary(
+            label: 'Ver libros',
+            onPressed: () => Navigator.pop(context, 'viewBooks'),
+          ),
+          AppSpacing.heightSmall,
           if (canManage && nextStatus != null) ...[
             if (nextStatus == 'ACTIVE')
               ButtonFormat.primary(
@@ -358,34 +376,21 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     ).show<String>(context);
 
     if (!mounted || action == null) return;
-    if (action == 'addItem') {
-      if (clubId == null || _clubId != clubId) return;
-      await BottomSheetFormat.content(
-        AddCatalogItemForm(
-          clubId: clubId,
-          catalog: catalog,
-          onAdded: () async {
-            if (!mounted) return;
-            SnackBarFormat().show(
-              this.context,
-              'Material agregado al catálogo',
-            );
-            if (_clubId == clubId &&
-                _selectedCampaignId == catalog.campaignId) {
-              await ref
-                  .read(catalogProvider.notifier)
-                  .listCampaignCatalogs(campaignId: catalog.campaignId);
-            }
-          },
-        ),
-        title: 'Agregar material',
-      ).show<void>(this.context);
+    if (action == 'viewBooks') {
+      await Navigator.push<void>(
+        this.context,
+        MaterialPageRoute(builder: (_) => BooksScreen(catalog: catalog)),
+      );
       return;
     }
     if (action == 'reuse') {
       await _openCreateCatalog(sourceCatalog: catalog);
       return;
     }
+
+    if (action != 'ACTIVE' && action != 'CLOSED') return;
+    final confirmed = await _confirmCatalogStatus(catalog, action);
+    if (!confirmed || !mounted) return;
 
     final result = await ref
         .read(catalogProvider.notifier)
@@ -397,65 +402,22 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           .listCampaignCatalogs(campaignId: catalog.campaignId);
     }
   }
-}
 
-class _NavigationCard extends StatelessWidget {
-  final Widget icon;
-  final String title;
-  final VoidCallback onPressed;
-
-  const _NavigationCard({
-    required this.icon,
-    required this.title,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ContainerFormat(
-      onPressed: onPressed,
-      children: [
-        Row(
-          children: [
-            icon,
-            AppSpacing.widthSmall,
-            TextFormat.title(title),
-            const Spacer(),
-            AppIcon.arrowRight,
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _CampaignCatalogTile extends StatelessWidget {
-  final CampaignCatalog catalog;
-  final VoidCallback onDetails;
-
-  const _CampaignCatalogTile({required this.catalog, required this.onDetails});
-
-  @override
-  Widget build(BuildContext context) {
-    return ContainerListTile(
-      title: catalog.name,
-      subtitle: catalog.sourceName,
-      subsubtitle: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          TextFormat.label('${catalog.items.length} libros incluidos'),
-          StateFormat(
-            status: catalog.status,
-            label: GlobalLabels.translate(catalog.status),
-            primaryStatus: 'ACTIVE',
-            secondaryStatus: 'CLOSED',
-            tertiaryStatus: 'DRAFT',
-          ),
-        ],
+  Future<bool> _confirmCatalogStatus(
+    CampaignCatalog catalog,
+    String status,
+  ) async {
+    final isPublishing = status == 'ACTIVE';
+    var confirmed = false;
+    await DialogFormat(
+      title: isPublishing ? 'Publicar catálogo' : 'Cerrar catálogo',
+      content: TextFormat.body(
+        isPublishing
+            ? '¿Deseas publicar el catálogo "${catalog.name}"?'
+            : '¿Deseas cerrar el catálogo "${catalog.name}"?',
       ),
-      icon: AppIcon.catalogo,
-      showTrailing: true,
-      onPressed: onDetails,
-    );
+      onPressed: () => confirmed = true,
+    ).show(context);
+    return confirmed;
   }
 }

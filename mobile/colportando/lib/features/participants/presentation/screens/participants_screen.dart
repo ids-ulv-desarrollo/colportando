@@ -1,6 +1,7 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/button_format.dart';
@@ -11,6 +12,7 @@ import 'package:colportando/core/widgets/input_text_formart.dart';
 import 'package:colportando/core/widgets/list_view_format.dart';
 import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/state_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
@@ -32,7 +34,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
   final GlobalKey<FormState> _inviteFormKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
-  bool _isLoading = false;
+  bool _isLoading = true;
   String _selectedFilter = 'Todos';
   String _searchQuery = '';
   List<Map<String, dynamic>> _items = [];
@@ -57,6 +59,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
     final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
     if (club == null || club.clubId.isEmpty) {
       if (mounted) {
+        setState(() => _isLoading = false);
         SnackBarFormat().show(
           context,
           'No se encontró un club asignado para esta cuenta.',
@@ -155,6 +158,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
     final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
     if (club == null || club.clubId.isEmpty) {
       if (mounted) {
+        setState(() => _isLoading = false);
         SnackBarFormat().show(
           context,
           'No se encontró un club asignado para esta cuenta.',
@@ -195,7 +199,9 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
         return _selectedFilter == 'Asociados' ? isAssociate : !isAssociate;
       }
 
-      final condition = (item['memberCondition'] ?? '').toString().toUpperCase();
+      final condition = (item['memberCondition'] ?? '')
+          .toString()
+          .toUpperCase();
       return _selectedFilter == 'Colportores'
           ? condition == 'COLPORTOR'
           : condition == 'ASPIRANT';
@@ -206,62 +212,66 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
   Widget build(BuildContext context) {
     final filteredList = _filteredItems;
     final options = _filterOptions;
-    final activeClub = ref.watch(workspaceProvider).workspace?.clubs.firstOrNull;
+    final activeClub = ref
+        .watch(workspaceProvider)
+        .workspace
+        ?.clubs
+        .firstOrNull;
     final canManage = RoleNavigationConfig.isManagementRole(activeClub);
 
     return ScaffoldFormat(
       titleAppBar: _isCampaignMode
           ? 'Participantes de campaña'
-          : 'Participantes',
+          : 'Miembros del club',
       isLoading: _isLoading,
-      children: [
-        if (!_isCampaignMode && canManage) ...[
-          ButtonFormat.add(
-            label: 'Agregar participante',
-            onPressed: () {
-              _emailController.clear();
-              BottomSheetFormat.content(
-                Form(
-                  key: _inviteFormKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormat.body(
-                        'Ingresa el correo electrónico de la persona para enviarle la invitación.',
-                      ),
-                      AppSpacing.heightMedium,
-                      InputTextFormart(
-                        controller: _emailController,
-                        prefixIcon: AppIcon.email,
-                        labelText: 'Correo electrónico',
-                        hintText: 'ejemplo@correo.com',
-                        maxLength: 80,
-                        validator: GlobalValidator.validateEmail,
-                      ),
-                      AppSpacing.heightMedium,
-                      ButtonFormat.primary(
-                        label: 'Enviar invitación',
-                        formKey: _inviteFormKey,
-                        onPressed: () {
-                          Navigator.pop(context);
-                          _handleSendInvitation();
-                        },
-                      ),
-                      AppSpacing.heightSmall,
-                      ButtonFormat.secondary(
-                        label: 'Cancelar',
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
+      floatingActionButton: (!_isCampaignMode && canManage)
+          ? ButtonFormat.fab(
+              icon: AppIcon.addParticipant,
+              label: 'Invitar participante',
+              onPressed: () {
+                _emailController.clear();
+                BottomSheetFormat.content(
+                  Form(
+                    key: _inviteFormKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormat.body(
+                          'Ingresa el correo electrónico de la persona para enviarle la invitación.',
+                        ),
+                        AppSpacing.heightMedium,
+                        InputTextFormart(
+                          controller: _emailController,
+                          prefixIcon: AppIcon.email,
+                          labelText: 'Correo electrónico',
+                          hintText: 'ejemplo@correo.com',
+                          maxLength: 80,
+                          validator: GlobalValidator.validateEmail,
+                        ),
+                        AppSpacing.heightMedium,
+                        ButtonFormat.primary(
+                          label: 'Enviar invitación',
+                          formKey: _inviteFormKey,
+                          onPressed: () {
+                            Navigator.pop(context);
+                            _handleSendInvitation();
+                          },
+                        ),
+                        AppSpacing.heightSmall,
+                        ButtonFormat.secondary(
+                          label: 'Cancelar',
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                title: 'Invitar participante',
-              ).show(context);
-            },
-          ),
-          AppSpacing.heightMedium,
-        ],
+                  title: 'Invitar participante',
+                ).show(context);
+              },
+            )
+          : null,
+      children: [
         InputTextFormart(
           controller: _searchController,
           hintText: 'Buscar participante',
@@ -278,8 +288,37 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
           itemCount: options.length,
           itemBuilder: (context, index) {
             final option = options[index];
+            final count = switch (option) {
+              'Todos' => _items.length,
+              'Asociados' =>
+                _items.where((i) => i['isAssociate'] == true).length,
+              'Colportores' =>
+                _isCampaignMode
+                    ? _items.where((i) => i['isAssociate'] != true).length
+                    : _items
+                          .where(
+                            (i) =>
+                                (i['memberCondition'] ?? '')
+                                    .toString()
+                                    .toUpperCase() ==
+                                'COLPORTOR',
+                          )
+                          .length,
+              'Aspirantes' =>
+                _items
+                    .where(
+                      (i) =>
+                          (i['memberCondition'] ?? '')
+                              .toString()
+                              .toUpperCase() ==
+                          'ASPIRANT',
+                    )
+                    .length,
+              _ => null,
+            };
             return FilterChipFormat(
               label: option,
+              count: count,
               isSelected: _selectedFilter == option,
               onSelected: (_) => setState(() => _selectedFilter = option),
             );
@@ -287,15 +326,40 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
         ),
         AppSpacing.heightMedium,
         ListViewFormat(
+          isLoading: _isLoading,
           emptyMessage: _searchQuery.isEmpty
               ? 'No hay participantes en esta categoría'
               : "No se encontraron resultados para '$_searchQuery'",
           itemCount: filteredList.length,
           itemBuilder: (context, index) {
             final item = filteredList[index];
+            final rawCondition = (item['memberCondition'] ?? 'ASPIRANT')
+                .toString();
+            final rawMembershipStatus = (item['membershipStatus'] ?? 'ACTIVE')
+                .toString();
             final subtitle = _isCampaignMode
-                ? '${item['roleLabel']} · ${item['groupName']}'
-                : (item['memberCondition'] ?? item['membershipStatus'] ?? '');
+                ? (item['email']?.toString() ?? '')
+                : (item['email']?.toString() ?? '');
+            final groupName = item['groupName']?.toString().trim() ?? '';
+            final roleLabel = item['roleLabel']?.toString().trim() ?? '';
+            final campaignFooter = [
+              if (groupName.isNotEmpty) groupName,
+              if (roleLabel.isNotEmpty) roleLabel,
+            ].join(' · ');
+            final footerText = _isCampaignMode
+                ? campaignFooter
+                : GlobalLabels.translate(rawCondition);
+            final statusWidget = _isCampaignMode
+                ? null
+                : StateFormat(
+                    code: 'Membresía',
+                    status: rawMembershipStatus,
+                    label: GlobalLabels.translate(rawMembershipStatus),
+                    primaryStatus: 'ACTIVE',
+                    secondaryStatus: 'SUSPENDED',
+                    tertiaryStatus: 'ENDED',
+                    quaternaryStatus: 'PENDING',
+                  );
 
             return ContainerListTile(
               onPressed: () => BottomSheetFormat(
@@ -311,15 +375,30 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                         TextFormat.subtitle('Grupo: ${item['groupName']}'),
                       ] else ...[
                         TextFormat.subtitle(
-                          "Condición: ${item['memberCondition'] ?? 'ASPIRANT'}",
+                          GlobalLabels.translate(rawCondition),
                         ),
-                        AppSpacing.heightMedium,
-                        TextFormat.subtitle(
-                          "Estado: ${item['membershipStatus'] ?? 'ACTIVE'}",
+                        AppSpacing.heightSmall,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextFormat.body('Membresía: '),
+                            StateFormat(
+                              status: rawMembershipStatus,
+                              label: GlobalLabels.translate(
+                                rawMembershipStatus,
+                              ),
+                              primaryStatus: 'ACTIVE',
+                              secondaryStatus: 'SUSPENDED',
+                              tertiaryStatus: 'ENDED',
+                              quaternaryStatus: 'PENDING',
+                            ),
+                          ],
                         ),
                       ],
                       AppSpacing.heightMedium,
-                      TextFormat.body("Email: ${item['email'] ?? 'Sin correo'}"),
+                      TextFormat.body(
+                        "Email: ${item['email'] ?? 'Sin correo'}",
+                      ),
                       AppSpacing.heightSmall,
                       TextFormat.body(
                         "ID Membresía: ${item['membershipId'] ?? ''}",
@@ -329,10 +408,10 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                 ],
               ).show(context),
               title: item['displayName'] ?? '',
-              subtitle: subtitle,
-              icon: item['isAssociate'] == true
-                  ? AppIcon.asociados
-                  : AppIcon.person,
+              subtitle: subtitle.isNotEmpty ? subtitle : null,
+              footerText: footerText,
+              status: statusWidget,
+              avatarName: (item['displayName'] ?? '').toString(),
             );
           },
         ),

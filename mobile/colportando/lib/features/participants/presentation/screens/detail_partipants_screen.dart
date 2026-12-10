@@ -26,8 +26,8 @@ class _DetailPartipantsScreenState extends State<DetailPartipantsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<String> _nameDoc = ["Doc 1", "Doc 2"];
-    final List<String> _typeDoc = [
+    final List<String> nameDoc = ["Doc 1", "Doc 2"];
+    final List<String> typeDoc = [
       "Carta de recomendación",
       "Certificado de bautizmo",
     ];
@@ -127,8 +127,8 @@ class _DetailPartipantsScreenState extends State<DetailPartipantsScreen> {
                 return ContainerListTile(
                   onPressed: () =>
                       Navigator.pushNamed(context, GlobalRoute.participants),
-                  title: _nameDoc[index],
-                  subtitle: _typeDoc[index],
+                  title: nameDoc[index],
+                  subtitle: typeDoc[index],
                   icon: AppIcon.document,
                 );
               },

@@ -40,7 +40,8 @@ abstract class ICampaignRepository {
     required String name,
     String? organization,
     String? description,
-    String? territoryNotes,
+    required String startsOn,
+    String? endsOn,
   });
 
   Future<Result<Map<String, dynamic>>> requestGroupChange({

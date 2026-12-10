@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 
 class ExitConfirmationFormat extends StatefulWidget {
   final Widget child;
+  final bool enabled;
 
-  const ExitConfirmationFormat({super.key, required this.child});
+  const ExitConfirmationFormat({
+    super.key,
+    required this.child,
+    this.enabled = true,
+  });
 
   @override
   State<ExitConfirmationFormat> createState() => _ExitConfirmationFormatState();
@@ -26,6 +31,8 @@ class _ExitConfirmationFormatState extends State<ExitConfirmationFormat> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) {

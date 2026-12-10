@@ -1,7 +1,5 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_color.dart';
-import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Elemento individual para la barra de navegación inferior.
@@ -12,7 +10,7 @@ class BottomBarItem {
   const BottomBarItem({required this.icon, required this.label});
 }
 
-// Barra de navegación inferior flotante tipo cápsula.
+// Barra de navegación inferior flotante tipo cápsula con píldora deslizante.
 class BottomBarFormat extends StatelessWidget {
   final ValueChanged<int>? onPressed;
   final int selectedIndex;
@@ -25,36 +23,119 @@ class BottomBarFormat extends StatelessWidget {
     required this.items,
   });
 
+  static const double _selectedWeight = 2.1;
+  static const double _innerPadding = 5;
+  static const Duration _animDuration = Duration(milliseconds: 280);
+  static const Curve _animCurve = Curves.easeOutCubic;
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8, left: 16, right: 16),
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    final count = items.length;
+    final hasSelection = selectedIndex >= 0 && selectedIndex < count;
+    final totalWeight = hasSelection ? (count - 1) + _selectedWeight : count;
+    final isDark = context.theme.brightness == Brightness.dark;
+    final barColor =
+        context.theme.bottomAppBarTheme.color ?? context.colorScheme.surface;
+    final borderColor = isDark
+        ? AppColor.white.withValues(alpha: 0.14)
+        : context.colorScheme.outline.withValues(alpha: 0.22);
+
+    return RepaintBoundary(
+      child: SafeArea(
+        top: false,
+        child: Container(
+        margin: const EdgeInsets.only(bottom: 10, left: 16, right: 16),
         height: MediaQuery.textScalerOf(context).scale(60),
         decoration: BoxDecoration(
-          color: context.theme.bottomAppBarTheme.color,
-          borderRadius: AppSpacing.borderMedium,
-        ),
-        child: Row(
-          children: [
-            for (int i = 0; i < items.length; i++)
-              Expanded(
-                child: _TabItem(
-                  index: i,
-                  item: items[i],
-                  isSelected: selectedIndex == i,
-                  onPressed: onPressed,
-                ),
-              ),
+          color: barColor,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: AppColor.black.withValues(alpha: isDark ? 0.35 : 0.12),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
           ],
         ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final innerWidth = constraints.maxWidth - (_innerPadding * 2);
+            final unitWidth = innerWidth / totalWeight;
+
+            double itemWidth(int i) =>
+                (hasSelection && i == selectedIndex)
+                ? unitWidth * _selectedWeight
+                : unitWidth;
+
+            double itemLeft(int targetIndex) {
+              var offset = 0.0;
+              for (var i = 0; i < targetIndex; i++) {
+                offset += itemWidth(i);
+              }
+              return offset;
+            }
+
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: _animDuration,
+                  curve: _animCurve,
+                  left:
+                      _innerPadding +
+                      (hasSelection ? itemLeft(selectedIndex) : 0),
+                  top: _innerPadding,
+                  bottom: _innerPadding,
+                  width: hasSelection ? itemWidth(selectedIndex) : unitWidth,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 180),
+                    opacity: hasSelection ? 1 : 0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColor.primary,
+                            AppColor.primary.withValues(alpha: 0.85),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: AppColor.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < count; i++)
+                  AnimatedPositioned(
+                    duration: _animDuration,
+                    curve: _animCurve,
+                    left: _innerPadding + itemLeft(i),
+                    top: _innerPadding,
+                    bottom: _innerPadding,
+                    width: itemWidth(i),
+                    child: _TabItem(
+                      index: i,
+                      item: items[i],
+                      isSelected: hasSelection && selectedIndex == i,
+                      onPressed: onPressed,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
       ),
     );
   }
 }
 
-// Widget interno para cada pestaña.
+// Widget interno para cada pestaña de la cápsula.
 class _TabItem extends StatelessWidget {
   final int index;
   final BottomBarItem item;
@@ -70,31 +151,47 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColor.white : AppColor.gray;
+    final color = isSelected
+        ? AppColor.white
+        : context.colorScheme.onSurfaceVariant;
 
-    return Padding(
-      padding: AppSpacing.paddingSmall,
-      child: Material(
-        color: isSelected
-            ? AppColor.backgroundDark.withOpacity(0.3)
-            : Colors.transparent,
-        borderRadius: AppSpacing.borderMedium,
-        child: InkWell(
-          borderRadius: AppSpacing.borderMedium,
-          onTap: () {
-            if (!isSelected && onPressed != null) {
-              onPressed!(index);
-            }
-          },
-          child: Column(
-            mainAxisAlignment: .center,
-            children: [
-              IconTheme.merge(
-                data: IconThemeData(color: color),
-                child: item.icon,
-              ),
-              TextFormat.label(item.label, color: color),
-            ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () {
+          if (!isSelected && onPressed != null) {
+            onPressed!(index);
+          }
+        },
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconTheme.merge(
+                  data: IconThemeData(color: color, size: 22),
+                  child: item.icon,
+                ),
+                if (isSelected) ...[
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: AppColor.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

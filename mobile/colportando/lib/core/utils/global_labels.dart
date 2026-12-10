@@ -37,6 +37,12 @@ class GlobalLabels {
     'TRAINING_COMPLETION': 'Finalización de capacitación',
     'PRIOR_EXPERIENCE_RECOGNITION': 'Reconocimiento de experiencia previa',
     'ADMIN_CORRECTION': 'Corrección administrativa',
+    'CLUB_ADMIN': 'Administrador del club',
+    'CAMPAIGN_MANAGER': 'Gestor de campañas',
+    'TRAINING_COORDINATOR': 'Coordinador de capacitación',
+    'ASSOCIATE': 'Asociado',
+    'SUPER_ADMIN': 'Superadministrador',
+    'INSTITUTION_ADMIN': 'Administrador de la institución',
   };
 
   // Devuelve la traducción en español de un valor del servidor o el valor original si no existe.

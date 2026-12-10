@@ -12,7 +12,6 @@ import 'package:colportando/core/widgets/scaffold_format.dart';
 import 'package:colportando/core/widgets/snackbar_format.dart';
 import 'package:colportando/core/widgets/text_format.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
-import 'package:colportando/features/campaigns/presentation/widgets/group_change_request_dialog.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +26,7 @@ class AppealsScreen extends ConsumerStatefulWidget {
 
 class _AppealsScreenState extends ConsumerState<AppealsScreen> {
   final GlobalKey<FormState> _actionFormKey = GlobalKey<FormState>();
+  final TextEditingController _requestIdController = TextEditingController();
   final TextEditingController _actionTextController = TextEditingController();
 
   // TEMPORAL: El backend aún no expone un GET para listar solicitudes/apelaciones;
@@ -35,19 +35,9 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
 
   @override
   void dispose() {
+    _requestIdController.dispose();
     _actionTextController.dispose();
     super.dispose();
-  }
-
-  void _openCreateRequestDialog() {
-    BottomSheetFormat.content(
-      GroupChangeRequestDialog(
-        onCreated: (created) {
-          setState(() => _sessionRequests.insert(0, created));
-        },
-      ),
-      title: 'Solicitar cambio de grupo',
-    ).show(context);
   }
 
   void _openResolveDialog({
@@ -118,6 +108,80 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
         ),
       ),
       title: '$actionLabel ${isAppeal ? 'apelación' : 'solicitud'}',
+    ).show(context);
+  }
+
+  void _openDirectAppealDialog() {
+    _requestIdController.clear();
+    _actionTextController.clear();
+
+    BottomSheetFormat.content(
+      Form(
+        key: _actionFormKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InputTextFormart(
+              controller: _requestIdController,
+              labelText: 'ID de solicitud',
+              hintText: 'UUID de la solicitud rechazada',
+              maxLength: 60,
+              validator: GlobalValidator.validateUuid,
+            ),
+            AppSpacing.heightSmall,
+            InputTextFormart(
+              controller: _actionTextController,
+              labelText: 'Motivo de apelación',
+              hintText: 'Explica por qué apelas la decisión',
+              maxLength: 500,
+              maxLines: 3,
+              validator: GlobalValidator.validateRequired,
+            ),
+            AppSpacing.heightMedium,
+            ButtonFormat.primary(
+              label: 'Enviar apelación',
+              formKey: _actionFormKey,
+              onPressed: () async {
+                Navigator.pop(context);
+                final requestId = _requestIdController.text.trim();
+                final reason = _actionTextController.text.trim();
+                final result = await ref
+                    .read(campaignProvider.notifier)
+                    .createGroupChangeAppeal(
+                      requestId: requestId,
+                      reason: reason,
+                    );
+                if (!mounted || result == null) return;
+
+                final currentEmail =
+                    ref.read(workspaceProvider).workspace?.email ?? '';
+                // TEMPORAL: Registra la apelación directa sin depender de conocer el grupo.
+                setState(() {
+                  _sessionRequests.insert(0, {
+                    'requestId': requestId,
+                    'appealId': result['groupChangeAppealId']?.toString(),
+                    'currentGroupName': 'Solicitud',
+                    'requestedGroupName': requestId.substring(0, 8),
+                    'reason': reason,
+                    'appealReason': reason,
+                    'resolution': null,
+                    'status': 'APPEALED',
+                    'userEmail': currentEmail,
+                  });
+                });
+                SnackBarFormat().show(context, 'Apelación enviada.');
+              },
+            ),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Cancelar',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+      title: 'Apelar solicitud',
     ).show(context);
   }
 
@@ -205,14 +269,14 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
     return ScaffoldFormat(
       titleAppBar: 'Apelaciones',
       isLoading: ref.watch(campaignProvider).isLoading,
+      floatingActionButton: !isCampaignAdmin
+          ? ButtonFormat.fab(
+              icon: AppIcon.appeals,
+              label: 'Apelar solicitud',
+              onPressed: _openDirectAppealDialog,
+            )
+          : null,
       children: [
-        if (!isCampaignAdmin) ...[
-          ButtonFormat.primary(
-            label: 'Solicitar cambio de grupo',
-            onPressed: _openCreateRequestDialog,
-          ),
-          AppSpacing.heightMedium,
-        ],
         TextFormat.subtitle(
           isCampaignAdmin
               ? 'Solicitudes y apelaciones'
@@ -241,7 +305,7 @@ class _AppealsScreenState extends ConsumerState<AppealsScreen> {
                   _StatusBadge(status: status),
                 ],
               ),
-              icon: AppIcon.apelaciones,
+              icon: AppIcon.appeals,
               onPressed: () => BottomSheetFormat(
                 title: 'Detalle',
                 children: [
