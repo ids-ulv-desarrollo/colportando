@@ -1,6 +1,5 @@
 import 'package:colportando/core/router/imports.dart';
 import 'package:colportando/core/screens/main_navigation_screen.dart';
-import 'package:colportando/features/auth/presentation/screens/create_invitation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/inspect_invitation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/profile_screen.dart';
@@ -29,7 +28,6 @@ class GlobalRoute {
   static const String forgotPassword = "/forgot_password";
   static const String confirmation = "/confirmation";
   static const String inspectInvitation = "/inspect_invitation";
-  static const String createInvitation = "/create_invitation";
 
   static const String notifications = "/notifications";
 
@@ -61,7 +59,6 @@ class GlobalRoute {
     forgotPassword: (context) => const ForgotPasswordScreen(),
     resetPassword: (context) => const ResetPasswordScreen(),
     inspectInvitation: (context) => const InspectInvitationScreen(),
-    createInvitation: (context) => const CreateInvitationScreen(),
     mainNavigation: (context) => const MainNavigationScreen(),
     profile: (context) => const ProfileScreen(),
     clubRoles: (context) => const ClubRolesScreen(),
