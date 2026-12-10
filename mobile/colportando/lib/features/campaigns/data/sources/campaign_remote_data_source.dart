@@ -105,7 +105,7 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
       'name': name,
       'startsOn': startsOn,
       'endsOn': endsOn,
-      if (description != null) 'description': description,
+      'description': ?description,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -133,7 +133,7 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
     token: accessToken,
     body: {
       'name': name,
-      if (description != null) 'description': description,
+      'description': ?description,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );
@@ -186,10 +186,10 @@ class CampaignRemoteDataSourceImpl implements ICampaignRemoteDataSource {
     body: {
       'groupId': groupId,
       'name': name,
-      if (organization != null) 'organization': organization,
-      if (description != null) 'description': description,
+      'organization': ?organization,
+      'description': ?description,
       'startsOn': startsOn,
-      if (endsOn != null) 'endsOn': endsOn,
+      'endsOn': ?endsOn,
     },
     fromJson: (json) => json as Map<String, dynamic>,
   );

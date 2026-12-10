@@ -88,8 +88,8 @@ class _DetailCategoryFormState extends ConsumerState<DetailCategoryForm> {
             controller: _descriptionController,
             maxLength: 500,
             maxLines: 3,
-            inputFormatters: [
-              const WordLimitTextInputFormatter(
+            inputFormatters: const [
+              WordLimitTextInputFormatter(
                 maxWords: TextFormat.descriptionWordLimit,
               ),
             ],
@@ -157,8 +157,8 @@ class _DetailCategoryFormState extends ConsumerState<DetailCategoryForm> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 side: const BorderSide(color: AppColor.error),
               ),
-              icon: IconTheme(
-                data: const IconThemeData(color: AppColor.error),
+              icon: const IconTheme(
+                data: IconThemeData(color: AppColor.error),
                 child: AppIcon.delete,
               ),
               label: TextFormat.label(
