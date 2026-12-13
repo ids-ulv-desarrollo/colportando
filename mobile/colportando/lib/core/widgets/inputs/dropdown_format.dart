@@ -28,9 +28,9 @@ class DropdownFormat<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<T>(
-      dropdownColor: context.theme.popupMenuTheme.color,
+      dropdownColor: context.colorScheme.surface,
       isDense: true,
-      borderRadius: AppSpacing.borderMedium,
+      borderRadius: BorderRadius.circular(14),
       value: value,
       items: items,
       onChanged: onChanged,

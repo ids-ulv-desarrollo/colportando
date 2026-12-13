@@ -1,5 +1,5 @@
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/bottom_bar_format.dart';
+import 'package:colportando/core/widgets/navigation/bottom_bar_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
@@ -305,7 +305,11 @@ class RoleNavigationConfig {
   static const _colportor = RoleNavigationConfig._(
     bottom: [
       _NavOption(icon: AppIcon.sales, label: 'Ventas', screen: SalesScreen()),
-      _NavOption(icon: AppIcon.payments, label: 'Pagos', screen: PaymentsScreen()),
+      _NavOption(
+        icon: AppIcon.payments,
+        label: 'Pagos',
+        screen: PaymentsScreen(),
+      ),
       _NavOption(
         icon: AppIcon.catalog,
         label: 'Materiales',

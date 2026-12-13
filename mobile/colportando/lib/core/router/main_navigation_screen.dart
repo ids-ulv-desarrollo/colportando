@@ -1,8 +1,8 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
-import 'package:colportando/core/widgets/bottom_bar_format.dart';
-import 'package:colportando/core/widgets/exit_confirmation_format.dart';
-import 'package:colportando/core/widgets/side_bar_format.dart';
+import 'package:colportando/core/widgets/overlays/exit_confirmation_format.dart';
+import 'package:colportando/core/widgets/navigation/bottom_bar_format.dart';
+import 'package:colportando/core/widgets/navigation/side_bar_format.dart';
 import 'package:colportando/features/auth/presentation/screens/profile_screen.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -109,12 +109,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ),
     );
 
-    final Widget currentBody = Stack(
-      children: [
-        pagesBody,
-        ?drawerBody,
-      ],
-    );
+    final Widget currentBody = Stack(children: [pagesBody, ?drawerBody]);
 
     final bottomIndex = _selectedDrawerIndex == null ? _currentIndex : -1;
 
@@ -132,6 +127,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           drawer: (isTablet || drawerItems.isEmpty)
               ? null
               : Drawer(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
                   child: SideBarFormat(
                     isDrawer: true,
                     initialExpanded: true,

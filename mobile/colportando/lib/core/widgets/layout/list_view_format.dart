@@ -1,7 +1,7 @@
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/skeleton_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/skeleton_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class ListViewFormat extends StatelessWidget {

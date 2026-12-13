@@ -1,4 +1,4 @@
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class CheckboxFormat extends StatefulWidget {

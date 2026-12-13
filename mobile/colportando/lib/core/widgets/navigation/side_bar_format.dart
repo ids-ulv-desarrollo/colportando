@@ -1,7 +1,8 @@
+import 'dart:ui';
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/bottom_bar_format.dart';
+import 'package:colportando/core/widgets/navigation/bottom_bar_format.dart';
 import 'package:flutter/material.dart';
 
 // Barra lateral adaptativa y colapsable; reutilizable también como Drawer en móvil.
@@ -72,6 +73,7 @@ class _SideBarFormatState extends State<SideBarFormat> {
           label: items[i].label,
           isSelected: selectedIndex == i,
           showLabel: showLabels,
+          paintPill: false,
           onTap: () => _selectAndCloseIfDrawer(() => onPressed?.call(i)),
         ),
         const SizedBox(height: 6),
@@ -79,13 +81,32 @@ class _SideBarFormatState extends State<SideBarFormat> {
     ];
   }
 
+  double? _activeListTop() {
+    const double step = 52.0;
+    const double baseTop = 12.0;
+    if (widget.selectedSecondaryIndex == null) {
+      final idx = widget.selectedPrimaryIndex;
+      if (idx < 0 || idx >= widget.primaryItems.length) return null;
+      return baseTop + idx * step;
+    }
+    final secIdx = widget.selectedSecondaryIndex!;
+    if (secIdx < 0 || secIdx >= widget.secondaryItems.length) return null;
+    final dividerOffset =
+        widget.primaryItems.isNotEmpty && widget.secondaryItems.isNotEmpty
+        ? 17.0
+        : 0.0;
+    return baseTop +
+        widget.primaryItems.length * step +
+        dividerOffset +
+        secIdx * step;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.theme.brightness == Brightness.dark;
-    final surfaceColor = context.colorScheme.surface;
-    final borderColor = isDark
-        ? AppColor.white.withValues(alpha: 0.12)
-        : context.colorScheme.outline.withValues(alpha: 0.18);
+    final surfaceColor = AppColor.glassBg(context);
+    final borderColor = AppColor.glassStroke(context);
+    final activeTop = _activeListTop();
 
     final content = SafeArea(
       child: LayoutBuilder(
@@ -103,33 +124,82 @@ class _SideBarFormatState extends State<SideBarFormat> {
               ),
               Divider(height: 1, color: borderColor),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
-                  ),
-                  children: [
-                    ..._buildSection(
-                      items: widget.primaryItems,
-                      selectedIndex: widget.selectedSecondaryIndex == null
-                          ? widget.selectedPrimaryIndex
-                          : null,
-                      onPressed: widget.onPrimaryPressed,
-                      showLabels: showLabels,
-                    ),
-                    if (widget.primaryItems.isNotEmpty &&
-                        widget.secondaryItems.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Divider(height: 1, color: borderColor),
+                child: SingleChildScrollView(
+                  child: Stack(
+                    children: [
+                      AnimatedPositioned(
+                        duration: _animDuration,
+                        curve: _animCurve,
+                        left: 10,
+                        right: 10,
+                        top: activeTop ?? 12,
+                        height: 46,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 180),
+                          opacity: activeTop != null ? 1 : 0,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColor.primary,
+                                  AppColor.primary.withValues(alpha: 0.85),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: AppColor.white.withValues(alpha: 0.25),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColor.primary.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ..._buildSection(
-                      items: widget.secondaryItems,
-                      selectedIndex: widget.selectedSecondaryIndex,
-                      onPressed: widget.onSecondaryPressed,
-                      showLabels: showLabels,
-                    ),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ..._buildSection(
+                              items: widget.primaryItems,
+                              selectedIndex:
+                                  widget.selectedSecondaryIndex == null
+                                  ? widget.selectedPrimaryIndex
+                                  : null,
+                              onPressed: widget.onPrimaryPressed,
+                              showLabels: showLabels,
+                            ),
+                            if (widget.primaryItems.isNotEmpty &&
+                                widget.secondaryItems.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Divider(height: 1, color: borderColor),
+                              ),
+                            ..._buildSection(
+                              items: widget.secondaryItems,
+                              selectedIndex: widget.selectedSecondaryIndex,
+                              onPressed: widget.onSecondaryPressed,
+                              showLabels: showLabels,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Divider(height: 1, color: borderColor),
@@ -150,7 +220,13 @@ class _SideBarFormatState extends State<SideBarFormat> {
     );
 
     if (widget.isDrawer) {
-      return Material(color: surfaceColor, child: content);
+      return ClipRRect(
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Material(color: surfaceColor, child: content),
+        ),
+      );
     }
 
     return AnimatedContainer(
@@ -159,7 +235,6 @@ class _SideBarFormatState extends State<SideBarFormat> {
       width: _isExpanded ? 240 : 76,
       margin: const EdgeInsets.fromLTRB(12, 12, 0, 12),
       decoration: BoxDecoration(
-        color: surfaceColor,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: borderColor),
         boxShadow: [
@@ -172,7 +247,10 @@ class _SideBarFormatState extends State<SideBarFormat> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        child: content,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: ColoredBox(color: surfaceColor, child: content),
+        ),
       ),
     );
   }
@@ -206,18 +284,10 @@ class _SidebarHeader extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColor.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      padding: const EdgeInsets.all(4),
-                      child: Image.asset(
-                        'assets/images/logo_t.png',
-                        fit: BoxFit.contain,
-                      ),
+                    Image.asset(
+                      'assets/images/logo_t.png',
+                      height: 28,
+                      fit: BoxFit.contain,
                     ),
                     const SizedBox(width: 10),
                     Flexible(
@@ -258,6 +328,7 @@ class _SidebarNavTile extends StatelessWidget {
   final String label;
   final bool isSelected;
   final bool showLabel;
+  final bool paintPill;
   final VoidCallback onTap;
 
   const _SidebarNavTile({
@@ -265,14 +336,19 @@ class _SidebarNavTile extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.showLabel,
+    this.paintPill = true,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.theme.brightness == Brightness.dark;
     final contentColor = isSelected
         ? AppColor.white
-        : context.colorScheme.onSurfaceVariant;
+        : (isDark
+              ? context.colorScheme.onSurfaceVariant
+              : AppColor.black.withValues(alpha: 0.78));
+    final showOwnPill = isSelected && paintPill;
 
     final tile = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -280,7 +356,7 @@ class _SidebarNavTile extends StatelessWidget {
       height: 46,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: isSelected
+        gradient: showOwnPill
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -290,10 +366,10 @@ class _SidebarNavTile extends StatelessWidget {
                 ],
               )
             : null,
-        border: isSelected
+        border: showOwnPill
             ? Border.all(color: AppColor.white.withValues(alpha: 0.25))
             : null,
-        boxShadow: isSelected
+        boxShadow: showOwnPill
             ? [
                 BoxShadow(
                   color: AppColor.primary.withValues(alpha: 0.24),

@@ -1,8 +1,8 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class BookCardFormat extends StatelessWidget {
@@ -76,10 +76,7 @@ class BookCardFormat extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: titleCrossAxisAlignment,
-          children: [
-            TextFormat.bodySecondary(titleLabel),
-            ?titleTrailing,
-          ],
+          children: [TextFormat.bodySecondary(titleLabel), ?titleTrailing],
         ),
         TextFormat.body(title),
         if (showDivider) ...[
@@ -93,10 +90,7 @@ class BookCardFormat extends StatelessWidget {
   }
 
   Widget _buildCategoryContent() {
-    final customItems = [
-      ?categoryLeading,
-      ?categoryTrailing,
-    ];
+    final customItems = [?categoryLeading, ?categoryTrailing];
     final items = customItems.isNotEmpty
         ? customItems
         : category?.trim().isNotEmpty == true
@@ -132,10 +126,7 @@ class _SingleLineTitle extends StatelessWidget {
   final String text;
   final bool isSecondary;
 
-  const _SingleLineTitle({
-    required this.text,
-    this.isSecondary = false,
-  });
+  const _SingleLineTitle({required this.text, this.isSecondary = false});
 
   @override
   Widget build(BuildContext context) {

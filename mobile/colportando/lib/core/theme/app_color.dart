@@ -36,4 +36,26 @@ class AppColor {
   static const Color warning = Color(0xFFE5A823);
   // Estados del sistema (Errores, validaciones de formularios, acciones destructivas)
   static const Color error = Color(0xFFEF4444);
+
+  // Superficie, borde, barrier e input glassmorphism reutilizables (homologados con Web).
+  static const Color glassSurface = Color(0x9EFFFFFF);
+  static const Color glassSurfaceDark = Color(0x731E293B);
+  static const Color glassBorder = Color(0x240F172A);
+  static const Color glassBorderDark = Color(0x38FFFFFF);
+  static const Color glassBarrier = Color(0x240F172A);
+  static const Color glassBarrierDark = Color(0x4D0F172A);
+  static const Color glassInput = Color(0x99FFFFFF);
+  static const Color glassInputDark = Color(0x660F172A);
+
+  static Color glassBg(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? glassSurfaceDark : glassSurface;
+
+  static Color glassStroke(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? glassBorderDark : glassBorder;
+
+  static Color glassBarrierColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? glassBarrierDark : glassBarrier;
+
+  static Color glassInputBg(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? glassInputDark : glassInput;
 }

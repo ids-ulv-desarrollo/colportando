@@ -2,10 +2,10 @@ import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/avatar_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/icon_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/avatar_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/icon_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Tarjeta para listas con banda inferior extendida de borde a borde para código y estado.
@@ -108,7 +108,9 @@ class _ContainerListTileState extends State<ContainerListTile> {
                               ? (_isExpanded
                                     ? AppIcon.arrowUp
                                     : AppIcon.arrowDown)
-                              : AppIcon.arrowRight))
+                              : (widget.onPressed != null
+                                    ? AppIcon.arrowRight
+                                    : null)))
                     : null,
               ),
               if (_isExpanded) ...widget.expandedChild,

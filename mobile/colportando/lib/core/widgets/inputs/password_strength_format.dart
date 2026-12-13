@@ -1,7 +1,7 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Widget para visualizar el nivel de seguridad de una contraseña mediante una barra dinámica.
@@ -9,14 +9,11 @@ class PasswordStrengthFormat extends StatelessWidget {
   final TextEditingController? controller;
   final String? password;
 
-  const PasswordStrengthFormat({
-    super.key,
-    this.controller,
-    this.password,
-  }) : assert(
-          controller != null || password != null,
-          'Debes proporcionar un controller o password.',
-        );
+  const PasswordStrengthFormat({super.key, this.controller, this.password})
+    : assert(
+        controller != null || password != null,
+        'Debes proporcionar un controller o password.',
+      );
 
   (double percent, Color color, String label)? _evaluate(String text) {
     if (text.isEmpty) return null;
@@ -73,11 +70,7 @@ class PasswordStrengthFormat extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            TextFormat.label(
-              label,
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+            TextFormat.label(label, color: color, fontWeight: FontWeight.bold),
           ],
         ),
       ],

@@ -37,6 +37,7 @@ class FilterChipFormat extends StatelessWidget {
       decoration: BoxDecoration(
         color: isSelected ? AppColor.primary : context.colorScheme.surface,
         borderRadius: AppSpacing.borderMedium,
+        border: isSelected ? null : Border.all(color: AppColor.glassStroke(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

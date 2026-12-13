@@ -1,6 +1,6 @@
 import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/skeleton_format.dart';
+import 'package:colportando/core/widgets/display/skeleton_format.dart';
 import 'package:flutter/material.dart';
 
 // Distribuye elementos en una cuadrícula responsiva según el tamaño de la pantalla.

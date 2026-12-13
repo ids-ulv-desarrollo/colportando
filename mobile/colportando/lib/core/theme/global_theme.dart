@@ -1,13 +1,25 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/theme/app_text.dart';
+import 'package:colportando/core/widgets/navigation/transitions_format.dart';
 import 'package:flutter/material.dart';
 
 class GlobalTheme {
+  static const PageTransitionsTheme _pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: TransitionsFormat(),
+      TargetPlatform.iOS: TransitionsFormat(),
+      TargetPlatform.macOS: TransitionsFormat(),
+      TargetPlatform.windows: TransitionsFormat(),
+      TargetPlatform.linux: TransitionsFormat(),
+    },
+  );
+
   static ThemeData themeLight = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     scaffoldBackgroundColor: AppColor.background,
+    pageTransitionsTheme: _pageTransitions,
 
     textTheme: TextTheme(
       titleMedium: AppText.title,
@@ -112,13 +124,11 @@ class GlobalTheme {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         textStyle: AppText.bodySecondary,
-        backgroundColor: AppColor.primary,
+        backgroundColor: AppColor.black,
         foregroundColor: AppColor.white,
         disabledBackgroundColor: AppColor.background,
         disabledForegroundColor: AppColor.gray,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppSpacing.borderSmall,
-        ),
+        shape: const StadiumBorder(),
         minimumSize: const Size(double.infinity, 45),
       ),
     ),
@@ -128,9 +138,7 @@ class GlobalTheme {
         foregroundColor: AppColor.black,
         disabledForegroundColor: AppColor.gray,
         side: BorderSide(color: AppColor.gray.withValues(alpha: 0.3), width: 1),
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppSpacing.borderSmall,
-        ),
+        shape: const StadiumBorder(),
         minimumSize: const Size(double.infinity, 45),
       ),
     ),
@@ -170,29 +178,29 @@ class GlobalTheme {
     // Decoración para campos de texto.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColor.surface,
+      fillColor: AppColor.glassInput,
       hintStyle: AppText.bodySecondary,
       labelStyle: AppText.body,
       floatingLabelStyle: AppText.body,
-      border: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.gray),
-        borderRadius: AppSpacing.borderSmall,
+      border: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.glassBorder),
+        borderRadius: BorderRadius.circular(14),
       ),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.gray),
-        borderRadius: AppSpacing.borderSmall,
+      enabledBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.glassBorder),
+        borderRadius: BorderRadius.circular(14),
       ),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.primary, width: 1.5),
-        borderRadius: AppSpacing.borderSmall,
+      focusedBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
       ),
-      errorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.error),
-        borderRadius: AppSpacing.borderSmall,
+      errorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.error),
+        borderRadius: BorderRadius.circular(14),
       ),
-      focusedErrorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.error, width: 1.5),
-        borderRadius: AppSpacing.borderSmall,
+      focusedErrorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.error, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
       ),
       prefixIconColor: AppColor.gray,
       suffixIconColor: AppColor.gray,
@@ -267,6 +275,7 @@ class GlobalTheme {
     useMaterial3: true,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: AppColor.backgroundDark,
+    pageTransitionsTheme: _pageTransitions,
 
     textTheme: TextTheme(
       titleMedium: AppText.titleWhite,
@@ -373,13 +382,11 @@ class GlobalTheme {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         textStyle: AppText.bodySecondary,
-        backgroundColor: AppColor.primary,
-        foregroundColor: AppColor.white,
+        backgroundColor: AppColor.white,
+        foregroundColor: AppColor.black,
         disabledBackgroundColor: AppColor.surfaceDark,
         disabledForegroundColor: AppColor.grayDark,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppSpacing.borderSmall,
-        ),
+        shape: const StadiumBorder(),
         minimumSize: const Size(double.infinity, 45),
       ),
     ),
@@ -392,9 +399,7 @@ class GlobalTheme {
           color: AppColor.grayDark.withValues(alpha: 0.3),
           width: 1,
         ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppSpacing.borderSmall,
-        ),
+        shape: const StadiumBorder(),
         minimumSize: const Size(double.infinity, 45),
       ),
     ),
@@ -434,29 +439,29 @@ class GlobalTheme {
     // Decoración para campos de texto.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColor.surfaceDark,
+      fillColor: AppColor.glassInputDark,
       hintStyle: AppText.bodySecondaryDark,
       labelStyle: AppText.bodyWhite,
       floatingLabelStyle: AppText.bodyWhite,
-      border: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.grayDark),
-        borderRadius: AppSpacing.borderSmall,
+      border: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.glassBorderDark),
+        borderRadius: BorderRadius.circular(14),
       ),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.grayDark),
-        borderRadius: AppSpacing.borderSmall,
+      enabledBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.glassBorderDark),
+        borderRadius: BorderRadius.circular(14),
       ),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.primary, width: 1.5),
-        borderRadius: AppSpacing.borderSmall,
+      focusedBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
       ),
-      errorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.error),
-        borderRadius: AppSpacing.borderSmall,
+      errorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.error),
+        borderRadius: BorderRadius.circular(14),
       ),
-      focusedErrorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.error, width: 1.5),
-        borderRadius: AppSpacing.borderSmall,
+      focusedErrorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: AppColor.error, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
       ),
       prefixIconColor: AppColor.grayDark,
       suffixIconColor: AppColor.grayDark,

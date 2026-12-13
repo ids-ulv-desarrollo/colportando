@@ -1,5 +1,5 @@
 import 'package:colportando/core/router/imports.dart';
-import 'package:colportando/core/screens/main_navigation_screen.dart';
+import 'package:colportando/core/router/main_navigation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/inspect_invitation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/profile_screen.dart';

@@ -3,9 +3,9 @@ import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_safe.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/responsive_grid.dart';
-import 'package:colportando/core/widgets/skeleton_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/layout/responsive_grid.dart';
+import 'package:colportando/core/widgets/display/skeleton_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -74,7 +74,8 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
       mainAxisAlignment: widget.mainAxisAlignment ?? MainAxisAlignment.start,
       children: widget.children,
     );
-    final Widget mainContent = (widget.isResponsive && widget.children.isNotEmpty)
+    final Widget mainContent =
+        (widget.isResponsive && widget.children.isNotEmpty)
         ? ResponsiveGrid(
             items: widget.children,
             isLoading: widget.isLoading,

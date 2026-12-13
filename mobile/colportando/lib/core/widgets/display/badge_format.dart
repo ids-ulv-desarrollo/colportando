@@ -2,8 +2,8 @@ import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class BadgeFormat extends StatelessWidget {

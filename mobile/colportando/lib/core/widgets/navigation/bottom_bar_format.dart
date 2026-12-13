@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:flutter/material.dart';
@@ -36,11 +37,8 @@ class BottomBarFormat extends StatelessWidget {
     final hasSelection = selectedIndex >= 0 && selectedIndex < count;
     final totalWeight = hasSelection ? (count - 1) + _selectedWeight : count;
     final isDark = context.theme.brightness == Brightness.dark;
-    final barColor =
-        context.theme.bottomAppBarTheme.color ?? context.colorScheme.surface;
-    final borderColor = isDark
-        ? AppColor.white.withValues(alpha: 0.14)
-        : context.colorScheme.outline.withValues(alpha: 0.22);
+    final barColor = AppColor.glassBg(context);
+    final borderColor = AppColor.glassStroke(context);
 
     return RepaintBoundary(
       child: SafeArea(
@@ -49,7 +47,6 @@ class BottomBarFormat extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10, left: 16, right: 16),
         height: MediaQuery.textScalerOf(context).scale(60),
         decoration: BoxDecoration(
-          color: barColor,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: borderColor),
           boxShadow: [
@@ -60,7 +57,13 @@ class BottomBarFormat extends StatelessWidget {
             ),
           ],
         ),
-        child: LayoutBuilder(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: ColoredBox(
+              color: barColor,
+              child: LayoutBuilder(
           builder: (context, constraints) {
             final innerWidth = constraints.maxWidth - (_innerPadding * 2);
             final unitWidth = innerWidth / totalWeight;
@@ -129,6 +132,9 @@ class BottomBarFormat extends StatelessWidget {
             );
           },
         ),
+      ),
+      ),
+      ),
       ),
       ),
     );

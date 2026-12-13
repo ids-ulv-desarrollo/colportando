@@ -71,11 +71,15 @@ class TextFormat {
     TextAlign? textAlign,
     Color? color,
     FontWeight? fontWeight,
+    int? maxLines,
+    TextOverflow? overflow,
   }) {
     return Builder(
       builder: (context) {
         return Text(
           text,
+          maxLines: maxLines,
+          overflow: overflow,
           style: context.textTheme.titleSmall?.copyWith(
             color: color,
             fontWeight: fontWeight,
@@ -131,11 +135,15 @@ class TextFormat {
     TextAlign? textAlign,
     Color? color,
     FontWeight? fontWeight,
+    int? maxLines,
+    TextOverflow? overflow,
   }) {
     return Builder(
       builder: (context) {
         return Text(
           text,
+          maxLines: maxLines,
+          overflow: overflow,
           style: context.textTheme.bodyMedium?.copyWith(
             color: color,
             fontWeight: fontWeight,
@@ -166,32 +174,3 @@ class TextFormat {
     );
   }
 }
-//   @override
-//   Widget build(BuildContext context) {
-//     switch (type) {
-//       case "title":
-//         return Text(text, style: context.textTheme.titleMedium);
-//       case "subtitle":
-//         return Text(text, style: context.textTheme.titleSmall);
-//       case "body":
-//         return Text(
-//           text,
-//           style: context.textTheme.bodyLarge,
-//           textAlign: alignCenter == true ? TextAlign.center : null,
-//         );
-//       case "bodyWhite":
-//         return Text(text, style: AppText.bodyWhite);
-//       case "bodySecondary":
-//         return Text(
-//           text,
-//           style: context.textTheme.bodyMedium,
-//           textAlign: alignCenter == true ? TextAlign.center : null,
-//         );
-
-//       case "label":
-//         return Text(text, style: context.textTheme.labelMedium);
-//       default:
-//         return Text(text, style: context.textTheme.titleLarge);
-//     }
-//   }
-// }

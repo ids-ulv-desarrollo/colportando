@@ -1,7 +1,7 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/button_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,18 +43,46 @@ class InputTextFormart extends StatefulWidget {
 
 class _InputTextFormartState extends State<InputTextFormart> {
   bool? _obscureText;
+  FocusNode? _internalFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_internalFocusNode ??= FocusNode());
+
+  @override
+  void dispose() {
+    _internalFocusNode?.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isSingleChar = widget.maxLength == 1 && widget.maxLines == 1;
+    if (isSingleChar) {
+      _focusNode.onKeyEvent = (_, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.backspace &&
+            (widget.controller?.text.isEmpty ?? true)) {
+          FocusScope.of(context).previousFocus();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      };
+    }
+
     return TextFormField(
-      focusNode: widget.focusNode,
+      focusNode: _focusNode,
       // Salta al siguiente campo cuando se presiona Enter.
       textInputAction: widget.maxLines == 1
           ? TextInputAction.next
           : TextInputAction.newline,
       onChanged: (value) {
-        // Salta si tiene un límite de 1 y no es multilínea.
-        if (widget.maxLength == 1 && widget.maxLines == 1) {
-          FocusScope.of(context).nextFocus();
+        // Avanza al escribir o retrocede al borrar cuando es campo de 1 carácter.
+        if (isSingleChar) {
+          if (value.isNotEmpty) {
+            FocusScope.of(context).nextFocus();
+          } else {
+            FocusScope.of(context).previousFocus();
+          }
         }
         widget.onChanged?.call(value);
       },

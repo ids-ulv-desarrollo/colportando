@@ -1,4 +1,4 @@
-import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
