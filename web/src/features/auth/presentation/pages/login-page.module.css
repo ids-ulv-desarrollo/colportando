@@ -57,8 +57,27 @@
 .otpGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 2vw, 10px);
+  gap: clamp(6px, 2vw, 10px);
 }
+
+@keyframes otpSuccessHop {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+.otpGridSuccess > div {
+  animation: otpSuccessHop 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.otpGridSuccess > div:nth-child(1), .otpGridSuccess > div:nth-child(1) > div { animation-delay: 0ms; transition-delay: 0ms; }
+.otpGridSuccess > div:nth-child(2), .otpGridSuccess > div:nth-child(2) > div { animation-delay: 55ms; transition-delay: 55ms; }
+.otpGridSuccess > div:nth-child(3), .otpGridSuccess > div:nth-child(3) > div { animation-delay: 110ms; transition-delay: 110ms; }
+.otpGridSuccess > div:nth-child(4), .otpGridSuccess > div:nth-child(4) > div { animation-delay: 165ms; transition-delay: 165ms; }
+.otpGridSuccess > div:nth-child(5), .otpGridSuccess > div:nth-child(5) > div { animation-delay: 220ms; transition-delay: 220ms; }
+.otpGridSuccess > div:nth-child(6), .otpGridSuccess > div:nth-child(6) > div { animation-delay: 275ms; transition-delay: 275ms; }
+.otpGridSuccess > div:nth-child(7), .otpGridSuccess > div:nth-child(7) > div { animation-delay: 330ms; transition-delay: 330ms; }
+.otpGridSuccess > div:nth-child(8), .otpGridSuccess > div:nth-child(8) > div { animation-delay: 385ms; transition-delay: 385ms; }
 
 .heroTitle {
   font-family: var(--font-display);

@@ -10,6 +10,7 @@ export interface InputTextFormatProps
   helperText?: string;
   prefixIcon?: ReactNode;
   appearance?: 'default' | 'dark';
+  isSuccess?: boolean;
   multiline?: boolean;
   rows?: number;
   validator?: (value?: string | null) => string | null;
@@ -18,7 +19,7 @@ export interface InputTextFormatProps
 
 // Campo de entrada reutilizable con validación, ícono prefijo y soporte para contraseña.
 export function InputTextFormat({
-  label, helperText, prefixIcon, appearance = 'default', multiline = false, rows = 4, validator, value = '', onChange, maxLength, className, type, ...rest
+  label, helperText, prefixIcon, appearance = 'default', isSuccess = false, multiline = false, rows = 4, validator, value = '', onChange, maxLength, className, type, ...rest
 }: InputTextFormatProps) {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -48,7 +49,7 @@ export function InputTextFormat({
   };
 
   return (
-    <div className={`${styles.wrapper} ${appearance === 'dark' ? styles.dark : ''} ${error ? styles.hasError : ''} ${className || ''}`.trim()}>
+    <div className={`${styles.wrapper} ${appearance === 'dark' ? styles.dark : ''} ${isSuccess ? styles.isSuccess : ''} ${error ? styles.hasError : ''} ${className || ''}`.trim()}>
       {label && <label className={styles.label}>{label}</label>}
       <div className={styles.inputContainer}>
         {prefixIcon && !multiline && <span className={styles.prefix}>{prefixIcon}</span>}

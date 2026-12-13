@@ -16,6 +16,7 @@ export function ForgotPasswordPage() {
   const { isLoading, error, requestPasswordReset, confirmPasswordReset, clearError } = useAuth();
   const [step, setStep] = useState<'request' | 'confirm'>('request');
   const [notice, setNotice] = useState('');
+  const [isCodeSuccess, setIsCodeSuccess] = useState(false);
   const [form, setForm] = useState({ email: '', code: '', newPassword: '', confirmPassword: '' });
   const codeChars = Array.from({ length: 8 }, (_, idx) => form.code[idx] ?? '');
 
@@ -51,8 +52,9 @@ export function ForgotPasswordPage() {
     if (AppValidators.validateEightDigitCode(form.code)) return;
     const ok = await confirmPasswordReset({ email: form.email.trim(), code: form.code.trim(), newPassword: form.newPassword });
     if (ok) {
+      setIsCodeSuccess(true);
       setNotice('Contraseña actualizada. Redirigiendo al inicio de sesión...');
-      setTimeout(() => navigate(APP_ROUTES.login, { replace: true }), 900);
+      setTimeout(() => navigate(APP_ROUTES.login, { replace: true }), 950);
     }
   };
 
@@ -91,11 +93,12 @@ export function ForgotPasswordPage() {
 
             {step === 'confirm' && (
               <>
-                <div className={styles.otpGrid} onPaste={handleOtpPaste}>
+                <div className={`${styles.otpGrid} ${isCodeSuccess ? styles.otpGridSuccess : ''}`.trim()} onPaste={handleOtpPaste}>
                   {codeChars.map((char, idx) => (
                     <InputTextFormat
                       key={idx}
                       appearance="dark"
+                      isSuccess={isCodeSuccess}
                       inputMode="numeric"
                       autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                       maxLength={1}
