@@ -4,18 +4,18 @@ import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/widgets/book_card_format.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/error_http_format.dart';
-import 'package:colportando/core/widgets/filter_chip_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/book_card_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/circular_loading.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/display/filter_chip_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/catalog/presentation/widgets/add_catalog_item_form.dart';
 import 'package:colportando/features/catalog/presentation/widgets/create_book_form.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
@@ -195,9 +195,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
           },
         ),
         AppSpacing.heightMedium,
-        if ((catalog == null &&
-                workspaceState.isLoading &&
-                _clubId == null) ||
+        if ((catalog == null && workspaceState.isLoading && _clubId == null) ||
             (isLoading && _materials.isEmpty))
           const Center(child: CircularLoading())
         else if (catalog == null &&
@@ -232,8 +230,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                         children: [
                           for (var col = 0; col < crossAxisCount; col++) ...[
                             if (col > 0) const SizedBox(width: 16),
-                            if ((row * crossAxisCount + col) <
-                                materials.length)
+                            if ((row * crossAxisCount + col) < materials.length)
                               Builder(
                                 builder: (context) {
                                   final material =
@@ -443,7 +440,9 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
             value: status,
             child: Row(
               children: [
-                Expanded(child: TextFormat.body(GlobalLabels.translate(status))),
+                Expanded(
+                  child: TextFormat.body(GlobalLabels.translate(status)),
+                ),
                 if (_statusFilter == status) const Icon(Icons.check_circle),
               ],
             ),

@@ -2,13 +2,13 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/password_strength_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/password_strength_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
+import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,16 +101,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         (ModalRoute.of(context)?.settings.arguments as SignupArguments?) ??
         const SignupArguments(email: '', code: '');
 
-    return ScaffoldFormat(
-      titleAppBar: "Crear cuenta",
+    return AuthShellFormat(
+      title: "Crear cuenta",
+      subtitle: "Completa tus datos para activar tu cuenta.",
       formKey: _formKey,
       children: [
         if (args.clubName != null && args.clubName!.isNotEmpty) ...[
           TextFormat.subtitle("Club: ${args.clubName}"),
           AppSpacing.heightSmall,
         ],
-        TextFormat.body("Completa tus datos para activar tu cuenta."),
-        AppSpacing.heightMedium,
         InputTextFormart(
           controller: _givenNamesController,
           labelText: "Nombre(s)",
@@ -173,6 +172,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           label: "Registrarse",
           formKey: _formKey,
           isLoading: authState.isLoading,
+          isError: authState.errorMessage != null,
           onPressed: () => _handleSignup(args),
         ),
       ],

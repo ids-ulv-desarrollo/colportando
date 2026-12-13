@@ -2,15 +2,16 @@ import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/books_screen.dart';
 import 'package:colportando/features/catalog/presentation/screens/categories_screen.dart';
 import 'package:colportando/features/catalog/presentation/widgets/campaign_catalog_tile.dart';
@@ -57,9 +58,10 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       }
     });
 
-    // Muestra errores del módulo de catálogo mediante SnackBar.
+    // Solo usa SnackBar si ya hay datos en pantalla; en carga vacía muestra ErrorHttpFormat.
     ref.listen(catalogProvider, (previous, next) {
-      if (next.errorMessage != null &&
+      if (next.catalogs.isNotEmpty &&
+          next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
@@ -180,21 +182,27 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   },
           ),
         AppSpacing.heightSmall,
-        ListViewFormat(
-          isLoading: isLoading,
-          itemCount: catalogs.length,
-          emptyMessage: _selectedCampaignId == null
-              ? 'No hay campañas activas o próximas disponibles.'
-              : 'No hay catálogos para esta campaña.',
-          itemBuilder: (context, index) {
-            final catalog = catalogs[index];
-            return CampaignCatalogTile(
-              catalog: catalog,
-              onDetails: () =>
-                  _showCatalogDetails(context, catalog, canManage: canManage),
-            );
-          },
-        ),
+        if (!isLoading && catalogState.errorMessage != null && catalogs.isEmpty)
+          ErrorHttpFormat(
+            message: catalogState.errorMessage!,
+            onRetry: _loadCampaigns,
+          )
+        else
+          ListViewFormat(
+            isLoading: isLoading,
+            itemCount: catalogs.length,
+            emptyMessage: _selectedCampaignId == null
+                ? 'No hay campañas activas o próximas disponibles.'
+                : 'No hay catálogos para esta campaña.',
+            itemBuilder: (context, index) {
+              final catalog = catalogs[index];
+              return CampaignCatalogTile(
+                catalog: catalog,
+                onDetails: () =>
+                    _showCatalogDetails(context, catalog, canManage: canManage),
+              );
+            },
+          ),
       ],
     );
   }

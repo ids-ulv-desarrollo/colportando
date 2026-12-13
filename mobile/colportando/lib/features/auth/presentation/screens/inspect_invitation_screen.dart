@@ -2,13 +2,12 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/screens/signup_screen.dart';
+import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,12 +67,11 @@ class _InspectInvitationScreenState
 
     final authState = ref.watch(authProvider);
 
-    return ScaffoldFormat(
-      titleAppBar: "Invitación",
+    return AuthShellFormat(
+      title: "Invitación",
+      subtitle: "Ingresa el correo y código de tu invitación.",
       formKey: _formKey,
       children: [
-        TextFormat.body("Ingresa el correo y código de tu invitación."),
-        AppSpacing.heightMedium,
         InputTextFormart(
           controller: _emailController,
           labelText: "Correo electrónico",
@@ -100,6 +98,7 @@ class _InspectInvitationScreenState
           label: "Validar",
           formKey: _formKey,
           isLoading: authState.isLoading,
+          isError: authState.errorMessage != null,
           onPressed: _handleInspect,
         ),
       ],

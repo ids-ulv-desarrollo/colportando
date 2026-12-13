@@ -2,16 +2,16 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class DetailPartipantsScreen extends StatefulWidget {
@@ -67,7 +67,10 @@ class _DetailPartipantsScreenState extends State<DetailPartipantsScreen> {
                     ButtonFormat.primary(
                       label: 'Guardar',
                       onPressed: () {
-                        SnackBarFormat().show(context, "Participante eliminado");
+                        SnackBarFormat().show(
+                          context,
+                          "Participante eliminado",
+                        );
                         Navigator.pop(sheetContext);
                       },
                     ),

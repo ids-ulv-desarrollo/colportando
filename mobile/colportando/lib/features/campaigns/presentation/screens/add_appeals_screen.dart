@@ -1,10 +1,13 @@
+import 'package:colportando/core/extensions/theme_extensions.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/appeals_riverpod.dart';
 import 'package:colportando/features/groups/presentation/riverpod/groups_riverpod.dart';
@@ -152,12 +155,15 @@ class _AppealFormScreenState extends ConsumerState<AppealFormScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text("Confirmar apelación"),
-        content: Column(
+      barrierColor: AppColor.glassBarrierColor(context),
+      builder: (dialogContext) => DialogFormat.glassBox(
+        context: dialogContext,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text("Confirmar apelación", style: dialogContext.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            AppSpacing.heightMedium,
             TextFormat.label("Folio: $_folio"),
             AppSpacing.heightSmall,
             TextFormat.body(userName),
@@ -165,18 +171,14 @@ class _AppealFormScreenState extends ConsumerState<AppealFormScreen> {
             TextFormat.body(
               "¿Estás seguro de solicitar el cambio al grupo $_requestedGroup?",
             ),
+            AppSpacing.heightMedium,
+            ButtonFormat.dialog(
+              confirmLabel: "Enviar apelación",
+              onCancel: () => Navigator.pop(dialogContext, false),
+              onConfirm: () => Navigator.pop(dialogContext, true),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text("Cancelar"),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text("Enviar apelación"),
-          ),
-        ],
       ),
     );
 

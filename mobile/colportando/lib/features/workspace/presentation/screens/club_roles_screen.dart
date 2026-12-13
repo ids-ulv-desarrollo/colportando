@@ -3,17 +3,18 @@ import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/circular_loading.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -282,13 +283,13 @@ class _ClubRolesScreenState extends ConsumerState<ClubRolesScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen<WorkspaceState>(workspaceProvider, (previous, next) {
-      if (next.errorMessage != null &&
-          next.errorMessage != previous?.errorMessage) {
+      if (_members.isNotEmpty && next.errorMessage != null && next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
     });
 
-    final isLoading = _isLoadingData || ref.watch(workspaceProvider).isLoading;
+    final workspaceState = ref.watch(workspaceProvider);
+    final isLoading = _isLoadingData || workspaceState.isLoading;
     final filteredMembers = _members.where((member) {
       if (_search.isEmpty) return true;
       final q = _search.toLowerCase();
@@ -332,6 +333,8 @@ class _ClubRolesScreenState extends ConsumerState<ClubRolesScreen> {
         AppSpacing.heightSmall,
         if (_isLoadingData && _members.isEmpty)
           const Center(child: CircularLoading())
+        else if (workspaceState.errorMessage != null && _members.isEmpty)
+          ErrorHttpFormat(message: workspaceState.errorMessage!, onRetry: _loadData)
         else
           ListViewFormat(
             itemCount: filteredMembers.length,

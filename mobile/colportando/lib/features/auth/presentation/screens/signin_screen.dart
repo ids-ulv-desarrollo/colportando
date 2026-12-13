@@ -2,12 +2,12 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
+import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,30 +52,13 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
 
     final authState = ref.watch(authProvider);
 
-    return ScaffoldFormat(
+    return AuthShellFormat(
       formKey: _formKey,
+      title: "Iniciar sesión",
+      subtitle: "Ingresa tus credenciales para continuar.",
+      showHeroTitle: true,
+      showBackButton: false,
       children: [
-        // Bloque de marca alineado a la izquierda dentro del flujo con scroll.
-        Row(
-          children: [
-            // Decorativo: el nombre de la marca ya aparece como texto al lado.
-            Image.asset(
-              'assets/images/logo_t.png',
-              height: 48,
-              excludeFromSemantics: true,
-            ),
-            AppSpacing.widthSmall,
-            // Marca subordinada al título de la pantalla y flexible ante texto ampliado.
-            Flexible(child: TextFormat.subtitle("Colportando")),
-          ],
-        ),
-        AppSpacing.heightMedium,
-        AppSpacing.heightMedium,
-        TextFormat.title("Iniciar Sesión", fontWeight: FontWeight.bold),
-        AppSpacing.heightSmall,
-        TextFormat.bodySecondary("Ingresa tus credenciales para continuar."),
-        AppSpacing.heightMedium,
-        AppSpacing.heightSmall,
         InputTextFormart(
           controller: _emailController,
           labelText: "Correo electrónico",
@@ -106,10 +89,10 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
         ),
         AppSpacing.heightMedium,
         ButtonFormat.primary(
-          icon: AppIcon.arrowRight,
-          label: "Iniciar Sesión",
+          label: "Acceso",
           formKey: _formKey,
           isLoading: authState.isLoading,
+          isError: authState.errorMessage != null,
           onPressed: _handleLogin,
         ),
         AppSpacing.heightMedium,

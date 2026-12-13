@@ -2,11 +2,11 @@ import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
+import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,6 +38,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (!mounted) return;
 
     if (isRequested) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return;
       Navigator.pushNamed(context, GlobalRoute.resetPassword, arguments: email);
     }
   }
@@ -53,8 +55,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     final authState = ref.watch(authProvider);
 
-    return ScaffoldFormat(
-      titleAppBar: "Recuperar contraseña",
+    return AuthShellFormat(
+      title: "Recuperar contraseña",
+      subtitle: "Ingresa tu correo para recibir el código de 8 dígitos.",
       formKey: _formKey,
       children: [
         InputTextFormart(
@@ -71,6 +74,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           label: "Enviar código",
           formKey: _formKey,
           isLoading: authState.isLoading,
+          isError: authState.errorMessage != null,
           onPressed: _handleRequestCode,
         ),
       ],

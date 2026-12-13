@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/book_card_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/filter_chip_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/book_card_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/display/filter_chip_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/Materials/domain/entities/material_book.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/books_riverpod.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/categories_riverpod.dart';
@@ -168,8 +168,9 @@ class _CreateCategoryFormState extends ConsumerState<CreateCategoryForm> {
               ),
             ],
             onChanged: (value) => setState(
-              () => _descriptionWordCount =
-                  TextFormat.descriptionWordCount(value),
+              () => _descriptionWordCount = TextFormat.descriptionWordCount(
+                value,
+              ),
             ),
             validator: (value) {
               final words = TextFormat.descriptionWordCount(value ?? '');
@@ -477,19 +478,25 @@ class _CategoryBookSelectorState extends ConsumerState<_CategoryBookSelector> {
   }) async {
     return await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(title),
-            content: Text(message),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Volver'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(confirmLabel),
-              ),
-            ],
+          barrierColor: AppColor.glassBarrierColor(context),
+          builder: (dialogContext) => DialogFormat.glassBox(
+            context: dialogContext,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title, style: Theme.of(dialogContext).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 12),
+                Text(message),
+                const SizedBox(height: 16),
+                ButtonFormat.dialog(
+                  cancelLabel: 'Volver',
+                  confirmLabel: confirmLabel,
+                  onCancel: () => Navigator.pop(dialogContext, false),
+                  onConfirm: () => Navigator.pop(dialogContext, true),
+                ),
+              ],
+            ),
           ),
         ) ??
         false;

@@ -71,11 +71,9 @@ class AuthNotifier extends Notifier<AuthState> {
     );
 
     if (result.isSuccess) {
-      state = state.copyWith(
-        isLoading: false,
-        isAuthenticated: true,
-        user: result.data,
-      );
+      state = state.copyWith(isLoading: false);
+      await Future.delayed(const Duration(milliseconds: 500));
+      state = state.copyWith(isAuthenticated: true, user: result.data);
     } else {
       state = state.copyWith(isLoading: false, errorMessage: result.error);
     }
@@ -87,11 +85,9 @@ class AuthNotifier extends Notifier<AuthState> {
     final result = await ref.read(getMeUsecaseProvider)();
 
     if (result.isSuccess) {
-      state = state.copyWith(
-        isLoading: false,
-        isAuthenticated: true,
-        user: result.data,
-      );
+      state = state.copyWith(isLoading: false);
+      await Future.delayed(const Duration(milliseconds: 500));
+      state = state.copyWith(isAuthenticated: true, user: result.data);
     } else {
       state = state.copyWith(isLoading: false, errorMessage: result.error);
     }

@@ -1,8 +1,8 @@
-import 'package:colportando/core/screens/main_navigation_screen.dart';
+import 'package:colportando/core/router/main_navigation_screen.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/error_http_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/circular_loading.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/screens/signin_screen.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
@@ -34,7 +34,8 @@ class AuthGate extends ConsumerWidget {
               padding: AppSpacing.paddingMedium,
               child: ErrorHttpFormat(
                 message: workspaceState.errorMessage!,
-                onRetry: () => ref.read(workspaceProvider.notifier).getContext(),
+                onRetry: () =>
+                    ref.read(workspaceProvider.notifier).getContext(),
               ),
             ),
           ),

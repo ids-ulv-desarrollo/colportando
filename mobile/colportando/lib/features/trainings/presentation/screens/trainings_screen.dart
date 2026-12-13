@@ -3,17 +3,18 @@ import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/icon_format.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/circular_loading.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/display/icon_format.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/trainings/presentation/riverpod/training_riverpod.dart';
 import 'package:colportando/features/trainings/presentation/widgets/training_program_dialog.dart';
@@ -150,7 +151,8 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
   Widget build(BuildContext context) {
     // Escucha cambios en el contexto de clubes o cuenta.
     ref.listen<WorkspaceState>(workspaceProvider, (previous, next) {
-      if (next.errorMessage != null &&
+      if (next.workspace != null &&
+          next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
@@ -164,9 +166,10 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
       }
     });
 
-    // Escucha errores del módulo de capacitación.
+    // Escucha errores del módulo de capacitación solo cuando ya hay datos en pantalla.
     ref.listen<TrainingState>(trainingProvider, (previous, next) {
-      if (next.errorMessage != null &&
+      if (next.programs.isNotEmpty &&
+          next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
@@ -293,14 +296,11 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
         else if (workspaceState.workspace == null)
           if (workspaceState.isLoading)
             const _ProgramsSkeleton()
-          else ...[
-            TextFormat.bodySecondary('Clubes no disponibles.'),
-            AppSpacing.heightSmall,
-            ButtonFormat.secondary(
-              label: 'Reintentar',
-              onPressed: _loadPrograms,
-            ),
-          ]
+          else
+            ErrorHttpFormat(
+              message: workspaceState.errorMessage ?? 'Clubes no disponibles.',
+              onRetry: _loadPrograms,
+            )
         else if (activeClub == null)
           TextFormat.bodySecondary('No perteneces a ningún club.')
         else ...[
@@ -318,6 +318,13 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
           ],
           if (_isFetchingPrograms && trainingState.programs.isEmpty)
             const _ProgramsSkeleton()
+          else if (!trainingState.isLoading &&
+              trainingState.errorMessage != null &&
+              trainingState.programs.isEmpty)
+            ErrorHttpFormat(
+              message: trainingState.errorMessage!,
+              onRetry: _loadPrograms,
+            )
           else
             ListViewFormat(
               itemCount: trainingState.programs.length,

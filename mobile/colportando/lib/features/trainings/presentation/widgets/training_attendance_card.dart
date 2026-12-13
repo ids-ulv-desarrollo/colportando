@@ -4,14 +4,14 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/date_picker_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/qr_scanner_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/display/qr_scanner_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/trainings/presentation/riverpod/training_riverpod.dart';
 import 'package:colportando/features/trainings/presentation/widgets/training_sheets.dart';
 import 'package:flutter/material.dart';
@@ -126,10 +126,7 @@ class _TrainingAttendanceCardState
     if (enrollmentId == null) {
       final enrollment = await ref
           .read(trainingProvider.notifier)
-          .createEnrollment(
-            versionId: _versionId,
-            membershipId: membershipId,
-          );
+          .createEnrollment(versionId: _versionId, membershipId: membershipId);
       enrollmentId = enrollment?['enrollmentId']?.toString();
       if (enrollmentId == null || enrollmentId.isEmpty || !mounted) return;
     }

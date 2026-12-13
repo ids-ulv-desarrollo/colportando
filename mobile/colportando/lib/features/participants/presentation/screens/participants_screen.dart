@@ -1,19 +1,19 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/filter_chip_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/filter_chip_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
@@ -367,43 +367,41 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                 children: [
                   TextFormat.subtitle(item['displayName'] ?? 'Sin nombre'),
                   AppSpacing.heightMedium,
-                  ContainerFormat(
-                    children: [
-                      if (_isCampaignMode) ...[
-                        TextFormat.subtitle('Rol: ${item['roleLabel']}'),
-                        AppSpacing.heightMedium,
-                        TextFormat.subtitle('Grupo: ${item['groupName']}'),
-                      ] else ...[
-                        TextFormat.subtitle(
-                          GlobalLabels.translate(rawCondition),
-                        ),
-                        AppSpacing.heightSmall,
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TextFormat.body('Membresía: '),
-                            StateFormat(
-                              status: rawMembershipStatus,
-                              label: GlobalLabels.translate(
-                                rawMembershipStatus,
-                              ),
-                              primaryStatus: 'ACTIVE',
-                              secondaryStatus: 'SUSPENDED',
-                              tertiaryStatus: 'ENDED',
-                              quaternaryStatus: 'PENDING',
-                            ),
-                          ],
+                  if (_isCampaignMode) ...[
+                    TextFormat.body('Rol: ${item['roleLabel']}'),
+                    AppSpacing.heightSmall,
+                    TextFormat.body('Grupo: ${item['groupName']}'),
+                  ] else ...[
+                    TextFormat.subtitle(
+                      GlobalLabels.translate(rawCondition),
+                    ),
+                    AppSpacing.heightSmall,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextFormat.body('Membresía: '),
+                        StateFormat(
+                          status: rawMembershipStatus,
+                          label: GlobalLabels.translate(
+                            rawMembershipStatus,
+                          ),
+                          primaryStatus: 'ACTIVE',
+                          secondaryStatus: 'SUSPENDED',
+                          tertiaryStatus: 'ENDED',
+                          quaternaryStatus: 'PENDING',
                         ),
                       ],
-                      AppSpacing.heightMedium,
-                      TextFormat.body(
-                        "Email: ${item['email'] ?? 'Sin correo'}",
-                      ),
-                      AppSpacing.heightSmall,
-                      TextFormat.body(
-                        "ID Membresía: ${item['membershipId'] ?? ''}",
-                      ),
-                    ],
+                    ),
+                  ],
+                  AppSpacing.heightMedium,
+                  Divider(height: 1, color: AppColor.glassStroke(context)),
+                  AppSpacing.heightMedium,
+                  TextFormat.body(
+                    "Email: ${item['email'] ?? 'Sin correo'}",
+                  ),
+                  AppSpacing.heightSmall,
+                  TextFormat.bodySecondary(
+                    "ID Membresía: ${item['membershipId'] ?? ''}",
                   ),
                 ],
               ).show(context),

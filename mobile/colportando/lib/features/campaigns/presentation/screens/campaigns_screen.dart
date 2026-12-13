@@ -6,19 +6,18 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/date_picker_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/filter_chip_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/display/filter_chip_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -385,67 +384,71 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
               ),
           ],
         ),
+        AppSpacing.heightSmall,
+        StateFormat(
+          primaryStatus: 'ACTIVE',
+          secondaryStatus: 'CLOSED',
+          tertiaryStatus: 'CANCELLED',
+          quaternaryStatus: 'PLANNED',
+          status: campaign['status'],
+          label: GlobalLabels.translate(campaign['status']),
+        ),
         AppSpacing.heightMedium,
-        ContainerFormat(
+        Divider(height: 1, color: AppColor.glassStroke(context)),
+        AppSpacing.heightMedium,
+        TextFormat.subtitle('Periodo'),
+        AppSpacing.heightSmall,
+        Row(
           children: [
-            StateFormat(
-              primaryStatus: 'ACTIVE',
-              secondaryStatus: 'CLOSED',
-              tertiaryStatus: 'CANCELLED',
-              quaternaryStatus: 'PLANNED',
-              status: campaign['status'],
-              label: GlobalLabels.translate(campaign['status']),
-            ),
-
-            AppSpacing.heightMedium,
-            TextFormat.subtitle('Periodo'),
-            AppSpacing.heightSmall,
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormat.body('Inicio:  ${campaign['startsOn']}'),
-                ),
-                Expanded(child: TextFormat.body('Fin:  ${campaign['endsOn']}')),
-              ],
-            ),
-            AppSpacing.heightMedium,
-            TextFormat.body('Participantes:  ${campaign['participantCount']}'),
-            AppSpacing.heightMedium,
-            TextFormat.body('Grupos:  ${campaign['groupCount']}'),
-            AppSpacing.heightMedium,
-            ButtonFormat.primary(
-              label: "Ver grupos",
-              icon: AppIcon.groups,
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pushNamed(
-                  context,
-                  GlobalRoute.groups,
-                  arguments: {
-                    'campaignId': campaign['campaignId']?.toString() ?? '',
-                  },
-                );
-              },
-            ),
-            if (canManage) ...[
-              AppSpacing.heightMedium,
-              ButtonFormat.secondary(
-                label: "Ver participantes",
-                icon: AppIcon.participations,
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pushNamed(
-                    context,
-                    GlobalRoute.participants,
-                    arguments: {
-                      'campaignId': campaign['campaignId']?.toString() ?? '',
-                    },
-                  );
-                },
-              ),
-            ],
+            Expanded(child: TextFormat.body('Inicio: ${campaign['startsOn']}')),
+            Expanded(child: TextFormat.body('Fin: ${campaign['endsOn']}')),
           ],
         ),
+        AppSpacing.heightMedium,
+        Row(
+          children: [
+            Expanded(
+              child: TextFormat.body(
+                'Participantes: ${campaign['participantCount']}',
+              ),
+            ),
+            Expanded(
+              child: TextFormat.body('Grupos: ${campaign['groupCount']}'),
+            ),
+          ],
+        ),
+        AppSpacing.heightMedium,
+        ButtonFormat.primary(
+          label: "Ver grupos",
+          icon: AppIcon.groups,
+          onPressed: () {
+            Navigator.pop(context);
+            Navigator.pushNamed(
+              context,
+              GlobalRoute.groups,
+              arguments: {
+                'campaignId': campaign['campaignId']?.toString() ?? '',
+              },
+            );
+          },
+        ),
+        if (canManage) ...[
+          AppSpacing.heightSmall,
+          ButtonFormat.secondary(
+            label: "Ver participantes",
+            icon: AppIcon.participations,
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(
+                context,
+                GlobalRoute.participants,
+                arguments: {
+                  'campaignId': campaign['campaignId']?.toString() ?? '',
+                },
+              );
+            },
+          ),
+        ],
       ],
     ).show(context);
   }
@@ -523,13 +526,13 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
           itemCount: 5,
           itemBuilder: (context, index) {
             const options = [
-              ("Todas", null, null),
-              ("Activa", "ACTIVE", AppColor.primary),
-              ("Proxima", "PLANNED", AppColor.warning),
-              ("Cerrada", "CLOSED", AppColor.error),
-              ("Cancelada", "CANCELLED", AppColor.gray),
+              ("Todas", null),
+              ("Activa", "ACTIVE"),
+              ("Proxima", "PLANNED"),
+              ("Cerrada", "CLOSED"),
+              ("Cancelada", "CANCELLED"),
             ];
-            final (option, statusKey, dotColor) = options[index];
+            final (option, statusKey) = options[index];
             final count = statusKey == null
                 ? _allCampaigns.length
                 : _allCampaigns
@@ -541,7 +544,6 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
             return FilterChipFormat(
               label: option,
               count: count,
-              dotColor: dotColor,
               isSelected: _selectedStateFilter == option,
               onSelected: (_) {
                 setState(() => _selectedStateFilter = option);

@@ -1,16 +1,19 @@
+import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/router/global_route.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/widgets/avatar_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/circular_loading.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/avatar_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/circular_loading.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
@@ -51,6 +54,7 @@ class ProfileScreen extends ConsumerWidget {
     final signedOut = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
+      barrierColor: AppColor.glassBarrierColor(context),
       builder: (_) => const _SignOutConfirmDialog(),
     );
     if (signedOut != true || !context.mounted) return;
@@ -225,23 +229,29 @@ class _SignOutConfirmDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoading = ref.watch(authProvider.select((s) => s.isLoading));
 
-    return AlertDialog(
-      title: const Text('Cerrar sesión'),
-      content: TextFormat.body(
-        '¿Seguro que deseas cerrar tu sesión en este dispositivo?',
+    return DialogFormat.glassBox(
+      context: context,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Cerrar sesión', style: context.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          AppSpacing.heightMedium,
+          TextFormat.body('¿Seguro que deseas cerrar tu sesión en este dispositivo?'),
+          AppSpacing.heightMedium,
+          ButtonFormat.dialog(
+            isLoading: isLoading,
+            isDanger: true,
+            onCancel: isLoading ? () {} : () => Navigator.pop(context, false),
+            onConfirm: () async {
+              await ref.read(authProvider.notifier).signOut();
+              if (context.mounted) {
+                Navigator.pop(context, true);
+              }
+            },
+          ),
+        ],
       ),
-      actions: [
-        ButtonFormat.dialog(
-          isLoading: isLoading,
-          onCancel: isLoading ? () {} : () => Navigator.pop(context, false),
-          onConfirm: () async {
-            await ref.read(authProvider.notifier).signOut();
-            if (context.mounted) {
-              Navigator.pop(context, true);
-            }
-          },
-        ),
-      ],
     );
   }
 }

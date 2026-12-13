@@ -1,12 +1,12 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/Materials/domain/entities/material_catalog.dart';
 import 'package:colportando/features/Materials/domain/entities/material_category.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/catalogs_riverpod.dart';
@@ -290,13 +290,21 @@ class _DetailCatalogFormState extends ConsumerState<DetailCatalogForm> {
     final selectableItems = {...items, ...selectedItems}.toList();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(title),
-          content: selectableItems.isEmpty
-              ? const Text('No hay elementos disponibles para seleccionar.')
-              : SizedBox(
-                  width: double.maxFinite,
+      barrierColor: AppColor.glassBarrierColor(context),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => DialogFormat.glassBox(
+          context: dialogContext,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormat.title(title, fontWeight: FontWeight.w700),
+              AppSpacing.heightMedium,
+              if (selectableItems.isEmpty)
+                const Text('No hay elementos disponibles para seleccionar.')
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 320),
                   child: ListView(
                     shrinkWrap: true,
                     children: [
@@ -316,16 +324,14 @@ class _DetailCatalogFormState extends ConsumerState<DetailCatalogForm> {
                     ],
                   ),
                 ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Aceptar'),
-            ),
-          ],
+              AppSpacing.heightMedium,
+              ButtonFormat.dialog(
+                confirmLabel: 'Aceptar',
+                onCancel: () => Navigator.pop(dialogContext, false),
+                onConfirm: () => Navigator.pop(dialogContext, true),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,12 +1,12 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/dialog_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/overlays/dialog_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/Materials/domain/entities/material_category.dart';
 import 'package:colportando/features/Materials/presentation/riverpod/categories_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -94,8 +94,9 @@ class _DetailCategoryFormState extends ConsumerState<DetailCategoryForm> {
               ),
             ],
             onChanged: (value) => setState(
-              () => _descriptionWordCount =
-                  TextFormat.descriptionWordCount(value),
+              () => _descriptionWordCount = TextFormat.descriptionWordCount(
+                value,
+              ),
             ),
           )
         else
@@ -242,37 +243,45 @@ class _DetailCategoryFormState extends ConsumerState<DetailCategoryForm> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Libros de la categoría'),
-          content: ListView(
-            shrinkWrap: true,
+      barrierColor: AppColor.glassBarrierColor(context),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => DialogFormat.glassBox(
+          context: dialogContext,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final book in items)
-                CheckboxListTile(
-                  value: selected.contains(book),
-                  title: Text(book),
-                  contentPadding: EdgeInsets.zero,
-                  onChanged: (value) => setDialogState(() {
-                    if (value == true) {
-                      selected.add(book);
-                    } else {
-                      selected.remove(book);
-                    }
-                  }),
+              TextFormat.title('Libros de la categoría', fontWeight: FontWeight.w700),
+              AppSpacing.heightMedium,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 320),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final book in items)
+                      CheckboxListTile(
+                        value: selected.contains(book),
+                        title: Text(book),
+                        contentPadding: EdgeInsets.zero,
+                        onChanged: (value) => setDialogState(() {
+                          if (value == true) {
+                            selected.add(book);
+                          } else {
+                            selected.remove(book);
+                          }
+                        }),
+                      ),
+                  ],
                 ),
+              ),
+              AppSpacing.heightMedium,
+              ButtonFormat.dialog(
+                confirmLabel: 'Aceptar',
+                onCancel: () => Navigator.pop(dialogContext, false),
+                onConfirm: () => Navigator.pop(dialogContext, true),
+              ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Aceptar'),
-            ),
-          ],
         ),
       ),
     );

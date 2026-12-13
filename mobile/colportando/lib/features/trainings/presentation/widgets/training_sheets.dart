@@ -4,18 +4,17 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/filter_chip_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/qr_generator_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/avatar_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/display/filter_chip_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/display/qr_generator_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/trainings/domain/entities/training_progress.dart';
 import 'package:colportando/features/trainings/presentation/riverpod/training_riverpod.dart';
 import 'package:colportando/features/trainings/presentation/widgets/training_attendance_card.dart';
@@ -254,15 +253,14 @@ class _ClubMemberPickerBodyState extends State<_ClubMemberPickerBody> {
             itemCount: 3,
             itemBuilder: (_, index) {
               final options = [
-                ('Todos', allMembers.length, null),
-                ('Colportores', colportorsCount, AppColor.primary),
-                ('Aspirantes', aspirantsCount, AppColor.warning),
+                ('Todos', allMembers.length),
+                ('Colportores', colportorsCount),
+                ('Aspirantes', aspirantsCount),
               ];
-              final (label, count, dotColor) = options[index];
+              final (label, count) = options[index];
               return FilterChipFormat(
                 label: label,
                 count: count,
-                dotColor: dotColor,
                 isSelected: _conditionFilter == label,
                 onSelected: (_) => setState(() => _conditionFilter = label),
               );
@@ -278,27 +276,37 @@ class _ClubMemberPickerBodyState extends State<_ClubMemberPickerBody> {
           itemBuilder: (_, index) {
             final member = filtered[index];
             final condition = member['memberCondition']?.toString() ?? '';
-            final membershipStatus =
-                member['membershipStatus']?.toString() ?? '';
             final email = member['email']?.toString() ?? '';
             final name = describeTrainingMember(member);
-            return ContainerListTile(
-              avatarName: name,
-              title: name,
-              subtitle: email.isNotEmpty && email != name ? email : null,
-              footerText: condition.isNotEmpty
-                  ? GlobalLabels.translate(condition)
-                  : null,
-              status: StateFormat(
-                code: 'Membresía',
-                status: membershipStatus,
-                label: GlobalLabels.translate(membershipStatus),
-                primaryStatus: 'ACTIVE',
-                secondaryStatus: 'SUSPENDED',
-                tertiaryStatus: 'ENDED',
-                quaternaryStatus: 'PENDING',
-              ),
-              onPressed: () => Navigator.pop(context, member),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: AvatarFormat(name: name, size: 42),
+                  title: TextFormat.subtitle(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (email.isNotEmpty && email != name)
+                        TextFormat.bodySecondary(
+                          email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      if (condition.isNotEmpty)
+                        TextFormat.label(GlobalLabels.translate(condition)),
+                    ],
+                  ),
+                  onTap: () => Navigator.pop(context, member),
+                ),
+                if (index < filtered.length - 1)
+                  Divider(height: 1, color: AppColor.glassStroke(context)),
+              ],
             );
           },
         ),
@@ -853,31 +861,35 @@ Future<void> showMemberTransitionHistorySheet(
           TextFormat.bodySecondary('Sin cambios de condición registrados.')
         else
           for (final item in events.whereType<Map>()) ...[
-            ContainerFormat(
-              children: [
-                TextFormat.body(
-                  'Fecha: ${GlobalFormatDate.formatIsoDateTime(item['occurredAt'])}',
-                ),
-                AppSpacing.heightSmall,
-                TextFormat.body(
-                  'Condición anterior: ${item['previousCondition'] == null ? 'Sin condición anterior' : GlobalLabels.translate(item['previousCondition'])}',
-                ),
-                AppSpacing.heightSmall,
-                TextFormat.body(
-                  'Condición nueva: ${GlobalLabels.translate(item['newCondition'])}',
-                ),
-                AppSpacing.heightSmall,
-                TextFormat.body(
-                  'Método: ${GlobalLabels.translate(item['transitionMethod'])}',
-                ),
-                if (item['reason'] is String &&
-                    (item['reason'] as String).trim().isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormat.body(
+                    'Fecha: ${GlobalFormatDate.formatIsoDateTime(item['occurredAt'])}',
+                  ),
                   AppSpacing.heightSmall,
-                  TextFormat.body('Motivo: ${item['reason']}'),
+                  TextFormat.body(
+                    'Condición anterior: ${item['previousCondition'] == null ? 'Sin condición anterior' : GlobalLabels.translate(item['previousCondition'])}',
+                  ),
+                  AppSpacing.heightSmall,
+                  TextFormat.body(
+                    'Condición nueva: ${GlobalLabels.translate(item['newCondition'])}',
+                  ),
+                  AppSpacing.heightSmall,
+                  TextFormat.body(
+                    'Método: ${GlobalLabels.translate(item['transitionMethod'])}',
+                  ),
+                  if (item['reason'] is String &&
+                      (item['reason'] as String).trim().isNotEmpty) ...[
+                    AppSpacing.heightSmall,
+                    TextFormat.body('Motivo: ${item['reason']}'),
+                  ],
                 ],
-              ],
+              ),
             ),
-            AppSpacing.heightSmall,
+            Divider(height: 1, color: AppColor.glassStroke(context)),
           ],
         AppSpacing.heightSmall,
         ButtonFormat.secondary(
