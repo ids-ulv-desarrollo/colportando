@@ -1,0 +1,30 @@
+.tabBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background-color: var(--color-container-contrast);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+
+.tabItem {
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.tabItem:hover {
+  color: var(--color-text-primary);
+}
+
+.active {
+  background-color: var(--color-container);
+  color: var(--color-text-primary);
+}

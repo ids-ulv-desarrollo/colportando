@@ -1,0 +1,65 @@
+.bottomBar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bottomBar {
+    position: fixed;
+    bottom: 10px;
+    left: 16px;
+    right: 16px;
+    height: 60px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+    z-index: 1000;
+  }
+
+  .slidingPill {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: var(--mpill-w, 0px);
+    transform: translateX(var(--mpill-x, 0px));
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-primary), #249e6dd9);
+    box-shadow: 0 6px 14px rgba(13, 148, 92, 0.28);
+    opacity: var(--mpill-opacity, 0);
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    z-index: 0;
+  }
+
+  .navItem {
+    position: relative;
+    z-index: 1;
+    height: 48px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .navItem.active {
+    color: #ffffff;
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,20 @@
+.container {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--card-padding);
+}
+
+.primary {
+  background-color: var(--color-container);
+}
+
+.secondary {
+  background-color: var(--color-container-contrast);
+}
+
+.auth {
+  max-width: 440px;
+  margin: 0 auto;
+}
