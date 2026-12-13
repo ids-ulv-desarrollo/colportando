@@ -8,8 +8,8 @@ import 'package:colportando/core/widgets/inputs/password_strength_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
+import 'package:colportando/features/auth/presentation/widgets/code_cells_format.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla para confirmar el código recibido y definir la nueva contraseña.
@@ -25,21 +25,17 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _codeCells = List.generate(8, (_) => TextEditingController());
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  String _codeValue = '';
+  bool _isSuccess = false;
 
   @override
   void dispose() {
-    for (final c in _codeCells) {
-      c.dispose();
-    }
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
-
-  String get _codeValue => _codeCells.map((c) => c.text.trim()).join();
 
   // Confirma el cambio y regresa al inicio de sesión.
   Future<void> _handleResetPassword(String email) async {
@@ -58,11 +54,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         );
     if (!mounted || !isUpdated) return;
 
+    setState(() => _isSuccess = true);
     SnackBarFormat().show(
       context,
       "Contraseña actualizada. Inicia sesión con tu nueva contraseña",
     );
-    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -86,45 +83,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         (ModalRoute.of(context)?.settings.arguments as String?) ??
         '';
 
-    Widget otpCell(int idx) {
-      return Expanded(
-        child: AnimatedScale(
-          scale: _codeCells[idx].text.isNotEmpty ? 1.03 : 1.0,
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutBack,
-          child: InputTextFormart(
-            controller: _codeCells[idx],
-            hintText: "•",
-            keyboardType: TextInputType.number,
-            maxLength: 1,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (_) => setState(() {}),
-          ),
-        ),
-      );
-    }
-
     return AuthShellFormat(
       title: "Restablecer contraseña",
       subtitle: "Se envió un código a $email.",
       formKey: _formKey,
       children: [
-        Row(
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              otpCell(i),
-              if (i < 3) AppSpacing.widthSmall,
-            ],
-          ],
-        ),
-        AppSpacing.heightSmall,
-        Row(
-          children: [
-            for (var i = 4; i < 8; i++) ...[
-              otpCell(i),
-              if (i < 7) AppSpacing.widthSmall,
-            ],
-          ],
+        CodeCellsFormat(
+          length: 8,
+          isSuccess: _isSuccess,
+          onChanged: (value) => _codeValue = value,
         ),
         AppSpacing.heightMedium,
         InputTextFormart(

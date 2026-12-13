@@ -8,8 +8,8 @@ import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/screens/signup_screen.dart';
 import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
+import 'package:colportando/features/auth/presentation/widgets/code_cells_format.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla para consultar una invitación recibida.
@@ -25,35 +25,42 @@ class _InspectInvitationScreenState
     extends ConsumerState<InspectInvitationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _codeController = TextEditingController();
+  String _codeValue = '';
+  bool _isSuccess = false;
 
   @override
   void dispose() {
     _emailController.dispose();
-    _codeController.dispose();
     super.dispose();
   }
 
   // Consulta la invitación y abre la pantalla de registro.
   Future<void> _handleInspect() async {
+    final codeError = GlobalValidator.validateInvitationCode(_codeValue);
+    if (codeError != null) {
+      SnackBarFormat().show(context, codeError, isError: true);
+      return;
+    }
+
     final email = _emailController.text.trim();
-    final code = _codeController.text.trim();
     final info = await ref
         .read(authProvider.notifier)
-        .inspectInvitation(email: email, code: code);
+        .inspectInvitation(email: email, code: _codeValue);
+    if (!mounted || info == null) return;
+
+    setState(() => _isSuccess = true);
+    await Future.delayed(const Duration(milliseconds: 950));
     if (!mounted) return;
 
-    if (info != null) {
-      Navigator.pushNamed(
-        context,
-        GlobalRoute.signup,
-        arguments: SignupArguments(
-          email: email,
-          code: code,
-          clubName: info['clubName']?.toString(),
-        ),
-      );
-    }
+    Navigator.pushNamed(
+      context,
+      GlobalRoute.signup,
+      arguments: SignupArguments(
+        email: email,
+        code: _codeValue,
+        clubName: info['clubName']?.toString(),
+      ),
+    );
   }
 
   @override
@@ -69,9 +76,16 @@ class _InspectInvitationScreenState
 
     return AuthShellFormat(
       title: "Invitación",
-      subtitle: "Ingresa el correo y código de tu invitación.",
+      subtitle: "Ingresa el código de 12 caracteres y el correo de tu invitación.",
       formKey: _formKey,
       children: [
+        CodeCellsFormat(
+          length: 12,
+          alphanumeric: true,
+          isSuccess: _isSuccess,
+          onChanged: (value) => _codeValue = value,
+        ),
+        AppSpacing.heightMedium,
         InputTextFormart(
           controller: _emailController,
           labelText: "Correo electrónico",
@@ -80,18 +94,6 @@ class _InspectInvitationScreenState
           keyboardType: TextInputType.emailAddress,
           maxLength: 320,
           validator: GlobalValidator.validateEmail,
-        ),
-        AppSpacing.heightMedium,
-        InputTextFormart(
-          controller: _codeController,
-          labelText: "Código de invitación",
-          hintText: "ABCD-1234-EFGH",
-          prefixIcon: AppIcon.lockOutline,
-          maxLength: 15,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
-          ],
-          validator: GlobalValidator.validateInvitationCode,
         ),
         AppSpacing.heightMedium,
         ButtonFormat.primary(

@@ -36,11 +36,19 @@ class AuthShellFormat extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/images/logo_t.png', height: 48, excludeFromSemantics: true),
+            Image.asset(
+              'assets/images/logo_t.png',
+              height: 48,
+              excludeFromSemantics: true,
+            ),
             AppSpacing.widthSmall,
             const Text(
               'Colportando',
-              style: TextStyle(color: AppColor.white, fontSize: 20, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: AppColor.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
@@ -65,9 +73,8 @@ class AuthShellFormat extends StatelessWidget {
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(foregroundColor: AppColor.white),
         ),
-        inputDecorationTheme: GlobalTheme.themeDark.inputDecorationTheme.copyWith(
-          fillColor: const Color(0xFF13213B),
-        ),
+        inputDecorationTheme: GlobalTheme.themeDark.inputDecorationTheme
+            .copyWith(fillColor: const Color(0xFF13213B)),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
@@ -85,7 +92,11 @@ class AuthShellFormat extends StatelessWidget {
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(color: const Color(0x38FFFFFF)),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x73020617), blurRadius: 44, offset: Offset(0, 20)),
+                  BoxShadow(
+                    color: Color(0x73020617),
+                    blurRadius: 44,
+                    offset: Offset(0, 20),
+                  ),
                 ],
               ),
               child: Form(
@@ -97,14 +108,21 @@ class AuthShellFormat extends StatelessWidget {
                     Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColor.white, fontSize: 24, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        color: AppColor.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     if (subtitle != null) ...[
                       AppSpacing.heightSmall,
                       Text(
                         subtitle!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13),
+                        style: const TextStyle(
+                          color: Color(0xB3FFFFFF),
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                     AppSpacing.heightMedium,
@@ -128,7 +146,11 @@ class AuthShellFormat extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF1B3463), Color(0xFF0F1B33), Color(0xFF0A101D)],
+                colors: [
+                  Color(0xFF1B3463),
+                  Color(0xFF0F1B33),
+                  Color(0xFF0A101D),
+                ],
                 stops: [0.0, 0.52, 1.0],
               ),
             ),
@@ -140,7 +162,9 @@ class AuthShellFormat extends StatelessWidget {
                     vertical: 28,
                   ),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: AppBreakpoint.desktopMaxWidth),
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoint.desktopMaxWidth,
+                    ),
                     child: isSplit
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -170,7 +194,10 @@ class AuthShellFormat extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 child: IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded, color: AppColor.white),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColor.white,
+                  ),
                 ),
               ),
             ),
@@ -182,7 +209,12 @@ class AuthShellFormat extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColor.primary, AppColor.info, AppColor.warning, AppColor.error],
+                  colors: [
+                    AppColor.primary,
+                    AppColor.info,
+                    AppColor.warning,
+                    AppColor.error,
+                  ],
                   stops: [0.0, 0.34, 0.68, 1.0],
                 ),
               ),

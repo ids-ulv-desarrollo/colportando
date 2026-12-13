@@ -1,4 +1,5 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
@@ -19,22 +20,15 @@ class InputTextFormart extends StatefulWidget {
   final int? minLines;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onPaste;
+  final TextCapitalization textCapitalization;
+  final bool isSuccess;
 
   const InputTextFormart({
-    this.focusNode,
-    super.key,
-    this.labelText,
-    required this.hintText,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.keyboardType,
-    this.controller,
-    this.validator,
-    required this.maxLength,
-    this.maxLines = 1,
-    this.minLines,
-    this.inputFormatters,
-    this.onChanged,
+    this.focusNode, super.key, this.labelText, required this.hintText, this.prefixIcon, this.suffixIcon,
+    this.keyboardType, this.controller, this.validator, required this.maxLength, this.maxLines = 1,
+    this.minLines, this.inputFormatters, this.onChanged, this.onPaste,
+    this.textCapitalization = TextCapitalization.none, this.isSuccess = false,
   });
 
   @override
@@ -75,7 +69,13 @@ class _InputTextFormartState extends State<InputTextFormart> {
       textInputAction: widget.maxLines == 1
           ? TextInputAction.next
           : TextInputAction.newline,
+      textCapitalization: widget.textCapitalization,
       onChanged: (value) {
+        // Si se pega texto largo en una celda única, delega la distribución.
+        if (isSingleChar && widget.onPaste != null && value.length > 1) {
+          widget.onPaste!(value);
+          return;
+        }
         // Avanza al escribir o retrocede al borrar cuando es campo de 1 carácter.
         if (isSingleChar) {
           if (value.isNotEmpty) {
@@ -86,9 +86,9 @@ class _InputTextFormartState extends State<InputTextFormart> {
         }
         widget.onChanged?.call(value);
       },
-      // Limita la longitud del texto y aplica formateadores adicionales si se especifican.
+      // Omite el límite de 1 carácter si hay soporte de pegado para no truncar antes de distribuir.
       inputFormatters: [
-        LengthLimitingTextInputFormatter(widget.maxLength),
+        if (!(isSingleChar && widget.onPaste != null)) LengthLimitingTextInputFormatter(widget.maxLength),
         ...?widget.inputFormatters,
       ],
       // Centra el texto si no tiene ícono.
@@ -108,6 +108,10 @@ class _InputTextFormartState extends State<InputTextFormart> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       decoration: InputDecoration(
+        filled: widget.isSuccess ? true : null,
+        fillColor: widget.isSuccess ? AppColor.primary.withValues(alpha: 0.16) : null,
+        enabledBorder: widget.isSuccess ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColor.primary, width: 1.6)) : null,
+        focusedBorder: widget.isSuccess ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColor.primary, width: 1.8)) : null,
         prefixIcon: widget.prefixIcon != null
             ? Padding(
                 padding: AppSpacing.paddingMedium,
