@@ -6,7 +6,6 @@ import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/display/circular_loading.dart';
-import 'package:colportando/core/widgets/layout/container_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
@@ -19,19 +18,17 @@ class ButtonFormat {
     GlobalKey<FormState>? formKey,
     bool isLoading = false,
     bool isError = false,
-  }) {
-    return _AnimatedFeedbackButton(
-      isPrimary: true,
-      icon: icon,
-      label: label,
-      onPressed: onPressed,
-      formKey: formKey,
-      isLoading: isLoading,
-      isError: isError,
-    );
-  }
+  }) => _AnimatedFeedbackButton(
+    isPrimary: true,
+    icon: icon,
+    label: label,
+    onPressed: onPressed,
+    formKey: formKey,
+    isLoading: isLoading,
+    isError: isError,
+  );
 
-  // Botón secundario.
+  // Botón secundario tonal.
   static Widget secondary({
     Widget? icon,
     required String label,
@@ -39,92 +36,57 @@ class ButtonFormat {
     GlobalKey<FormState>? formKey,
     bool isLoading = false,
     bool isError = false,
-  }) {
-    return _AnimatedFeedbackButton(
-      isPrimary: false,
-      icon: icon,
-      label: label,
-      onPressed: onPressed,
-      formKey: formKey,
-      isLoading: isLoading,
-      isError: isError,
-    );
-  }
-
-  // Botón de acción destacado para crear o agregar registros en una pantalla.
-  static Widget add({
-    Widget? icon,
-    required String label,
-    required VoidCallback? onPressed,
-  }) {
-    return ContainerFormat(
-      onPressed: onPressed,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            icon ?? AppIcon.add,
-            AppSpacing.widthSmall,
-            TextFormat.body(label),
-          ],
-        ),
-      ],
-    );
-  }
+  }) => _AnimatedFeedbackButton(
+    isPrimary: false,
+    icon: icon,
+    label: label,
+    onPressed: onPressed,
+    formKey: formKey,
+    isLoading: isLoading,
+    isError: isError,
+  );
 
   // Botón flotante compacto para crear o agregar registros.
   static Widget fab({
     Widget? icon,
     required String label,
     required VoidCallback? onPressed,
-  }) {
-    return FloatingActionButton(
-      onPressed: onPressed,
-      tooltip: label,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: icon ?? AppIcon.add,
-    );
-  }
+  }) => FloatingActionButton(
+    onPressed: onPressed,
+    tooltip: label,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: icon ?? AppIcon.add,
+  );
 
-  // Botón de texto plano (TextButton).
+  // Botón de texto plano.
   static Widget text({
     required String label,
     required VoidCallback onPressed,
     GlobalKey<FormState>? formKey,
     bool isLoading = false,
-  }) {
-    return Builder(
-      builder: (context) {
-        return TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(0, 45)),
-          onPressed: isLoading ? null : () => _formValidate(formKey, onPressed),
-          child: isLoading
-              ? const CircularLoading()
-              : TextFormat.subtitle(label),
-        );
-      },
-    );
-  }
+  }) => TextButton(
+    style: TextButton.styleFrom(minimumSize: const Size(0, 45)),
+    onPressed: isLoading ? null : () => _formValidate(formKey, onPressed),
+    child: isLoading ? const CircularLoading() : TextFormat.subtitle(label),
+  );
 
-  // Botón circular con icono (IconButton).
+  // Botón circular con ícono.
   static Widget icon({
     required Widget icon,
     required VoidCallback onPressed,
     bool? isSelected,
-  }) {
-    return Builder(
-      builder: (context) => IconButton(
-        onPressed: onPressed,
-        icon: icon,
-        style: isSelected == true
-            ? IconButton.styleFrom(
-                backgroundColor: context.colorScheme.primary,
-                foregroundColor: context.colorScheme.onPrimary,
-              )
-            : null,
-      ),
-    );
-  }
+  }) => Builder(
+    builder: (context) => IconButton(
+      onPressed: onPressed,
+      icon: icon,
+      style: isSelected == true
+          ? IconButton.styleFrom(
+              backgroundColor: context.colorScheme.primary,
+              foregroundColor: context.colorScheme.onPrimary,
+            )
+          : null,
+    ),
+  );
 
   // Botones de acción para diálogos (Cancelar y Confirmar).
   static Widget dialog({
@@ -136,79 +98,72 @@ class ButtonFormat {
     bool isDanger = false,
     String? confirmLabel,
     String? cancelLabel,
-  }) {
-    return Builder(
-      builder: (context) => Row(
-        mainAxisAlignment: .center,
-        children: [
-          Expanded(
-            child: SizedBox(
-              height: 35,
-              child: OutlinedButton(
-                onPressed: onCancel ?? () => Navigator.pop(context),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 35),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  foregroundColor: context.colorScheme.onSurface,
-                  side: BorderSide(
-                    color: context.colorScheme.onSurface.withValues(alpha: 0.26),
-                  ),
+  }) => Builder(
+    builder: (context) => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 35,
+            child: OutlinedButton(
+              onPressed: onCancel ?? () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 35),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                foregroundColor: context.colorScheme.onSurface,
+                side: BorderSide(
+                  color: context.colorScheme.onSurface.withValues(alpha: 0.26),
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    cancelLabel ?? StringsConstants.cancel,
-                    style: TextStyle(
-                      color: context.colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
-                    ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  cancelLabel ?? StringsConstants.cancel,
+                  style: TextStyle(
+                    color: context.colorScheme.onSurface,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ),
           ),
-          AppSpacing.widthMedium,
-          Expanded(
-            child: SizedBox(
-              height: 35,
-              child: _AnimatedFeedbackButton(
-                isPrimary: true,
-                compact: true,
-                isDanger: isDanger,
-                label: confirmLabel ?? StringsConstants.confirm,
-                onPressed: onConfirm,
-                formKey: formKey,
-                isLoading: isLoading,
-                isError: isError,
-              ),
+        ),
+        AppSpacing.widthMedium,
+        Expanded(
+          child: SizedBox(
+            height: 35,
+            child: _AnimatedFeedbackButton(
+              isPrimary: true,
+              compact: true,
+              isDanger: isDanger,
+              label: confirmLabel ?? StringsConstants.confirm,
+              onPressed: onConfirm,
+              formKey: formKey,
+              isLoading: isLoading,
+              isError: isError,
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 
   // Valida el formulario si se proporciona un formKey antes de ejecutar la acción.
   static void _formValidate(
     GlobalKey<FormState>? formKey,
     VoidCallback onPressed,
   ) {
-    if (formKey == null || (formKey.currentState?.validate() ?? false)) {
+    if (formKey == null || (formKey.currentState?.validate() ?? false))
       onPressed();
-    }
   }
 }
 
 class _AnimatedFeedbackButton extends StatefulWidget {
-  final bool isPrimary;
-  final bool compact;
-  final bool isDanger;
+  final bool isPrimary, compact, isDanger, isLoading, isError;
   final Widget? icon;
   final String label;
   final VoidCallback onPressed;
   final GlobalKey<FormState>? formKey;
-  final bool isLoading;
-  final bool isError;
 
   const _AnimatedFeedbackButton({
     required this.isPrimary,
@@ -252,7 +207,11 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
   @override
   Widget build(BuildContext context) {
     final isSuccess = _feedback == 'success' && !widget.isLoading;
-    final labelText = Text(widget.label, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600));
+    final labelText = Text(
+      widget.label,
+      maxLines: 1,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    );
     final content = AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
       switchInCurve: Curves.easeOutBack,
@@ -275,6 +234,9 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
     final onTap = widget.isLoading
         ? null
         : () => ButtonFormat._formValidate(widget.formKey, widget.onPressed);
+    final iconWidget = (widget.isLoading || isSuccess)
+        ? const SizedBox.shrink()
+        : widget.icon;
     final button = widget.compact
         ? ElevatedButton(
             onPressed: onTap,
@@ -299,9 +261,7 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
                     foregroundColor: AppColor.white,
                   )
                 : null,
-            icon: (widget.isLoading || isSuccess)
-                ? const SizedBox.shrink()
-                : widget.icon,
+            icon: iconWidget,
             onPressed: onTap,
             label: content,
           )
@@ -311,10 +271,17 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
                     backgroundColor: AppColor.primary,
                     foregroundColor: AppColor.white,
                   )
-                : null,
-            icon: (widget.isLoading || isSuccess)
-                ? const SizedBox.shrink()
-                : widget.icon,
+                : OutlinedButton.styleFrom(
+                    backgroundColor: context.colorScheme.onSurface.withValues(
+                      alpha: 0.06,
+                    ),
+                    side: BorderSide(
+                      color: context.colorScheme.onSurface.withValues(
+                        alpha: 0.16,
+                      ),
+                    ),
+                  ),
+            icon: iconWidget,
             onPressed: onTap,
             label: content,
           );
