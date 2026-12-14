@@ -1,8 +1,11 @@
+import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_validator.dart';
+import 'package:colportando/core/widgets/display/avatar_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
 import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
@@ -536,7 +539,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 Expanded(
                   child: ButtonFormat.primary(
                     icon: AppIcon.person,
-                    label: 'Agregar colportor',
+                    label: 'Agregar',
                     onPressed: () => _openEnrollDialog(effectiveOverview),
                   ),
                 ),
@@ -544,7 +547,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 Expanded(
                   child: ButtonFormat.secondary(
                     icon: AppIcon.associates,
-                    label: 'Designar asociado',
+                    label: 'Designar',
                     onPressed: () =>
                         _openAssignAssociateDialog(effectiveOverview),
                   ),
@@ -585,38 +588,76 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
             ],
           ),
           AppSpacing.heightSmall,
-          ListViewFormat(
-            itemCount: effectiveOverview.fields.length,
-            emptyWidget: AppIcon.fields,
-            emptyMessage: 'Este grupo aún no tiene campos.',
-            itemBuilder: (context, index) {
-              final field = effectiveOverview.fields[index];
-              return ContainerListTile(
-                icon: AppIcon.fields,
-                title: field.name,
-              );
-            },
-          ),
+          if (effectiveOverview.fields.isEmpty)
+            ListViewFormat(
+              itemCount: 0,
+              emptyWidget: AppIcon.fields,
+              emptyMessage: 'Este grupo aún no tiene campos.',
+              itemBuilder: (_, _) => const SizedBox.shrink(),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final field in effectiveOverview.fields)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: context.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: context.colorScheme.onSurface.withValues(alpha: 0.12)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppIcon.fields,
+                        AppSpacing.widthSmall,
+                        Flexible(child: TextFormat.body(field.name)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           AppSpacing.heightMedium,
           TextFormat.subtitle('Colportores (${colporters.length})'),
           AppSpacing.heightSmall,
-          ListViewFormat(
-            itemCount: colporters.length,
-            emptyWidget: AppIcon.person,
-            emptyMessage: 'Sin colportores inscritos en este grupo.',
-            itemBuilder: (context, index) {
-              final participant = colporters[index];
-              return ContainerListTile(
-                title: _memberDisplayName(participant.membershipId),
-                subtitle:
-                    _memberById(
-                      participant.membershipId,
-                    )?['email']?.toString() ??
-                    'Colportor',
-                avatarName: _memberDisplayName(participant.membershipId),
-              );
-            },
-          ),
+          if (colporters.isEmpty)
+            ListViewFormat(
+              itemCount: 0,
+              emptyWidget: AppIcon.person,
+              emptyMessage: 'Sin colportores inscritos en este grupo.',
+              itemBuilder: (_, _) => const SizedBox.shrink(),
+            )
+          else
+            ContainerFormat(
+              padding: EdgeInsets.zero,
+              children: [
+                for (var i = 0; i < colporters.length; i++) ...[
+                  if (i > 0) Divider(height: 1, indent: 68, color: context.colorScheme.onSurface.withValues(alpha: 0.08)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        AvatarFormat(name: _memberDisplayName(colporters[i].membershipId)),
+                        AppSpacing.widthMedium,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextFormat.subtitle(_memberDisplayName(colporters[i].membershipId)),
+                              TextFormat.bodySecondary(
+                                _memberById(colporters[i].membershipId)?['email']?.toString() ?? 'Colportor',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
         ],
       ],
     );

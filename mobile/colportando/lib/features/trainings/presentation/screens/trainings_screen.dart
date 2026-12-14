@@ -1,5 +1,4 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
-import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_labels.dart';
@@ -241,46 +240,29 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                 ),
                 if (canManage) ...[
                   AppSpacing.heightMedium,
-                  if (AppBreakpoint.isTablet(context))
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ButtonFormat.secondary(
-                            label: 'Acreditar experiencia',
-                            icon: AppIcon.accredit,
-                            isLoading: trainingState.isLoading,
-                            onPressed: () =>
-                                _handleExperienceRecognition(activeClub.clubId),
-                          ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ButtonFormat.secondary(
+                          label: 'Acreditar',
+                          icon: AppIcon.accredit,
+                          isLoading: trainingState.isLoading,
+                          onPressed: () =>
+                              _handleExperienceRecognition(activeClub.clubId),
                         ),
-                        AppSpacing.widthSmall,
-                        Expanded(
-                          child: ButtonFormat.secondary(
-                            label: 'Historial de condición',
-                            icon: AppIcon.history,
-                            isLoading: trainingState.isLoading,
-                            onPressed: () =>
-                                _handleMemberHistory(activeClub.clubId),
-                          ),
+                      ),
+                      AppSpacing.widthSmall,
+                      Expanded(
+                        child: ButtonFormat.secondary(
+                          label: 'Historial',
+                          icon: AppIcon.history,
+                          isLoading: trainingState.isLoading,
+                          onPressed: () =>
+                              _handleMemberHistory(activeClub.clubId),
                         ),
-                      ],
-                    )
-                  else ...[
-                    ButtonFormat.secondary(
-                      label: 'Acreditar experiencia',
-                      icon: AppIcon.accredit,
-                      isLoading: trainingState.isLoading,
-                      onPressed: () =>
-                          _handleExperienceRecognition(activeClub.clubId),
-                    ),
-                    AppSpacing.heightSmall,
-                    ButtonFormat.secondary(
-                      label: 'Historial de condición',
-                      icon: AppIcon.history,
-                      isLoading: trainingState.isLoading,
-                      onPressed: () => _handleMemberHistory(activeClub.clubId),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ],
               ],
             ),
