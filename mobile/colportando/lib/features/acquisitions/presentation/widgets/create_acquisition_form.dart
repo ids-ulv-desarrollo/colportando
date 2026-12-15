@@ -104,16 +104,21 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
         : null;
     if (!mounted) return;
 
+    final selectError = catalogs == null
+        ? (ref.read(catalogProvider).errorMessage ?? 'No se pudieron cargar los catálogos.')
+        : (activeCatalogs == null || activeCatalogs.isEmpty)
+        ? 'La campaña no tiene catálogos activos.'
+        : participation?.error ?? (participation?.id == null ? 'No se encontró tu participación de colportor en esta campaña.' : null);
+
     setState(() {
       _isLoadingData = false;
       _catalogs = activeCatalogs ?? [];
       _participationId = participation?.id;
       _catalog = _catalogs.length == 1 ? _catalogs.first : null;
-      _errorMessage = catalogs == null
-          ? (ref.read(catalogProvider).errorMessage ??
-                'No se pudieron cargar los catálogos.')
-          : participation?.error;
     });
+    if (selectError != null) {
+      SnackBarFormat().show(context, selectError, isError: true);
+    }
   }
 
   Future<({String? id, String? error})> _loadOwnParticipation(
@@ -291,16 +296,9 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
           )
         else if (_campaigns.isEmpty)
           TextFormat.body('No hay campañas disponibles.')
-        else if (campaignId != null) ...[
+        else if (campaignId != null && _catalogs.isNotEmpty && _participationId != null) ...[
           AppSpacing.heightMedium,
-          if (_catalogs.isEmpty)
-            TextFormat.body('La campaña no tiene catálogos activos.')
-          else if (_participationId == null)
-            TextFormat.body(
-              'No se encontró tu participación de colportor en esta campaña.',
-            )
-          else ...[
-            DropdownFormat<CampaignCatalog>(
+          DropdownFormat<CampaignCatalog>(
               labelText: 'Catálogo',
               value: catalog,
               items: [
@@ -351,7 +349,6 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
                 ),
               ],
             ],
-          ],
         ],
       ],
     );

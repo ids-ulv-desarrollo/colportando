@@ -162,7 +162,12 @@ class _AppealFormScreenState extends ConsumerState<AppealFormScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text("Confirmar apelación", style: dialogContext.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              "Confirmar apelación",
+              style: dialogContext.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             AppSpacing.heightMedium,
             TextFormat.label("Folio: $_folio"),
             AppSpacing.heightSmall,

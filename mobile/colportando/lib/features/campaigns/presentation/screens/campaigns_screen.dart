@@ -1,3 +1,4 @@
+import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/router/global_route.dart';
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_color.dart';
@@ -6,12 +7,13 @@ import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_labels.dart';
 import 'package:colportando/core/utils/global_validator.dart';
+import 'package:colportando/core/widgets/display/icon_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
 import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/display/filter_chip_format.dart';
 import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
@@ -33,13 +35,10 @@ class CampaignsScreen extends ConsumerStatefulWidget {
 
 class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
   final GlobalKey<FormState> _createFormKey = GlobalKey<FormState>();
-  final TextEditingController _searchController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _startsOnController = TextEditingController();
   final TextEditingController _endsOnController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
-  String _selectedStateFilter = "Todas";
-  String _searchQuery = "";
 
   bool _isLoading = true;
 
@@ -320,7 +319,6 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     _nameController.dispose();
     _startsOnController.dispose();
     _endsOnController.dispose();
@@ -328,39 +326,17 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
     super.dispose();
   }
 
-  Map<String, dynamic>? get _activeCampaign {
-    return _allCampaigns.where((campaign) {
-      final status = (campaign['status'] ?? '').toString().toUpperCase();
-      final name = (campaign['name'] ?? '').toString().toLowerCase();
+  Map<String, dynamic>? get _activeCampaign => _allCampaigns
+      .where((c) => (c['status'] ?? '').toString().toUpperCase() == 'ACTIVE')
+      .firstOrNull;
 
-      final matchesSearch = _searchQuery.isEmpty || name.contains(_searchQuery);
-      return status == 'ACTIVE' && matchesSearch;
-    }).firstOrNull;
-  }
-
-  List<Map<String, dynamic>> get _filteredCampaigns {
-    final activeCampaignId = _activeCampaign?['campaignId']?.toString();
-
-    return _allCampaigns.where((campaign) {
-      final status = (campaign['status'] ?? '').toString().toUpperCase();
-      final name = (campaign['name'] ?? '').toString().toLowerCase();
-
-      final matchesState =
-          _selectedStateFilter == "Todas" ||
-          (_selectedStateFilter == "Activa" && status == "ACTIVE") ||
-          (_selectedStateFilter == "Proxima" && status == "PLANNED") ||
-          (_selectedStateFilter == "Cerrada" && status == "CLOSED") ||
-          (_selectedStateFilter == "Cancelada" && status == "CANCELLED");
-      final matchesSearch = _searchQuery.isEmpty || name.contains(_searchQuery);
-
-      final isShownInActiveContainer =
-          _selectedStateFilter == 'Todas' &&
-          activeCampaignId != null &&
-          activeCampaignId.isNotEmpty &&
-          campaign['campaignId']?.toString() == activeCampaignId;
-
-      return matchesState && matchesSearch && !isShownInActiveContainer;
-    }).toList();
+  List<Map<String, dynamic>> get _historyCampaigns {
+    final activeId = _activeCampaign?['campaignId']?.toString();
+    return _allCampaigns
+        .where(
+          (c) => activeId == null || c['campaignId']?.toString() != activeId,
+        )
+        .toList();
   }
 
   void _openCampaignDetails(
@@ -453,11 +429,78 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
     ).show(context);
   }
 
+  Widget _metricBox(BuildContext context, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColor.tonalBg(context),
+        borderRadius: AppSpacing.borderSmall,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [TextFormat.label(label), TextFormat.subtitle(value)],
+      ),
+    );
+  }
+
+  Widget _buildHistoryRow(
+    BuildContext context,
+    Map<String, dynamic> campaign,
+    bool canManage,
+  ) {
+    final dates = _formatCampaignDates(campaign);
+    final status = (campaign["status"] ?? "").toString();
+    return InkWell(
+      onTap: () => _openCampaignDetails(context, campaign, canManage),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            const IconFormat(icon: AppIcon.campaign),
+            AppSpacing.widthMedium,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextFormat.subtitle(campaign["name"] ?? ''),
+                  AppSpacing.heightSmall,
+                  Row(
+                    children: [
+                      if (dates != null)
+                        Expanded(child: TextFormat.label(dates))
+                      else
+                        const Spacer(),
+                      AppSpacing.widthSmall,
+                      StateFormat(
+                        status: status,
+                        label: GlobalLabels.translate(status),
+                        primaryStatus: 'ACTIVE',
+                        secondaryStatus: 'CLOSED',
+                        tertiaryStatus: 'CANCELLED',
+                        quaternaryStatus: 'PLANNED',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.widthSmall,
+            AppIcon.arrowRight,
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildCampaignTile(
     BuildContext context,
     Map<String, dynamic> campaign,
     bool canManage,
   ) {
+    final participants = campaign['participantCount'];
+    final groups = campaign['groupCount'];
+    final hasMetrics = participants != null || groups != null;
+
     return ContainerListTile(
       onPressed: () => _openCampaignDetails(context, campaign, canManage),
       title: campaign["name"],
@@ -471,6 +514,26 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         quaternaryStatus: 'PLANNED',
       ),
       icon: AppIcon.campaign,
+      body: hasMetrics
+          ? Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _metricBox(
+                      context,
+                      'Participantes',
+                      '${participants ?? 0}',
+                    ),
+                  ),
+                  AppSpacing.widthSmall,
+                  Expanded(
+                    child: _metricBox(context, 'Grupos', '${groups ?? 0}'),
+                  ),
+                ],
+              ),
+            )
+          : null,
     );
   }
 
@@ -484,9 +547,8 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final showActiveCampaign = _selectedStateFilter == "Todas";
-    final activeCampaign = showActiveCampaign ? _activeCampaign : null;
-    final filteredList = _filteredCampaigns;
+    final activeCampaign = _activeCampaign;
+    final historyList = _historyCampaigns;
     final activeClub = ref
         .watch(workspaceProvider)
         .workspace
@@ -505,88 +567,45 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
             )
           : null,
       children: [
-        // Buscador por nombre
-        InputTextFormart(
-          controller: _searchController,
-          hintText: 'Buscar campaña',
-          maxLength: 50,
-          prefixIcon: AppIcon.search,
-          onChanged: (query) {
-            setState(() {
-              _searchQuery = query.trim().toLowerCase();
-            });
-          },
-        ),
-        AppSpacing.heightMedium,
-
-        // Chips de filtro por estado con conteo real
-        ListViewFormat(
-          scrollDirection: Axis.horizontal,
-          height: 38,
-          itemCount: 5,
-          itemBuilder: (context, index) {
-            const options = [
-              ("Todas", null),
-              ("Activa", "ACTIVE"),
-              ("Proxima", "PLANNED"),
-              ("Cerrada", "CLOSED"),
-              ("Cancelada", "CANCELLED"),
-            ];
-            final (option, statusKey) = options[index];
-            final count = statusKey == null
-                ? _allCampaigns.length
-                : _allCampaigns
-                      .where(
-                        (c) =>
-                            c['status']?.toString().toUpperCase() == statusKey,
-                      )
-                      .length;
-            return FilterChipFormat(
-              label: option,
-              count: count,
-              isSelected: _selectedStateFilter == option,
-              onSelected: (_) {
-                setState(() => _selectedStateFilter = option);
-              },
-            );
-          },
-        ),
-        AppSpacing.heightMedium,
-        if (showActiveCampaign) ...[
-          if (activeCampaign != null) ...[
-            TextFormat.subtitle('Campaña activa'),
-            AppSpacing.heightSmall,
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: AppSpacing.borderMedium,
-                border: Border.all(
-                  color: AppColor.primary.withValues(alpha: 0.45),
-                  width: 1.5,
-                ),
-              ),
-              child: _buildCampaignTile(context, activeCampaign, canManage),
-            ),
-          ] else
-            TextFormat.body('No hay una campaña activa.'),
+        if (activeCampaign != null) ...[
+          TextFormat.subtitle('Campaña activa'),
+          AppSpacing.heightSmall,
+          _buildCampaignTile(context, activeCampaign, canManage),
+          if (historyList.isNotEmpty) AppSpacing.heightMedium,
+        ] else if (historyList.isNotEmpty) ...[
+          TextFormat.bodySecondary('No hay una campaña activa.'),
           AppSpacing.heightMedium,
-          if (filteredList.isNotEmpty) ...[
-            TextFormat.subtitle('Historial de campañas'),
-            AppSpacing.heightSmall,
-          ],
+        ],
+        if (historyList.isNotEmpty) ...[
+          TextFormat.subtitle('Historial de campañas'),
+          AppSpacing.heightSmall,
         ],
 
-        // Lista de campañas filtradas
-        ListViewFormat(
-          isLoading: _isLoading,
-          emptyMessage: _searchQuery.isEmpty
-              ? "No hay campañas en esta categoría"
-              : "No se encontraron resultados para '$_searchQuery'",
-          itemCount: filteredList.length,
-          itemBuilder: (context, index) {
-            final campaign = filteredList[index];
-            return _buildCampaignTile(context, campaign, canManage);
-          },
-        ),
+        // Lista de campañas en un solo contenedor con divisores.
+        if (_isLoading || (historyList.isEmpty && activeCampaign == null))
+          ListViewFormat(
+            isLoading: _isLoading,
+            emptyMessage: 'No hay campañas registradas.',
+            itemCount: 0,
+            itemBuilder: (_, _) => const SizedBox.shrink(),
+          )
+        else if (historyList.isNotEmpty)
+          ContainerFormat(
+            padding: EdgeInsets.zero,
+            children: [
+              for (var i = 0; i < historyList.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    indent: 68,
+                    color: context.colorScheme.onSurface.withValues(
+                      alpha: 0.08,
+                    ),
+                  ),
+                _buildHistoryRow(context, historyList[i], canManage),
+              ],
+            ],
+          ),
       ],
     );
   }

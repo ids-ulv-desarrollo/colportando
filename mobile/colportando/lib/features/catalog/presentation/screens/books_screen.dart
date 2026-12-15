@@ -14,6 +14,7 @@ import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/skeleton_format.dart';
 import 'package:colportando/core/widgets/display/state_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/catalog/presentation/widgets/add_catalog_item_form.dart';
@@ -197,7 +198,24 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
         AppSpacing.heightMedium,
         if ((catalog == null && workspaceState.isLoading && _clubId == null) ||
             (isLoading && _materials.isEmpty))
-          const Center(child: CircularLoading())
+          SkeletonFormat(
+            isLoading: true,
+            child: Row(
+              children: [
+                for (var i = 0; i < 2; i++) ...[
+                  if (i > 0) const SizedBox(width: 16),
+                  const Expanded(
+                    child: BookCardFormat(
+                      title: 'Cargando libro',
+                      category: 'Categoría',
+                      image: SizedBox.shrink(),
+                      imageHeight: 160,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          )
         else if (catalog == null &&
             catalogState.errorMessage != null &&
             _materials.isEmpty)

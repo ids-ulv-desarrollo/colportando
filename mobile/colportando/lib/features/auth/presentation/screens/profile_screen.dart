@@ -235,9 +235,16 @@ class _SignOutConfirmDialog extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Cerrar sesión', style: context.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            'Cerrar sesión',
+            style: context.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           AppSpacing.heightMedium,
-          TextFormat.body('¿Seguro que deseas cerrar tu sesión en este dispositivo?'),
+          TextFormat.body(
+            '¿Seguro que deseas cerrar tu sesión en este dispositivo?',
+          ),
           AppSpacing.heightMedium,
           ButtonFormat.dialog(
             isLoading: isLoading,

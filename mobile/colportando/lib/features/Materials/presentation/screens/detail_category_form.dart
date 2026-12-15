@@ -251,7 +251,10 @@ class _DetailCategoryFormState extends ConsumerState<DetailCategoryForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormat.title('Libros de la categoría', fontWeight: FontWeight.w700),
+              TextFormat.title(
+                'Libros de la categoría',
+                fontWeight: FontWeight.w700,
+              ),
               AppSpacing.heightMedium,
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 320),
