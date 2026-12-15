@@ -7,6 +7,7 @@ import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
 import 'package:colportando/core/widgets/display/filter_chip_format.dart';
 import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
@@ -32,12 +33,16 @@ class ParticipantsScreen extends ConsumerStatefulWidget {
 
 class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
   final GlobalKey<FormState> _inviteFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _roleFormKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _roleReasonController = TextEditingController();
   bool _isLoading = true;
   String _selectedFilter = 'Todos';
   String _searchQuery = '';
   List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _roles = const [];
+  final List<Map<String, dynamic>> _sessionAssignments = [];
 
   bool get _isCampaignMode =>
       widget.campaignId != null && widget.campaignId!.isNotEmpty;
@@ -52,6 +57,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
   void dispose() {
     _searchController.dispose();
     _emailController.dispose();
+    _roleReasonController.dispose();
     super.dispose();
   }
 
@@ -144,13 +150,197 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _loadClubMembers(String clubId) async {
-    final response = await ref
-        .read(workspaceProvider.notifier)
-        .listClubMemberships(clubId: clubId);
+    final notifier = ref.read(workspaceProvider.notifier);
+    final club = ref.read(workspaceProvider).workspace?.clubs.firstOrNull;
+    final isAdmin = RoleNavigationConfig.resolveRole(club) == AppRole.clubAdmin;
+    final response = await notifier.listClubMemberships(clubId: clubId);
+    if (isAdmin && mounted) {
+      final rolesResp = await notifier.listClubRoles(clubId: clubId);
+      if (mounted && rolesResp is List) {
+        _roles = rolesResp
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    }
     if (response != null && response['items'] is List) {
       return List<Map<String, dynamic>>.from(response['items']);
     }
     return const [];
+  }
+
+  String _roleLabel(String code, [String? fallback]) {
+    final translated = GlobalLabels.translate(code);
+    if (translated != code) return translated;
+    return (fallback != null && fallback.trim().isNotEmpty)
+        ? fallback.trim()
+        : code;
+  }
+
+  Future<void> _openAssignRoleSheet(
+    String clubId,
+    Map<String, dynamic> member,
+  ) async {
+    final accountId = member['accountId']?.toString() ?? '';
+    if (accountId.isEmpty || _roles.isEmpty) {
+      SnackBarFormat().show(
+        context,
+        'No hay roles disponibles para asignar.',
+        isError: true,
+      );
+      return;
+    }
+    _roleReasonController.clear();
+    String? selectedCode = _roles.first['code']?.toString();
+    final memberName = member['displayName']?.toString() ?? 'Miembro';
+
+    await BottomSheetFormat.content(
+      StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => Form(
+          key: _roleFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormat.body('Miembro: $memberName'),
+              AppSpacing.heightMedium,
+              DropdownFormat<String>(
+                value: selectedCode,
+                labelText: 'Rol del club',
+                items: [
+                  for (final r in _roles)
+                    if ((r['code']?.toString() ?? '').isNotEmpty)
+                      DropdownMenuItem(
+                        value: r['code'].toString(),
+                        child: TextFormat.body(
+                          _roleLabel(
+                            r['code'].toString(),
+                            r['name']?.toString(),
+                          ),
+                        ),
+                      ),
+                ],
+                validator: GlobalValidator.validateRequired,
+                onChanged: (v) => setSheetState(() => selectedCode = v),
+              ),
+              AppSpacing.heightSmall,
+              InputTextFormart(
+                controller: _roleReasonController,
+                labelText: 'Motivo (opcional)',
+                hintText: 'Ej. Designado por junta directiva',
+                maxLength: 500,
+                maxLines: 2,
+              ),
+              AppSpacing.heightMedium,
+              ButtonFormat.primary(
+                label: 'Asignar rol',
+                formKey: _roleFormKey,
+                onPressed: () async {
+                  if (selectedCode == null) return;
+                  Navigator.pop(sheetCtx);
+                  final reason = _roleReasonController.text.trim();
+                  final result = await ref
+                      .read(workspaceProvider.notifier)
+                      .assignClubRole(
+                        clubId: clubId,
+                        accountId: accountId,
+                        roleCode: selectedCode!,
+                        reason: reason.isEmpty ? null : reason,
+                      );
+                  if (!mounted || result == null) return;
+                  final assignmentId =
+                      result['accessAssignmentId']?.toString() ?? '';
+                  final roleName = _roleLabel(selectedCode!);
+                  if (assignmentId.isNotEmpty) {
+                    setState(
+                      () => _sessionAssignments.insert(0, {
+                        'accessAssignmentId': assignmentId,
+                        'accountId': accountId,
+                        'memberName': memberName,
+                        'roleName': roleName,
+                      }),
+                    );
+                  }
+                  SnackBarFormat().show(
+                    context,
+                    'Rol $roleName asignado a $memberName.',
+                  );
+                },
+              ),
+              AppSpacing.heightSmall,
+              ButtonFormat.secondary(
+                label: 'Cancelar',
+                onPressed: () => Navigator.pop(sheetCtx),
+              ),
+            ],
+          ),
+        ),
+      ),
+      title: 'Asignar rol',
+    ).show<void>(context);
+  }
+
+  Future<void> _openRevokeRoleSheet(Map<String, dynamic> assignment) async {
+    final assignmentId = assignment['accessAssignmentId']?.toString() ?? '';
+    if (assignmentId.isEmpty) return;
+    _roleReasonController.clear();
+    final memberName = assignment['memberName']?.toString() ?? 'Miembro';
+    final roleName = assignment['roleName']?.toString() ?? '';
+
+    await BottomSheetFormat.content(
+      Form(
+        key: _roleFormKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormat.body('Miembro: $memberName'),
+            AppSpacing.heightSmall,
+            TextFormat.bodySecondary('Rol asignado: $roleName'),
+            AppSpacing.heightMedium,
+            InputTextFormart(
+              controller: _roleReasonController,
+              labelText: 'Motivo de revocación',
+              hintText: 'Indica por qué se revoca el rol',
+              maxLength: 500,
+              maxLines: 3,
+              validator: (v) =>
+                  GlobalValidator.validateRequiredMaxLength(v, 500),
+            ),
+            AppSpacing.heightMedium,
+            ButtonFormat.primary(
+              label: 'Revocar rol',
+              formKey: _roleFormKey,
+              onPressed: () async {
+                Navigator.pop(context);
+                final result = await ref
+                    .read(workspaceProvider.notifier)
+                    .revokeAccessAssignment(
+                      accessAssignmentId: assignmentId,
+                      reason: _roleReasonController.text.trim(),
+                    );
+                if (!mounted || result == null) return;
+                setState(
+                  () => _sessionAssignments.removeWhere(
+                    (a) => a['accessAssignmentId'] == assignmentId,
+                  ),
+                );
+                SnackBarFormat().show(
+                  context,
+                  'Rol $roleName revocado a $memberName.',
+                );
+              },
+            ),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Cancelar',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+      title: 'Revocar rol',
+    ).show<void>(context);
   }
 
   // Envía la invitación del club al correo ingresado.
@@ -328,7 +518,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
         ListViewFormat(
           isLoading: _isLoading,
           emptyMessage: _searchQuery.isEmpty
-              ? 'No hay participantes en esta categoría'
+              ? 'No hay participantes registrados.'
               : "No se encontraron resultados para '$_searchQuery'",
           itemCount: filteredList.length,
           itemBuilder: (context, index) {
@@ -372,9 +562,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                     AppSpacing.heightSmall,
                     TextFormat.body('Grupo: ${item['groupName']}'),
                   ] else ...[
-                    TextFormat.subtitle(
-                      GlobalLabels.translate(rawCondition),
-                    ),
+                    TextFormat.subtitle(GlobalLabels.translate(rawCondition)),
                     AppSpacing.heightSmall,
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -382,9 +570,7 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                         TextFormat.body('Membresía: '),
                         StateFormat(
                           status: rawMembershipStatus,
-                          label: GlobalLabels.translate(
-                            rawMembershipStatus,
-                          ),
+                          label: GlobalLabels.translate(rawMembershipStatus),
                           primaryStatus: 'ACTIVE',
                           secondaryStatus: 'SUSPENDED',
                           tertiaryStatus: 'ENDED',
@@ -396,13 +582,51 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
                   AppSpacing.heightMedium,
                   Divider(height: 1, color: AppColor.glassStroke(context)),
                   AppSpacing.heightMedium,
-                  TextFormat.body(
-                    "Email: ${item['email'] ?? 'Sin correo'}",
-                  ),
+                  TextFormat.body("Email: ${item['email'] ?? 'Sin correo'}"),
                   AppSpacing.heightSmall,
                   TextFormat.bodySecondary(
                     "ID Membresía: ${item['membershipId'] ?? ''}",
                   ),
+                  if (!_isCampaignMode &&
+                      RoleNavigationConfig.resolveRole(
+                            ref
+                                .read(workspaceProvider)
+                                .workspace
+                                ?.clubs
+                                .firstOrNull,
+                          ) ==
+                          AppRole.clubAdmin) ...[
+                    AppSpacing.heightMedium,
+                    ButtonFormat.secondary(
+                      icon: AppIcon.lockOutline,
+                      label: 'Asignar rol',
+                      onPressed: () {
+                        final clubId =
+                            ref
+                                .read(workspaceProvider)
+                                .workspace
+                                ?.clubs
+                                .firstOrNull
+                                ?.clubId ??
+                            '';
+                        Navigator.pop(context);
+                        if (clubId.isNotEmpty)
+                          _openAssignRoleSheet(clubId, item);
+                      },
+                    ),
+                    for (final assigned in _sessionAssignments.where(
+                      (a) => a['accountId'] == item['accountId'],
+                    )) ...[
+                      AppSpacing.heightSmall,
+                      ButtonFormat.secondary(
+                        label: 'Revocar ${assigned['roleName']}',
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _openRevokeRoleSheet(assigned);
+                        },
+                      ),
+                    ],
+                  ],
                 ],
               ).show(context),
               title: item['displayName'] ?? '',
@@ -413,7 +637,6 @@ class _ParticipantsScreenState extends ConsumerState<ParticipantsScreen> {
             );
           },
         ),
-        AppSpacing.heightMedium,
       ],
     );
   }
