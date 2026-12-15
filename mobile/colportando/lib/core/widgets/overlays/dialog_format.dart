@@ -32,8 +32,10 @@ class DialogFormat extends StatelessWidget {
   }
 
   // Envoltorio glassmorphism reutilizable para cualquier diálogo personalizado.
-  static Widget glassBox({required BuildContext context, required Widget child}) {
-    final isDark = context.theme.brightness == Brightness.dark;
+  static Widget glassBox({
+    required BuildContext context,
+    required Widget child,
+  }) {
     return Dialog(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -43,30 +45,13 @@ class DialogFormat extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+          filter: ImageFilter.blur(
+            sigmaX: AppColor.glassBlur,
+            sigmaY: AppColor.glassBlur,
+          ),
           child: Container(
             padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
-            decoration: BoxDecoration(
-              color: AppColor.glassBg(context),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColor.glassStroke(context)),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColor.white.withValues(alpha: isDark ? 0.12 : 0.22),
-                  Colors.transparent,
-                ],
-                stops: const [0.0, 0.35],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColor.black.withValues(alpha: 0.16),
-                  blurRadius: 32,
-                  offset: const Offset(0, 14),
-                ),
-              ],
-            ),
+            decoration: AppColor.glassDecoration(context),
             child: child,
           ),
         ),
@@ -82,7 +67,12 @@ class DialogFormat extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: context.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: context.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           AppSpacing.heightMedium,
           Flexible(child: SingleChildScrollView(child: content)),
           AppSpacing.heightMedium,

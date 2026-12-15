@@ -1,5 +1,6 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_safe.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
@@ -149,12 +150,11 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
             ),
           );
 
-    return Scaffold(
+    final scaffold = Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: hasAppBar
           ? AppBar(
-              backgroundColor: widget.titleAppBar == null
-                  ? Colors.transparent
-                  : null,
+              backgroundColor: Colors.transparent,
               title: widget.titleAppBar != null
                   ? Text(widget.titleAppBar!)
                   : null,
@@ -171,6 +171,13 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
       extendBody: widget.extendBody,
       // Barra de navegación inferior para navegar entre páginas.
       bottomNavigationBar: widget.bottomNavigationBar,
+    );
+
+    // En rutas apiladas pinta el degradado opaco para que CupertinoPageTransitionsBuilder deslice sin transparencias.
+    if (Scaffold.maybeOf(context) != null) return scaffold;
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: AppColor.backgroundGradient(context)),
+      child: scaffold,
     );
   }
 }

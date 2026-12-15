@@ -14,7 +14,7 @@ import 'package:colportando/features/sales/presentation/screens/payments_screen.
 import 'package:colportando/features/sales/presentation/screens/sales_screen.dart';
 import 'package:colportando/features/trainings/presentation/screens/trainings_screen.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
-import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
+// import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 // Roles y condiciones reales devueltos por el backend en workspace/context.
@@ -164,11 +164,7 @@ class RoleNavigationConfig {
         label: 'Materiales',
         screen: CatalogScreen(),
       ),
-      _NavOption(
-        icon: AppIcon.lockOutline,
-        label: 'Roles y accesos',
-        screen: ClubRolesScreen(),
-      ),
+      // _NavOption(icon: AppIcon.lockOutline, label: 'Roles y accesos', screen: ClubRolesScreen()),
       _NavOption(
         icon: AppIcon.acquisitions,
         label: 'Adquisiciones',

@@ -1,17 +1,17 @@
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/theme/app_text.dart';
-import 'package:colportando/core/widgets/navigation/transitions_format.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class GlobalTheme {
   static const PageTransitionsTheme _pageTransitions = PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: TransitionsFormat(),
-      TargetPlatform.iOS: TransitionsFormat(),
-      TargetPlatform.macOS: TransitionsFormat(),
-      TargetPlatform.windows: TransitionsFormat(),
-      TargetPlatform.linux: TransitionsFormat(),
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
     },
   );
 

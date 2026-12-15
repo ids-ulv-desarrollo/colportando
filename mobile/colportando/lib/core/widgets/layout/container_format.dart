@@ -1,4 +1,4 @@
-import 'package:colportando/core/extensions/theme_extensions.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -20,21 +20,18 @@ class ContainerFormat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Ink(
+    return Container(
       width: width ?? double.infinity,
-      decoration: BoxDecoration(
-        color: color ?? context.colorScheme.surface,
+      decoration: AppColor.glassDecoration(
+        context,
         borderRadius: AppSpacing.borderMedium,
-        boxShadow: [
-          BoxShadow(
-            color: context.colorScheme.onSurface.withOpacity(0.2),
-            blurRadius: 0.5,
-            offset: const Offset(0, 0.1),
-          ),
-        ],
+        color: color,
+        isCard: true,
       ),
-      child: ClipRRect(
+      child: Material(
+        type: MaterialType.transparency,
         borderRadius: AppSpacing.borderMedium,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: AppSpacing.borderMedium,
           onTap: onPressed,
@@ -42,7 +39,7 @@ class ContainerFormat extends StatelessWidget {
             padding: padding ?? AppSpacing.paddingSmall,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: .stretch,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
             ),
           ),

@@ -25,19 +25,24 @@ class FilterChipFormat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.theme.brightness == Brightness.dark;
     final textColor = isSelected
-        ? AppColor.white
+        ? context.colorScheme.surface
         : context.colorScheme.onSurface;
     final badgeBg = isSelected
-        ? AppColor.white.withValues(alpha: 0.22)
+        ? context.colorScheme.surface.withValues(alpha: isDark ? 0.14 : 0.22)
         : context.colorScheme.onSurface.withValues(alpha: 0.10);
 
     final chip = Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       decoration: BoxDecoration(
-        color: isSelected ? AppColor.primary : context.colorScheme.surface,
+        color: isSelected
+            ? context.colorScheme.onSurface
+            : AppColor.tonalBg(context),
         borderRadius: AppSpacing.borderMedium,
-        border: isSelected ? null : Border.all(color: AppColor.glassStroke(context)),
+        border: isSelected
+            ? null
+            : Border.all(color: AppColor.tonalBorder(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -46,7 +51,7 @@ class FilterChipFormat extends StatelessWidget {
             Icon(
               Icons.circle,
               size: 7,
-              color: isSelected ? AppColor.white : dotColor,
+              color: isSelected ? context.colorScheme.surface : dotColor,
             ),
             if (label.isNotEmpty) const SizedBox(width: 6),
           ],

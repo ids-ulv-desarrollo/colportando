@@ -153,8 +153,9 @@ class ButtonFormat {
     GlobalKey<FormState>? formKey,
     VoidCallback onPressed,
   ) {
-    if (formKey == null || (formKey.currentState?.validate() ?? false))
+    if (formKey == null || (formKey.currentState?.validate() ?? false)) {
       onPressed();
+    }
   }
 }
 
@@ -272,14 +273,8 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
                     foregroundColor: AppColor.white,
                   )
                 : OutlinedButton.styleFrom(
-                    backgroundColor: context.colorScheme.onSurface.withValues(
-                      alpha: 0.06,
-                    ),
-                    side: BorderSide(
-                      color: context.colorScheme.onSurface.withValues(
-                        alpha: 0.16,
-                      ),
-                    ),
+                    backgroundColor: AppColor.tonalBg(context),
+                    side: BorderSide(color: AppColor.tonalBorder(context)),
                   ),
             icon: iconWidget,
             onPressed: onTap,

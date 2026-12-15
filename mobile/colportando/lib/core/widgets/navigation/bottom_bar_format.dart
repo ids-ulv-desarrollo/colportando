@@ -36,109 +36,89 @@ class BottomBarFormat extends StatelessWidget {
     final count = items.length;
     final hasSelection = selectedIndex >= 0 && selectedIndex < count;
     final totalWeight = hasSelection ? (count - 1) + _selectedWeight : count;
-    final isDark = context.theme.brightness == Brightness.dark;
-    final barColor = AppColor.glassBg(context);
-    final borderColor = AppColor.glassStroke(context);
 
     return RepaintBoundary(
       child: SafeArea(
         top: false,
         child: Container(
-        margin: const EdgeInsets.only(bottom: 10, left: 16, right: 16),
-        height: MediaQuery.textScalerOf(context).scale(60),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: AppColor.black.withValues(alpha: isDark ? 0.35 : 0.12),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: ColoredBox(
-              color: barColor,
+          margin: const EdgeInsets.only(bottom: 10, left: 16, right: 16),
+          height: MediaQuery.textScalerOf(context).scale(60),
+          decoration: AppColor.glassDecoration(context, borderRadius: BorderRadius.circular(999)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: AppColor.glassBlur, sigmaY: AppColor.glassBlur),
               child: LayoutBuilder(
-          builder: (context, constraints) {
-            final innerWidth = constraints.maxWidth - (_innerPadding * 2);
-            final unitWidth = innerWidth / totalWeight;
+                  builder: (context, constraints) {
+                    final innerWidth =
+                        constraints.maxWidth - (_innerPadding * 2);
+                    final unitWidth = innerWidth / totalWeight;
 
-            double itemWidth(int i) =>
-                (hasSelection && i == selectedIndex)
-                ? unitWidth * _selectedWeight
-                : unitWidth;
+                    double itemWidth(int i) =>
+                        (hasSelection && i == selectedIndex)
+                        ? unitWidth * _selectedWeight
+                        : unitWidth;
 
-            double itemLeft(int targetIndex) {
-              var offset = 0.0;
-              for (var i = 0; i < targetIndex; i++) {
-                offset += itemWidth(i);
-              }
-              return offset;
-            }
+                    double itemLeft(int targetIndex) {
+                      var offset = 0.0;
+                      for (var i = 0; i < targetIndex; i++) {
+                        offset += itemWidth(i);
+                      }
+                      return offset;
+                    }
 
-            return Stack(
-              children: [
-                AnimatedPositioned(
-                  duration: _animDuration,
-                  curve: _animCurve,
-                  left:
-                      _innerPadding +
-                      (hasSelection ? itemLeft(selectedIndex) : 0),
-                  top: _innerPadding,
-                  bottom: _innerPadding,
-                  width: hasSelection ? itemWidth(selectedIndex) : unitWidth,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 180),
-                    opacity: hasSelection ? 1 : 0,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppColor.primary,
-                            AppColor.primary.withValues(alpha: 0.85),
-                          ],
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: _animDuration,
+                          curve: _animCurve,
+                          left:
+                              _innerPadding +
+                              (hasSelection ? itemLeft(selectedIndex) : 0),
+                          top: _innerPadding,
+                          bottom: _innerPadding,
+                          width: hasSelection
+                              ? itemWidth(selectedIndex)
+                              : unitWidth,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 180),
+                            opacity: hasSelection ? 1 : 0,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                color: AppColor.navActiveBg(context),
+                                border: Border.all(
+                                  color: AppColor.navActiveBorder(context),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                        border: Border.all(
-                          color: AppColor.white.withValues(alpha: 0.25),
-                        ),
-                      ),
-                    ),
-                  ),
+                        for (var i = 0; i < count; i++)
+                          AnimatedPositioned(
+                            duration: _animDuration,
+                            curve: _animCurve,
+                            left: _innerPadding + itemLeft(i),
+                            top: _innerPadding,
+                            bottom: _innerPadding,
+                            width: itemWidth(i),
+                            child: _TabItem(
+                              index: i,
+                              item: items[i],
+                              isSelected: hasSelection && selectedIndex == i,
+                              onPressed: onPressed,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
-                for (var i = 0; i < count; i++)
-                  AnimatedPositioned(
-                    duration: _animDuration,
-                    curve: _animCurve,
-                    left: _innerPadding + itemLeft(i),
-                    top: _innerPadding,
-                    bottom: _innerPadding,
-                    width: itemWidth(i),
-                    child: _TabItem(
-                      index: i,
-                      item: items[i],
-                      isSelected: hasSelection && selectedIndex == i,
-                      onPressed: onPressed,
-                    ),
-                  ),
-              ],
-            );
-          },
+              ),
+            ),
+          ),
         ),
-      ),
-      ),
-      ),
-      ),
-      ),
-    );
-  }
+      );
+    }
 }
 
 // Widget interno para cada pestaña de la cápsula.
@@ -158,7 +138,7 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isSelected
-        ? AppColor.white
+        ? AppColor.navActiveFg(context)
         : context.colorScheme.onSurfaceVariant;
 
     return Material(
@@ -190,7 +170,7 @@ class _TabItem extends StatelessWidget {
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
                       style: context.textTheme.labelMedium?.copyWith(
-                        color: AppColor.white,
+                        color: color,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

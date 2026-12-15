@@ -123,6 +123,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       child: ExitConfirmationFormat(
         enabled: _selectedDrawerIndex == null,
         child: Scaffold(
+          backgroundColor: Colors.transparent,
           extendBody: true,
           drawer: (isTablet || drawerItems.isEmpty)
               ? null

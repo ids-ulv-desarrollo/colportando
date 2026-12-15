@@ -103,8 +103,6 @@ class _SideBarFormatState extends State<SideBarFormat> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.theme.brightness == Brightness.dark;
-    final surfaceColor = AppColor.glassBg(context);
     final borderColor = AppColor.glassStroke(context);
     final activeTop = _activeListTop();
 
@@ -140,26 +138,10 @@ class _SideBarFormatState extends State<SideBarFormat> {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(999),
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColor.primary,
-                                  AppColor.primary.withValues(alpha: 0.85),
-                                ],
-                              ),
+                              color: AppColor.navActiveBg(context),
                               border: Border.all(
-                                color: AppColor.white.withValues(alpha: 0.25),
+                                color: AppColor.navActiveBorder(context),
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColor.primary.withValues(
-                                    alpha: 0.24,
-                                  ),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -220,11 +202,22 @@ class _SideBarFormatState extends State<SideBarFormat> {
     );
 
     if (widget.isDrawer) {
+      const radius = BorderRadius.horizontal(right: Radius.circular(24));
       return ClipRRect(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
+        borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Material(color: surfaceColor, child: content),
+          filter: ImageFilter.blur(
+            sigmaX: AppColor.glassBlur,
+            sigmaY: AppColor.glassBlur,
+          ),
+          child: Container(
+            decoration: AppColor.glassDecoration(
+              context,
+              borderRadius: radius,
+              border: Border(right: BorderSide(color: borderColor)),
+            ),
+            child: Material(color: Colors.transparent, child: content),
+          ),
         ),
       );
     }
@@ -234,22 +227,15 @@ class _SideBarFormatState extends State<SideBarFormat> {
       curve: _animCurve,
       width: _isExpanded ? 240 : 76,
       margin: const EdgeInsets.fromLTRB(12, 12, 0, 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: AppColor.black.withValues(alpha: isDark ? 0.32 : 0.10),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppColor.glassDecoration(context),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: ColoredBox(color: surfaceColor, child: content),
+          filter: ImageFilter.blur(
+            sigmaX: AppColor.glassBlur,
+            sigmaY: AppColor.glassBlur,
+          ),
+          child: content,
         ),
       ),
     );
@@ -344,7 +330,7 @@ class _SidebarNavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.theme.brightness == Brightness.dark;
     final contentColor = isSelected
-        ? AppColor.white
+        ? AppColor.navActiveFg(context)
         : (isDark
               ? context.colorScheme.onSurfaceVariant
               : AppColor.black.withValues(alpha: 0.78));
@@ -356,27 +342,9 @@ class _SidebarNavTile extends StatelessWidget {
       height: 46,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: showOwnPill
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColor.primary,
-                  AppColor.primary.withValues(alpha: 0.85),
-                ],
-              )
-            : null,
+        color: showOwnPill ? AppColor.navActiveBg(context) : null,
         border: showOwnPill
-            ? Border.all(color: AppColor.white.withValues(alpha: 0.25))
-            : null,
-        boxShadow: showOwnPill
-            ? [
-                BoxShadow(
-                  color: AppColor.primary.withValues(alpha: 0.24),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ]
+            ? Border.all(color: AppColor.navActiveBorder(context))
             : null,
       ),
       child: Material(

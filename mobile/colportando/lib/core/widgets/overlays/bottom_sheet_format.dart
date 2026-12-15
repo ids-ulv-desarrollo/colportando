@@ -34,25 +34,17 @@ class BottomSheetFormat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glassColor = AppColor.glassBg(context);
-    final borderColor = AppColor.glassStroke(context);
+    const radius = BorderRadius.vertical(top: Radius.circular(24));
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+        filter: ImageFilter.blur(sigmaX: AppColor.glassBlur, sigmaY: AppColor.glassBlur),
         child: Container(
-          decoration: BoxDecoration(
-            color: glassColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: borderColor)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColor.black.withValues(alpha: 0.12),
-                blurRadius: 24,
-                offset: const Offset(0, -4),
-              ),
-            ],
+          decoration: AppColor.glassDecoration(
+            context,
+            borderRadius: radius,
+            border: Border(top: BorderSide(color: AppColor.glassStroke(context))),
           ),
           child: SafeArea(
             child: ConstrainedBox(
@@ -96,10 +88,7 @@ class BottomSheetFormat extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ?content,
-                            ...children,
-                          ],
+                          children: [?content, ...children],
                         ),
                       ),
                     ),

@@ -142,18 +142,7 @@ class AuthShellFormat extends StatelessWidget {
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF1B3463),
-                  Color(0xFF0F1B33),
-                  Color(0xFF0A101D),
-                ],
-                stops: [0.0, 0.52, 1.0],
-              ),
-            ),
+            decoration: const BoxDecoration(gradient: AppColor.darkBackgroundGradient),
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(

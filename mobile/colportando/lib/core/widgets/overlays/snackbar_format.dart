@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
-import 'package:colportando/main.dart';
+import 'package:colportando/app.dart';
 import 'package:flutter/material.dart';
 
 // Toast superior en Overlay raíz para verse incluso sobre BottomSheetFormat y DialogFormat.

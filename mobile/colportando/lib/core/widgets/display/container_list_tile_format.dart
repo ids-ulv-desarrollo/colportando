@@ -23,6 +23,7 @@ class ContainerListTile extends StatefulWidget {
   final Widget? trailing;
   final bool showTrailing;
   final Color? color;
+  final Widget? body;
   final List<Widget> expandedChild;
 
   const ContainerListTile({
@@ -40,6 +41,7 @@ class ContainerListTile extends StatefulWidget {
     this.trailing,
     this.showTrailing = true,
     this.color,
+    this.body,
     this.expandedChild = const [],
   });
 
@@ -113,6 +115,7 @@ class _ContainerListTileState extends State<ContainerListTile> {
                                     : null)))
                     : null,
               ),
+              if (widget.body != null) widget.body!,
               if (_isExpanded) ...widget.expandedChild,
             ],
           ),
@@ -123,8 +126,12 @@ class _ContainerListTileState extends State<ContainerListTile> {
             decoration: BoxDecoration(
               color: isDark
                   ? AppColor.backgroundDark.withValues(alpha: 0.45)
-                  : AppColor.gray.withValues(alpha: 0.08),
-              border: Border(top: BorderSide(color: dividerColor)),
+                  : AppColor.black.withValues(alpha: 0.035),
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? dividerColor : const Color(0x120F172A),
+                ),
+              ),
             ),
             child: Row(
               children: [
