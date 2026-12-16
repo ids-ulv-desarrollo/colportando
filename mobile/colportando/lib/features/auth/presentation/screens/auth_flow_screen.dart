@@ -135,7 +135,6 @@ class _AuthFlowScreenState extends State<AuthFlowScreen>
       },
       child: AuthShellFormat.buildPage(
         context,
-        showHeroTitle: _targetStep == _AuthStep.login,
         card: flipper,
       ),
     );

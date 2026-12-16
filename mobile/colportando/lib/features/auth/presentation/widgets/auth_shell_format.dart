@@ -4,13 +4,13 @@ import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 // Contenedor auth homologado: fondo global claro/oscuro, tarjeta glass unificada y barra inferior.
 class AuthShellFormat extends StatelessWidget {
   final GlobalKey<FormState>? formKey;
   final String title;
   final String? subtitle;
-  final bool showHeroTitle;
   final bool showBackButton;
   final bool cardOnly;
   final String backLabel;
@@ -22,7 +22,6 @@ class AuthShellFormat extends StatelessWidget {
     this.formKey,
     required this.title,
     this.subtitle,
-    this.showHeroTitle = false,
     this.showBackButton = true,
     this.cardOnly = false,
     this.backLabel = 'Volver',
@@ -98,68 +97,27 @@ class AuthShellFormat extends StatelessWidget {
     );
   }
 
-  // Marco fijo compartido: marca, título hero opcional, tarjeta y barra inferior de estado.
+  // Marco fijo compartido: marca, tarjeta y barra inferior de estado.
   static Widget buildPage(
     BuildContext context, {
-    required bool showHeroTitle,
     required Widget card,
   }) {
     final isSplit = AppBreakpoint.isTablet(context);
-    final isSmall = AppBreakpoint.isSmallMobile(context);
-    final onSurface = context.colorScheme.onSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final imagoAsset = isDark
+        ? 'assets/images/Imago N.svg'
+        : 'assets/images/Imago.svg';
 
-    final brandBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              'assets/images/logo_t.png',
-              height: 48,
-              excludeFromSemantics: true,
-            ),
-            AppSpacing.widthSmall,
-            Text(
-              'Colportando',
-              style: TextStyle(
-                color: onSurface,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+    final brandBlock = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: isSplit ? 560 : double.infinity),
+      child: AspectRatio(
+        aspectRatio: 3,
+        child: SvgPicture.asset(
+          imagoAsset,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topLeft,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 200),
-            opacity: showHeroTitle ? 1 : 0,
-            child: showHeroTitle
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppSpacing.heightMedium,
-                      Text(
-                        'Tu centro de control comienza aquí',
-                        style: TextStyle(
-                          color: onSurface,
-                          fontSize: isSplit ? 42 : (isSmall ? 26 : 32),
-                          fontWeight: FontWeight.w800,
-                          height: 1.1,
-                          letterSpacing: -0.6,
-                        ),
-                      ),
-                    ],
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ),
-      ],
+      ),
     );
 
     final scaffold = Scaffold(
@@ -170,7 +128,7 @@ class AuthShellFormat extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isSmall ? 14 : 22,
+                  horizontal: isSplit ? 24 : 16,
                   vertical: 28,
                 ),
                 child: ConstrainedBox(
@@ -243,6 +201,6 @@ class AuthShellFormat extends StatelessWidget {
       children: children,
     );
     if (cardOnly) return card;
-    return buildPage(context, showHeroTitle: showHeroTitle, card: card);
+    return buildPage(context, card: card);
   }
 }

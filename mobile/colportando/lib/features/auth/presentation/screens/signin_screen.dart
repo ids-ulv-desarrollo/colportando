@@ -65,7 +65,6 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
       formKey: _formKey,
       title: "Iniciar sesión",
       subtitle: "Ingresa tus credenciales para continuar.",
-      showHeroTitle: true,
       showBackButton: false,
       cardOnly: widget.cardOnly,
       children: [
