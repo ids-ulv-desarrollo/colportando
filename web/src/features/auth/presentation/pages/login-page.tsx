@@ -220,13 +220,8 @@ export function LoginPage({ initialFace = 'login' }: { initialFace?: 'login' | '
     <div className={styles.page}>
       <div className={`${styles.splitLayout} page-enter`}>
         <div className={styles.hero}>
-          <div className={styles.brandRow}>
-            <img src="/logo.svg" alt="" className={styles.brandLogo} />
-            <span className={styles.brandName}>Colportando</span>
-          </div>
-          <div className={`${styles.heroCollapse} ${activeView === 'login' ? styles.heroCollapseOpen : ''}`} aria-hidden={activeView !== 'login'}>
-            <h1 className={styles.heroTitle}>Tu centro de control comienza aquí</h1>
-          </div>
+          <img src="/Imago.svg" alt="Colportando" className={`${styles.brandImago} ${styles.brandImagoLight}`} />
+          <img src="/Imago%20N.svg" alt="Colportando" className={`${styles.brandImago} ${styles.brandImagoDark}`} />
         </div>
 
         <div className={styles.cardScene}>
