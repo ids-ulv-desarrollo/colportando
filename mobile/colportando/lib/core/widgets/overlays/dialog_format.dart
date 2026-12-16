@@ -11,6 +11,8 @@ class DialogFormat extends StatelessWidget {
   final VoidCallback onPressed;
   final GlobalKey<FormState>? formKey;
   final bool isLoading;
+  final bool isDanger;
+  final bool popOnConfirm;
 
   const DialogFormat({
     super.key,
@@ -19,13 +21,14 @@ class DialogFormat extends StatelessWidget {
     required this.onPressed,
     this.formKey,
     this.isLoading = false,
+    this.isDanger = false,
+    this.popOnConfirm = true,
   });
 
   // Muestra el diálogo bloqueando el cierre al tocar fuera de él.
   Future<T?> show<T>(BuildContext context) {
     return showDialog<T>(
       context: context,
-      barrierDismissible: false,
       barrierColor: AppColor.glassBarrierColor(context),
       builder: (_) => this,
     );
@@ -79,10 +82,11 @@ class DialogFormat extends StatelessWidget {
           ButtonFormat.dialog(
             onConfirm: () {
               onPressed();
-              Navigator.pop(context);
+              if (popOnConfirm) Navigator.pop(context);
             },
             formKey: formKey,
             isLoading: isLoading,
+            isDanger: isDanger,
           ),
         ],
       ),

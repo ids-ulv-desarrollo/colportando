@@ -1,4 +1,4 @@
-import { Activity01Icon, Add01Icon, Analytics01Icon, ArrowDown01Icon, ArrowRight01Icon, Building03Icon, Calendar01Icon, Cancel01Icon, CheckListIcon, Clock01Icon, ComputerUserIcon, CreditCardIcon, DashboardSquare02Icon, Delete02Icon, Edit03Icon, EyeClosedIcon, EyeIcon, File01Icon, File02Icon, Home07Icon, LandmarkIcon, LockKeyIcon, LockPasswordIcon, Logout01Icon, Mail01Icon, Menu04Icon, MoneyReceive01Icon, MoreHorizontalIcon, Notification01Icon, Search01Icon, Settings01Icon, ShieldCheckIcon, SignpostIcon, Tick01Icon, UserBlock01Icon, UserGroupIcon, UserIcon, UserTime02Icon } from '@hugeicons/core-free-icons';
+import { Activity01Icon, Add01Icon, Analytics01Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, Building03Icon, Calendar01Icon, Cancel01Icon, CheckListIcon, Clock01Icon, ComputerIcon, ComputerUserIcon, CreditCardIcon, DashboardSquare02Icon, Delete02Icon, Edit03Icon, EyeClosedIcon, EyeIcon, File01Icon, File02Icon, Home07Icon, LandmarkIcon, LockKeyIcon, LockPasswordIcon, Logout01Icon, Mail01Icon, Menu04Icon, MoneyReceive01Icon, Moon02Icon, MoreHorizontalIcon, Notification01Icon, Search01Icon, Settings01Icon, ShieldCheckIcon, SignpostIcon, Sun03Icon, Tick01Icon, UserBlock01Icon, UserGroupIcon, UserIcon, UserTime02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 export interface IconProps {
@@ -65,6 +65,18 @@ export const AppIcon = {
   ),
   arrowRight: ({ size = 20, color, className }: IconProps = {}) => (
     <HugeiconsIcon icon={ArrowRight01Icon} size={size} color={color} className={className} />
+  ),
+  arrowLeft: ({ size = 20, color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={ArrowLeft01Icon} size={size} color={color} className={className} />
+  ),
+  sun: ({ size = 20, color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={Sun03Icon} size={size} color={color} className={className} />
+  ),
+  moon: ({ size = 20, color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={Moon02Icon} size={size} color={color} className={className} />
+  ),
+  systemTheme: ({ size = 20, color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={ComputerIcon} size={size} color={color} className={className} />
   ),
   arrowDown: ({ size = 20, color, className }: IconProps = {}) => (
     <HugeiconsIcon icon={ArrowDown01Icon} size={size} color={color} className={className} />

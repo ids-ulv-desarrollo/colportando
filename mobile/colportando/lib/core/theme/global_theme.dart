@@ -145,7 +145,7 @@ class GlobalTheme {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         textStyle: AppText.bodySecondary,
-        foregroundColor: AppColor.primary,
+        foregroundColor: AppColor.black,
         disabledForegroundColor: AppColor.gray,
       ),
     ),
@@ -406,7 +406,7 @@ class GlobalTheme {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         textStyle: AppText.bodySecondary,
-        foregroundColor: AppColor.primary,
+        foregroundColor: AppColor.white,
         disabledForegroundColor: AppColor.grayDark,
       ),
     ),

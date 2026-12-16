@@ -26,7 +26,6 @@ class ContainerFormat extends StatelessWidget {
         context,
         borderRadius: AppSpacing.borderMedium,
         color: color,
-        isCard: true,
       ),
       child: Material(
         type: MaterialType.transparency,

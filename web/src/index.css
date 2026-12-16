@@ -39,11 +39,21 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --card-padding: clamp(14px, 2vw, 20px);
-  --glass-bg: rgba(255, 255, 255, 0.62);
+  --app-bg-gradient: radial-gradient(circle at 85% 15%, rgba(36, 158, 109, 0.04), transparent 55%), linear-gradient(135deg, #D4E2F4 0%, #EAEFF7 52%, #F5F8FC 100%);
+  --glass-bg: rgba(255, 255, 255, 0.52);
+  --glass-blur: blur(18px) saturate(155%);
   --glass-border: rgba(15, 23, 42, 0.14);
   --glass-barrier: rgba(15, 23, 42, 0.14);
   --glass-sheen: rgba(255, 255, 255, 0.22);
   --glass-shadow: 0 14px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --nav-active-bg: rgba(36, 158, 109, 0.14);
+  --nav-active-border: rgba(36, 158, 109, 0.24);
+  --nav-active-fg: #249E6D;
+  color-scheme: light;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 /* Paleta en modo oscuro sincronizada con AppColor (manual o automática por sistema) */
@@ -56,11 +66,15 @@
   --color-inactive: #FFFFFF3D;
   --color-border: #334155;
   --color-accent-light: #249E6D29;
-  --glass-bg: rgba(30, 41, 59, 0.45);
+  --app-bg-gradient: radial-gradient(circle at 85% 15%, rgba(36, 158, 109, 0.08), transparent 55%), linear-gradient(135deg, #1B3463 0%, #0F1B33 52%, #0A101D 100%);
+  --glass-bg: rgba(30, 41, 59, 0.52);
   --glass-border: rgba(255, 255, 255, 0.22);
   --glass-barrier: rgba(15, 23, 42, 0.30);
   --glass-sheen: rgba(255, 255, 255, 0.10);
   --glass-shadow: 0 14px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --nav-active-bg: rgba(36, 158, 109, 0.20);
+  --nav-active-border: rgba(36, 158, 109, 0.30);
+  --nav-active-fg: #4ADE80;
   color-scheme: dark;
 }
 
@@ -74,11 +88,15 @@
     --color-inactive: #FFFFFF3D;
     --color-border: #334155;
     --color-accent-light: #249E6D29;
-    --glass-bg: rgba(30, 41, 59, 0.45);
+    --app-bg-gradient: radial-gradient(circle at 85% 15%, rgba(36, 158, 109, 0.08), transparent 55%), linear-gradient(135deg, #1B3463 0%, #0F1B33 52%, #0A101D 100%);
+    --glass-bg: rgba(30, 41, 59, 0.52);
     --glass-border: rgba(255, 255, 255, 0.22);
     --glass-barrier: rgba(15, 23, 42, 0.30);
     --glass-sheen: rgba(255, 255, 255, 0.10);
     --glass-shadow: 0 14px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --nav-active-bg: rgba(36, 158, 109, 0.20);
+    --nav-active-border: rgba(36, 158, 109, 0.30);
+    --nav-active-fg: #4ADE80;
     color-scheme: dark;
   }
 }
@@ -96,8 +114,19 @@ body {
   font-family: var(--font-family);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
-  background-color: var(--color-background);
+  background: var(--app-bg-gradient) fixed;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Desactiva el fundido por defecto para que el clip-path circular revele el tema nuevo. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 img {

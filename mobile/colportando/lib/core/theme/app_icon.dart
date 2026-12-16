@@ -149,6 +149,11 @@ class AppIcon {
     'assets/icons/Adquisición_add.svg',
   );
   static const Widget bookmarkSolid = _SvgIcon('assets/icons/star_solid.svg');
+  static const Widget sun = HugeIcon(icon: HugeIcons.strokeRoundedSun03);
+  static const Widget moon = HugeIcon(icon: HugeIcons.strokeRoundedMoon02);
+  static const Widget systemTheme = HugeIcon(
+    icon: HugeIcons.strokeRoundedComputer,
+  );
 }
 
 // Renderiza un SVG adaptando su tamaño y color al IconTheme activo.

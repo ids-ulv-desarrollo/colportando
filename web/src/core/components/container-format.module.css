@@ -1,17 +1,18 @@
 .container {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
   padding: var(--card-padding);
+  box-shadow: var(--glass-shadow);
 }
 
 .primary {
-  background-color: var(--color-container);
+  background-color: var(--glass-bg);
 }
 
 .secondary {
-  background-color: var(--color-container-contrast);
+  background-color: rgba(15, 23, 42, 0.04);
 }
 
 .auth {

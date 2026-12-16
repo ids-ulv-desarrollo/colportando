@@ -51,8 +51,8 @@ class AppColor {
   static bool _isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
-  // Desenfoque estándar para todas las capas flotantes con glassmorphism real.
-  static const double glassBlur = 20;
+  // Desenfoque estándar para capas flotantes, equivalente visual a blur(18px) en CSS.
+  static const double glassBlur = 14;
 
   // Fondo translúcido simétrico (52%) para capas flotantes con blur real (BottomBar, SideBar, Drawer, Sheets y Diálogos).
   static Color glassBg(BuildContext context) =>
@@ -64,32 +64,37 @@ class AppColor {
   static Color glassBarrierColor(BuildContext context) =>
       _isDark(context) ? const Color(0x4D0F172A) : const Color(0x240F172A);
 
-  // Decoración glass unificada (isCard: cristal ligero sin blur; por defecto: capa flotante).
+  // Decoración glass unificada para tarjetas y capas flotantes.
   static BoxDecoration glassDecoration(
     BuildContext context, {
     BorderRadius? borderRadius,
     BoxBorder? border,
     Color? color,
-    bool isCard = false,
   }) => BoxDecoration(
-    color: color ?? (isCard ? null : glassBg(context)),
-    gradient: (isCard && color == null) ? cardGlassGradient(context) : null,
+    color: color,
+    gradient: color == null ? _floatingGlassGradient(context) : null,
     borderRadius: borderRadius ?? BorderRadius.circular(24),
-    border:
-        border ??
-        Border.all(
-          color: isCard ? cardGlassStroke(context) : glassStroke(context),
-        ),
+    border: border ?? Border.all(color: glassStroke(context)),
     boxShadow: [
       BoxShadow(
         color: _isDark(context)
-            ? const Color(0x38020617)
-            : const Color(0x141E3A5F),
-        blurRadius: isCard ? 16 : 20,
-        offset: Offset(0, isCard ? 4 : 6),
+            ? const Color(0x6B020617)
+            : const Color(0x200F172A),
+        blurRadius: 28,
+        offset: const Offset(0, 12),
       ),
     ],
   );
+
+  // Degradado cristalino sutil para capas flotantes equivalente al Drawer de Web.
+  static LinearGradient _floatingGlassGradient(BuildContext context) =>
+      LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: _isDark(context)
+            ? const [Color(0x801E293B), Color(0x5C1E293B)]
+            : const [Color(0x8AFFFFFF), Color(0x5EFFFFFF)],
+      );
 
   // GRADIENTES Y SUPERFICIES
 
@@ -111,20 +116,6 @@ class AppColor {
           colors: [Color(0xFFD4E2F4), Color(0xFFEAEFF7), Color(0xFFF5F8FC)],
           stops: [0.0, 0.52, 1.0],
         );
-
-  // Degradado glass ligero sin blur para tarjetas repetitivas (ContainerFormat).
-  static LinearGradient cardGlassGradient(BuildContext context) =>
-      LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: _isDark(context)
-            ? const [Color(0x851E293B), Color(0x4D1E293B)]
-            : const [Color(0x99FFFFFF), Color(0x52FFFFFF)],
-      );
-
-  // Borde especular para tarjetas de cristal ligero (ContainerFormat).
-  static Color cardGlassStroke(BuildContext context) =>
-      _isDark(context) ? const Color(0x2EFFFFFF) : const Color(0xCCFFFFFF);
 
   // Relleno tonal sutil compartido (ButtonFormat.secondary, filtros inactivos y métricas).
   static Color tonalBg(BuildContext context) =>
