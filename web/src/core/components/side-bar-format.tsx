@@ -116,7 +116,12 @@ export function SideBarFormat({
 
       <nav ref={navRef} className={styles.nav}>
         <span className={styles.slidingPill} aria-hidden="true" />
-        {items.map(renderItem)}
+        {items.map((item, idx) => (
+          <span key={item.path} className={styles.navEntry}>
+            {isDrawer && idx === 4 && <span className={styles.sectionDivider} aria-hidden="true" />}
+            {renderItem(item)}
+          </span>
+        ))}
       </nav>
 
       {(footerItems.length > 0 || onLogout) && (

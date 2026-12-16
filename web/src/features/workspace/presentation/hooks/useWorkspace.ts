@@ -75,7 +75,20 @@ export function useWorkspace() {
   const accountId = user?.accountId ?? null;
 
   useEffect(() => {
-    if (!accountId) return;
+    if (!accountId) {
+      if (state.accountId !== null || state.data !== null || state.error !== null) {
+        setState({
+          accountId: null,
+          data: null,
+          campaigns: [],
+          selectedClubId: '',
+          selectedCampaignId: '',
+          isLoading: false,
+          error: null,
+        });
+      }
+      return;
+    }
     if (state.accountId !== accountId && !state.isLoading) {
       void fetchWorkspaceContext(accountId);
     }

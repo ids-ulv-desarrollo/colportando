@@ -17,11 +17,13 @@ export interface ButtonFormatProps extends ButtonHTMLAttributes<HTMLButtonElemen
 export function ButtonFormat({ children, variant = 'primary', size = 'normal', fullWidth = false, isLoading = false, isError = false, className, disabled, ...rest }: ButtonFormatProps) {
   const [feedback, setFeedback] = useState<'idle' | 'success' | 'error'>('idle');
   const prevLoadingRef = useRef(isLoading);
+  const triggeredRef = useRef(false);
 
   useEffect(() => {
     const finished = prevLoadingRef.current && !isLoading;
     prevLoadingRef.current = isLoading;
-    if (!finished) return;
+    if (!finished || !triggeredRef.current) return;
+    triggeredRef.current = false;
     const next = isError ? 'error' : 'success';
     const startTimer = setTimeout(() => setFeedback(next), 0);
     const resetTimer = setTimeout(() => setFeedback('idle'), next === 'error' ? 380 : 750);
@@ -45,7 +47,15 @@ export function ButtonFormat({ children, variant = 'primary', size = 'normal', f
     .join(' ');
 
   return (
-    <button className={classNames} disabled={disabled || isLoading} {...rest}>
+    <button
+      className={classNames}
+      disabled={disabled || isLoading}
+      {...rest}
+      onClick={(e) => {
+        triggeredRef.current = true;
+        rest.onClick?.(e);
+      }}
+    >
       {isLoading ? (
         <span className={styles.spinner} aria-label="Cargando" />
       ) : feedback === 'success' ? (

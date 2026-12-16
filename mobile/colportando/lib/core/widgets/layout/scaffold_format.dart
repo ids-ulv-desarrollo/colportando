@@ -1,10 +1,9 @@
+import 'dart:ui';
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_safe.dart';
-import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/layout/responsive_grid.dart';
 import 'package:colportando/core/widgets/display/skeleton_format.dart';
 import 'package:flutter/material.dart';
@@ -116,11 +115,27 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
     final effectiveLeading =
         widget.leading ??
         (hasAncestorDrawer
-            ? Padding(
-                padding: AppSpacing.paddingSmall,
-                child: ButtonFormat.icon(
-                  icon: AppIcon.menu(color: menuColor),
-                  onPressed: () => Scaffold.of(context).openDrawer(),
+            ? Center(
+                child: ClipOval(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: AppColor.glassBlur,
+                      sigmaY: AppColor.glassBlur,
+                    ),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: AppColor.glassDecoration(
+                        context,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: AppIcon.menu(color: menuColor),
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      ),
+                    ),
+                  ),
                 ),
               )
             : null);

@@ -246,7 +246,6 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                         child: ButtonFormat.secondary(
                           label: 'Acreditar',
                           icon: AppIcon.accredit,
-                          isLoading: trainingState.isLoading,
                           onPressed: () =>
                               _handleExperienceRecognition(activeClub.clubId),
                         ),
@@ -256,7 +255,6 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                         child: ButtonFormat.secondary(
                           label: 'Historial',
                           icon: AppIcon.history,
-                          isLoading: trainingState.isLoading,
                           onPressed: () =>
                               _handleMemberHistory(activeClub.clubId),
                         ),

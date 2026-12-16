@@ -52,6 +52,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
   String? _selectedCampaignId;
   String? _createdCatalogId;
   bool _isLoadingMaterials = true;
+  bool _isSaving = false;
   bool _catalogCreated = false;
 
   @override
@@ -142,8 +143,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
   }
 
   Future<void> _save() async {
-    if (ref.read(catalogProvider).isLoading ||
-        !(_formKey.currentState?.validate() ?? false)) {
+    if (_isSaving || !(_formKey.currentState?.validate() ?? false)) {
       return;
     }
     if (!_validateSelectedPrices()) return;
@@ -155,6 +155,8 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
           : '¿Deseas crear este catálogo?',
     );
     if (!confirmed || !mounted) return;
+    setState(() => _isSaving = true);
+    try {
 
     if (!_catalogCreated) {
       final result = await ref
@@ -228,6 +230,9 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
     if (!mounted) return;
     SnackBarFormat().show(context, 'Catálogo creado correctamente');
     Navigator.pop(context, _selectedCampaignId);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   String? _getCatalogId(Map<String, dynamic> response) {
@@ -381,7 +386,6 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isSaving = ref.watch(catalogProvider.select((s) => s.isLoading));
     final campaignIds = widget.campaigns
         .map((campaign) => campaign['campaignId'])
         .toSet();
@@ -478,13 +482,16 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
             onPressed: _isLoadingMaterials || _catalogCreated
                 ? () {}
                 : _selectMaterials,
-            isLoading: _isLoadingMaterials,
           ),
-          if (!_isLoadingMaterials && _materials.isEmpty)
-            ButtonFormat.text(
-              label: 'No hay libros cargados. Reintentar',
+          if (!_isLoadingMaterials && _materials.isEmpty) ...[
+            AppSpacing.heightSmall,
+            TextFormat.bodySecondary('No hay libros cargados.'),
+            AppSpacing.heightSmall,
+            ButtonFormat.secondary(
+              label: 'Reintentar',
               onPressed: _loadMaterials,
             ),
+          ],
           if (_isLoadingMaterials)
             const Padding(
               padding: AppSpacing.paddingSmall,
@@ -511,7 +518,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
           if (_catalogCreated && _createdCatalogId == null)
             ButtonFormat.primary(
               label: 'Cerrar y actualizar',
-              isLoading: isSaving,
+              isLoading: _isSaving,
               onPressed: () => Navigator.pop(context, _selectedCampaignId),
             )
           else
@@ -519,12 +526,12 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
               label: _catalogCreated ? 'Reintentar libros' : 'Crear catálogo',
               formKey: _formKey,
               onPressed: _save,
-              isLoading: isSaving || _isLoadingMaterials,
+              isLoading: _isSaving,
             ),
+          AppSpacing.heightSmall,
           ButtonFormat.secondary(
             label: 'Cancelar',
             onPressed: _cancel,
-            isLoading: isSaving,
           ),
         ],
       ),

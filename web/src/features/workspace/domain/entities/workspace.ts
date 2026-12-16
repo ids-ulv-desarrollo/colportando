@@ -37,7 +37,7 @@ export interface ListClubCampaignsParams {
 
 export type WebAccessScope = 'saas' | 'admin' | 'restricted';
 
-const SAAS_ROLE_CODES = new Set(['PLATFORM_ADMIN', 'SAAS_ADMIN']);
+const SAAS_ROLE_CODES = new Set(['PLATFORM_ADMIN', 'SAAS_ADMIN', 'SUPER_ADMIN']);
 const ADMIN_ROLE_CODES = new Set([
   'CLUB_ADMIN',
   'INSTITUTION_ADMIN',

@@ -12,13 +12,12 @@
     padding: 5px 8px;
     border-radius: 999px;
     background-color: var(--glass-bg);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
     display: flex;
     align-items: center;
-    justify-content: space-around;
     gap: 4px;
     z-index: 1000;
   }
@@ -31,8 +30,8 @@
     width: var(--mpill-w, 0px);
     transform: translateX(var(--mpill-x, 0px));
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--color-primary), #249e6dd9);
-    box-shadow: 0 6px 14px rgba(13, 148, 92, 0.28);
+    background: rgba(36, 158, 109, 0.16);
+    border: 1px solid rgba(36, 158, 109, 0.28);
     opacity: var(--mpill-opacity, 0);
     pointer-events: none;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
@@ -42,8 +41,10 @@
   .navItem {
     position: relative;
     z-index: 1;
+    flex: 1;
+    min-width: 0;
     height: 48px;
-    padding: 0 12px;
+    padding: 0 8px;
     border: none;
     border-radius: 999px;
     background: transparent;
@@ -59,7 +60,8 @@
   }
 
   .navItem.active {
-    color: #ffffff;
+    flex: 2.1;
+    color: var(--nav-active-fg);
     font-weight: 600;
   }
 }

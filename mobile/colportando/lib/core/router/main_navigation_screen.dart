@@ -1,5 +1,6 @@
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
+import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/widgets/overlays/exit_confirmation_format.dart';
 import 'package:colportando/core/widgets/navigation/bottom_bar_format.dart';
 import 'package:colportando/core/widgets/navigation/side_bar_format.dart';
@@ -124,6 +125,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         enabled: _selectedDrawerIndex == null,
         child: Scaffold(
           backgroundColor: Colors.transparent,
+          drawerScrimColor: AppColor.glassBarrierColor(context),
           extendBody: true,
           drawer: (isTablet || drawerItems.isEmpty)
               ? null

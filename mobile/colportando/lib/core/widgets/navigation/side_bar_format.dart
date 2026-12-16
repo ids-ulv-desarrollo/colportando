@@ -92,7 +92,9 @@ class _SideBarFormatState extends State<SideBarFormat> {
     final secIdx = widget.selectedSecondaryIndex!;
     if (secIdx < 0 || secIdx >= widget.secondaryItems.length) return null;
     final dividerOffset =
-        widget.primaryItems.isNotEmpty && widget.secondaryItems.isNotEmpty
+        widget.isDrawer &&
+            widget.primaryItems.isNotEmpty &&
+            widget.secondaryItems.isNotEmpty
         ? 17.0
         : 0.0;
     return baseTop +
@@ -163,7 +165,8 @@ class _SideBarFormatState extends State<SideBarFormat> {
                               onPressed: widget.onPrimaryPressed,
                               showLabels: showLabels,
                             ),
-                            if (widget.primaryItems.isNotEmpty &&
+                            if (widget.isDrawer &&
+                                widget.primaryItems.isNotEmpty &&
                                 widget.secondaryItems.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -202,21 +205,25 @@ class _SideBarFormatState extends State<SideBarFormat> {
     );
 
     if (widget.isDrawer) {
-      const radius = BorderRadius.horizontal(right: Radius.circular(24));
-      return ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: AppColor.glassBlur,
-            sigmaY: AppColor.glassBlur,
-          ),
-          child: Container(
-            decoration: AppColor.glassDecoration(
-              context,
-              borderRadius: radius,
-              border: Border(right: BorderSide(color: borderColor)),
+      final radius = BorderRadius.circular(24);
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: AppColor.glassBlur,
+                sigmaY: AppColor.glassBlur,
+              ),
+              child: Container(
+                decoration: AppColor.glassDecoration(
+                  context,
+                  borderRadius: radius,
+                ),
+                child: Material(color: Colors.transparent, child: content),
+              ),
             ),
-            child: Material(color: Colors.transparent, child: content),
           ),
         ),
       );

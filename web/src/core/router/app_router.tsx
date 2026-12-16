@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/features/auth/presentation/hooks/useAuth';
-import { ForgotPasswordPage } from '@/features/auth/presentation/pages/forgot-password-page';
+import { AccountPage } from '@/features/auth/presentation/pages/account-page';
 import { LoginPage } from '@/features/auth/presentation/pages/login-page';
 import { RestrictedAccessPage } from '@/features/auth/presentation/pages/restricted-access-page';
 import { useWorkspace } from '@/features/workspace/presentation/hooks/useWorkspace';
@@ -56,8 +56,8 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={APP_ROUTES.login} element={<GuestRoute><LoginPage /></GuestRoute>} />
-        <Route path={APP_ROUTES.forgotPassword} element={<GuestRoute><ForgotPasswordPage /></GuestRoute>} />
+        <Route path={APP_ROUTES.login} element={<GuestRoute><LoginPage initialFace="login" /></GuestRoute>} />
+        <Route path={APP_ROUTES.forgotPassword} element={<LoginPage initialFace="forgot" />} />
         <Route path={APP_ROUTES.restricted} element={<ProtectedScopeRoute allowedScope="restricted"><RestrictedAccessPage /></ProtectedScopeRoute>} />
 
         <Route path={APP_ROUTES.saasRoot} element={<ProtectedScopeRoute allowedScope="saas"><AppShell scope="saas" /></ProtectedScopeRoute>}>
@@ -69,6 +69,7 @@ export function AppRouter() {
           <Route path="notices" element={<SectionShellPage breadcrumb="SaaS / Avisos" title="Avisos y notificaciones" description="Comunicados globales y centro de notificaciones de la plataforma." requiresClubContext={false} />} />
           <Route path="audit" element={<SectionShellPage breadcrumb="SaaS / Auditoría" title="Auditoría" description="Bitácora de cambios y acciones realizadas en la plataforma SaaS." requiresClubContext={false} />} />
           <Route path="settings" element={<SectionShellPage breadcrumb="SaaS / Configuración" title="Configuración" description="Parámetros generales, perfil del operador y seguridad de la cuenta." requiresClubContext={false} />} />
+          <Route path="account" element={<AccountPage />} />
         </Route>
 
         <Route path={APP_ROUTES.adminRoot} element={<ProtectedScopeRoute allowedScope="admin"><AppShell scope="admin" /></ProtectedScopeRoute>}>
@@ -85,6 +86,7 @@ export function AppRouter() {
           <Route path="finance/bulletins" element={<SectionShellPage breadcrumb="Finanzas / Boletines" title="Boletines financieros" description="Emisión y cierre de boletines financieros por campaña." />} />
           <Route path="finance/bonuses" element={<SectionShellPage breadcrumb="Finanzas / Bonificaciones" title="Bonificaciones" description="Cálculo, aprobación y pago de bonificaciones." />} />
           <Route path="finance/rules" element={<SectionShellPage breadcrumb="Finanzas / Reglas de bonificación" title="Reglas de bonificación" description="Configuración y versiones de reglas de bonificación." />} />
+          <Route path="account" element={<AccountPage />} />
         </Route>
 
         <Route path="/" element={<RootRedirect />} />

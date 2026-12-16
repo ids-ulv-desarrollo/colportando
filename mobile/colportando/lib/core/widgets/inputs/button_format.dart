@@ -6,7 +6,6 @@ import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/widgets/display/circular_loading.dart';
-import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 class ButtonFormat {
@@ -67,7 +66,12 @@ class ButtonFormat {
   }) => TextButton(
     style: TextButton.styleFrom(minimumSize: const Size(0, 45)),
     onPressed: isLoading ? null : () => _formValidate(formKey, onPressed),
-    child: isLoading ? const CircularLoading() : TextFormat.subtitle(label),
+    child: isLoading
+        ? const CircularLoading()
+        : Text(
+            label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          ),
   );
 
   // Botón circular con ícono.
@@ -185,12 +189,14 @@ class _AnimatedFeedbackButton extends StatefulWidget {
 
 class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
   String _feedback = 'idle';
+  bool _triggered = false;
   Timer? _timer;
 
   @override
   void didUpdateWidget(covariant _AnimatedFeedbackButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isLoading && !widget.isLoading) {
+    if (_triggered && oldWidget.isLoading && !widget.isLoading) {
+      _triggered = false;
       _timer?.cancel();
       setState(() => _feedback = widget.isError ? 'error' : 'success');
       _timer = Timer(Duration(milliseconds: widget.isError ? 380 : 750), () {
@@ -234,7 +240,12 @@ class _AnimatedFeedbackButtonState extends State<_AnimatedFeedbackButton> {
 
     final onTap = widget.isLoading
         ? null
-        : () => ButtonFormat._formValidate(widget.formKey, widget.onPressed);
+        : () {
+            if (widget.formKey == null || (widget.formKey!.currentState?.validate() ?? false)) {
+              _triggered = true;
+              widget.onPressed();
+            }
+          };
     final iconWidget = (widget.isLoading || isSuccess)
         ? const SizedBox.shrink()
         : widget.icon;

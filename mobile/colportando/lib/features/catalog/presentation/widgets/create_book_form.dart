@@ -275,6 +275,7 @@ class _CreateBookFormState extends ConsumerState<CreateBookForm> {
             onPressed: _save,
             isLoading: isLoading,
           ),
+          AppSpacing.heightSmall,
           ButtonFormat.secondary(label: 'Cancelar', onPressed: _cancel),
         ],
       ),

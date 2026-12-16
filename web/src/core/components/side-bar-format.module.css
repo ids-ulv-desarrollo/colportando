@@ -1,7 +1,7 @@
 .sidebar {
   background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-text-primary);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
@@ -118,8 +118,8 @@
   height: var(--pill-h, 44px);
   transform: translateY(var(--pill-y, 0px));
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--color-primary), #249e6dd9);
-  box-shadow: 0 4px 14px #249e6d3d;
+  background: var(--nav-active-bg);
+  border: 1px solid var(--nav-active-border);
   opacity: var(--pill-opacity, 0);
   pointer-events: none;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s ease, opacity 0.18s ease;
@@ -167,12 +167,17 @@
 }
 
 .active {
-  color: var(--color-white);
+  color: var(--nav-active-fg);
   font-weight: 600;
 }
 
 .active:hover {
-  color: var(--color-white);
+  color: var(--nav-active-fg);
+}
+
+.footer .active {
+  background: var(--nav-active-bg);
+  border-color: var(--nav-active-border);
 }
 
 .footer {
@@ -182,6 +187,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.navEntry {
+  display: contents;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: var(--glass-border);
+  margin: 6px 8px;
 }
 
 .drawerBackdrop {

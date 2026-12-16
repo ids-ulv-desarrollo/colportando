@@ -29,8 +29,15 @@ export function BottomBarFormat({ items }: BottomBarFormatProps) {
     };
 
     syncPill();
+    const rafId = requestAnimationFrame(syncPill);
+    const observer = typeof ResizeObserver !== 'undefined' && barRef.current ? new ResizeObserver(syncPill) : null;
+    if (barRef.current && observer) observer.observe(barRef.current);
     window.addEventListener('resize', syncPill);
-    return () => window.removeEventListener('resize', syncPill);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener('resize', syncPill);
+    };
   }, [location.pathname, primaryItems.length]);
 
   if (primaryItems.length === 0) return null;
