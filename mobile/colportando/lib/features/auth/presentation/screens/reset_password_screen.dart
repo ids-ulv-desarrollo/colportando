@@ -15,8 +15,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Pantalla para confirmar el código recibido y definir la nueva contraseña.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   final String? email;
+  final bool fromProfile;
+  final bool cardOnly;
+  final VoidCallback? onSuccess;
+  final VoidCallback? onBack;
 
-  const ResetPasswordScreen({super.key, this.email});
+  const ResetPasswordScreen({
+    super.key,
+    this.email,
+    this.fromProfile = false,
+    this.cardOnly = false,
+    this.onSuccess,
+    this.onBack,
+  });
 
   @override
   ConsumerState<ResetPasswordScreen> createState() =>
@@ -61,11 +72,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
     await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      GlobalRoute.initial,
-      (route) => false,
-    );
+    if (widget.onSuccess != null) {
+      widget.onSuccess!();
+    } else {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        GlobalRoute.initial,
+        (route) => false,
+      );
+    }
   }
 
   @override
@@ -78,14 +93,17 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     });
 
     final authState = ref.watch(authProvider);
-    final email =
-        widget.email ??
-        (ModalRoute.of(context)?.settings.arguments as String?) ??
+    final args = ModalRoute.of(context)?.settings.arguments;
+    final email = widget.email ??
+        (args is Map ? args['email']?.toString() : args?.toString()) ??
         '';
 
     return AuthShellFormat(
       title: "Restablecer contraseña",
       subtitle: "Se envió un código a $email.",
+      backLabel: "Cambiar correo",
+      cardOnly: widget.cardOnly,
+      onBack: widget.onBack,
       formKey: _formKey,
       children: [
         CodeCellsFormat(

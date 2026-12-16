@@ -4,7 +4,7 @@ import 'package:colportando/core/widgets/display/circular_loading.dart';
 import 'package:colportando/core/widgets/display/error_http_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
-import 'package:colportando/features/auth/presentation/screens/signin_screen.dart';
+import 'package:colportando/features/auth/presentation/screens/auth_flow_screen.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +22,7 @@ class AuthGate extends ConsumerWidget {
     }
 
     if (!authState.isAuthenticated) {
-      return const SigninScreen();
+      return const AuthFlowScreen();
     }
 
     final workspaceState = ref.watch(workspaceProvider);

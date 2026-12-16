@@ -14,7 +14,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla para consultar una invitación recibida.
 class InspectInvitationScreen extends ConsumerStatefulWidget {
-  const InspectInvitationScreen({super.key});
+  final bool cardOnly;
+  final ValueChanged<SignupArguments>? onInvitationValid;
+  final VoidCallback? onBack;
+
+  const InspectInvitationScreen({
+    super.key,
+    this.cardOnly = false,
+    this.onInvitationValid,
+    this.onBack,
+  });
 
   @override
   ConsumerState<InspectInvitationScreen> createState() =>
@@ -52,15 +61,16 @@ class _InspectInvitationScreenState
     await Future.delayed(const Duration(milliseconds: 950));
     if (!mounted) return;
 
-    Navigator.pushNamed(
-      context,
-      GlobalRoute.signup,
-      arguments: SignupArguments(
-        email: email,
-        code: _codeValue,
-        clubName: info['clubName']?.toString(),
-      ),
+    final nextArgs = SignupArguments(
+      email: email,
+      code: _codeValue,
+      clubName: info['clubName']?.toString(),
     );
+    if (widget.onInvitationValid != null) {
+      widget.onInvitationValid!(nextArgs);
+    } else {
+      Navigator.pushNamed(context, GlobalRoute.signup, arguments: nextArgs);
+    }
   }
 
   @override
@@ -77,6 +87,9 @@ class _InspectInvitationScreenState
     return AuthShellFormat(
       title: "Invitación",
       subtitle: "Ingresa el código de 12 caracteres y el correo de tu invitación.",
+      backLabel: "Volver a iniciar sesión",
+      cardOnly: widget.cardOnly,
+      onBack: widget.onBack,
       formKey: _formKey,
       children: [
         CodeCellsFormat(

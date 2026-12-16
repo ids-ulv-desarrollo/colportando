@@ -12,7 +12,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SigninScreen extends ConsumerStatefulWidget {
-  const SigninScreen({super.key});
+  final bool cardOnly;
+  final VoidCallback? onForgotPassword;
+  final VoidCallback? onInspectInvitation;
+
+  const SigninScreen({
+    super.key,
+    this.cardOnly = false,
+    this.onForgotPassword,
+    this.onInspectInvitation,
+  });
 
   @override
   ConsumerState<SigninScreen> createState() => _SigninScreenState();
@@ -58,6 +67,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
       subtitle: "Ingresa tus credenciales para continuar.",
       showHeroTitle: true,
       showBackButton: false,
+      cardOnly: widget.cardOnly,
       children: [
         InputTextFormart(
           controller: _emailController,
@@ -79,12 +89,17 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
         ),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: authState.isLoading
-                ? null
-                : () =>
-                      Navigator.pushNamed(context, GlobalRoute.forgotPassword),
-            child: const Text("¿Olvidaste tu contraseña?"),
+          child: ButtonFormat.text(
+            label: "¿Olvidaste tu contraseña?",
+            onPressed: () {
+              if (!authState.isLoading) {
+                if (widget.onForgotPassword != null) {
+                  widget.onForgotPassword!();
+                } else {
+                  Navigator.pushNamed(context, GlobalRoute.forgotPassword);
+                }
+              }
+            },
           ),
         ),
         AppSpacing.heightMedium,
@@ -101,8 +116,8 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
         AppSpacing.heightSmall,
         ButtonFormat.secondary(
           label: "Crear cuenta",
-          onPressed: () =>
-              Navigator.pushNamed(context, GlobalRoute.inspectInvitation),
+          onPressed: widget.onInspectInvitation ??
+              () => Navigator.pushNamed(context, GlobalRoute.inspectInvitation),
         ),
       ],
     );

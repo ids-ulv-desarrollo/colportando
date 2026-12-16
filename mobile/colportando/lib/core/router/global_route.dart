@@ -52,11 +52,24 @@ class GlobalRoute {
 
   static Map<String, WidgetBuilder> routes = {
     initial: (context) => const AuthGate(),
-    signup: (context) => const SignupScreen(),
     signin: (context) => const SigninScreen(),
-    forgotPassword: (context) => const ForgotPasswordScreen(),
-    resetPassword: (context) => const ResetPasswordScreen(),
+    forgotPassword: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      final fromProfile = args is Map && args['fromProfile'] == true;
+      final email = args is Map ? args['email']?.toString() : null;
+      return ForgotPasswordScreen(
+        fromProfile: fromProfile,
+        initialEmail: fromProfile ? email : null,
+      );
+    },
+    resetPassword: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      final fromProfile = args is Map && args['fromProfile'] == true;
+      final email = args is Map ? args['email']?.toString() : args?.toString();
+      return ResetPasswordScreen(email: email, fromProfile: fromProfile);
+    },
     inspectInvitation: (context) => const InspectInvitationScreen(),
+    signup: (context) => const SignupScreen(),
     mainNavigation: (context) => const MainNavigationScreen(),
     profile: (context) => const ProfileScreen(),
     notifications: (context) => const NotificationScreen(),

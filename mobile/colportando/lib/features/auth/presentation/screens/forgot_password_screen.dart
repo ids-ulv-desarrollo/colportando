@@ -12,7 +12,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Pantalla para solicitar el código de recuperación de contraseña.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  final bool fromProfile;
+  final String? initialEmail;
+  final bool cardOnly;
+  final ValueChanged<String>? onCodeSent;
+  final VoidCallback? onBack;
+
+  const ForgotPasswordScreen({
+    super.key,
+    this.fromProfile = false,
+    this.initialEmail,
+    this.cardOnly = false,
+    this.onCodeSent,
+    this.onBack,
+  });
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -22,6 +35,14 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialEmail != null && widget.initialEmail!.isNotEmpty) {
+      _emailController.text = widget.initialEmail!;
+    }
+  }
 
   @override
   void dispose() {
@@ -40,7 +61,20 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (isRequested) {
       await Future.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
-      Navigator.pushNamed(context, GlobalRoute.resetPassword, arguments: email);
+      if (widget.onCodeSent != null) {
+        widget.onCodeSent!(email);
+      } else {
+        Navigator.pushNamed(
+          context,
+          GlobalRoute.resetPassword,
+          arguments: email,
+        );
+        Navigator.pushNamed(
+          context,
+          GlobalRoute.resetPassword,
+          arguments: {'email': email, 'fromProfile': widget.fromProfile},
+        );
+      }
     }
   }
 
@@ -58,6 +92,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return AuthShellFormat(
       title: "Recuperar contraseña",
       subtitle: "Ingresa tu correo para recibir el código de 8 dígitos.",
+      backLabel: widget.fromProfile
+          ? "Volver al perfil"
+          : "Volver a iniciar sesión",
+      cardOnly: widget.cardOnly,
+      onBack: widget.onBack,
       formKey: _formKey,
       children: [
         InputTextFormart(

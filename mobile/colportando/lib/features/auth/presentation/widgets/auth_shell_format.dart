@@ -1,17 +1,20 @@
-import 'dart:ui';
+import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/theme/global_theme.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:flutter/material.dart';
 
-// Contenedor auth homologado con Web: gradiente nocturno, barra inferior, tarjeta glass y responsividad.
+// Contenedor auth homologado: fondo global claro/oscuro, tarjeta glass unificada y barra inferior.
 class AuthShellFormat extends StatelessWidget {
   final GlobalKey<FormState>? formKey;
   final String title;
   final String? subtitle;
   final bool showHeroTitle;
   final bool showBackButton;
+  final bool cardOnly;
+  final String backLabel;
+  final VoidCallback? onBack;
   final List<Widget> children;
 
   const AuthShellFormat({
@@ -21,13 +24,89 @@ class AuthShellFormat extends StatelessWidget {
     this.subtitle,
     this.showHeroTitle = false,
     this.showBackButton = true,
+    this.cardOnly = false,
+    this.backLabel = 'Volver',
+    this.onBack,
     required this.children,
   });
 
-  @override
-  Widget build(BuildContext context) {
+  // Construye únicamente la tarjeta glass reutilizable tanto en flujo 3D como en pantalla completa.
+  static Widget buildCard(
+    BuildContext context, {
+    GlobalKey<FormState>? formKey,
+    required String title,
+    String? subtitle,
+    bool showBackButton = true,
+    String backLabel = 'Volver',
+    VoidCallback? onBack,
+    required List<Widget> children,
+  }) {
+    final isSmall = AppBreakpoint.isSmallMobile(context);
+    final onSurface = context.colorScheme.onSurface;
+    final canGoBack = onBack != null || Navigator.canPop(context);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isSmall ? 18 : 26,
+          vertical: isSmall ? 24 : 32,
+        ),
+        decoration: AppColor.glassDecoration(
+          context,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: onSurface,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (subtitle != null) ...[
+                AppSpacing.heightSmall,
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: context.colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+              AppSpacing.heightMedium,
+              ...children,
+              if (showBackButton && canGoBack) ...[
+                AppSpacing.heightSmall,
+                ButtonFormat.secondary(
+                  label: backLabel,
+                  onPressed: onBack ?? () => Navigator.pop(context),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Marco fijo compartido: marca, título hero opcional, tarjeta y barra inferior de estado.
+  static Widget buildPage(
+    BuildContext context, {
+    required bool showHeroTitle,
+    required Widget card,
+  }) {
     final isSplit = AppBreakpoint.isTablet(context);
     final isSmall = AppBreakpoint.isSmallMobile(context);
+    final onSurface = context.colorScheme.onSurface;
 
     final brandBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,154 +121,84 @@ class AuthShellFormat extends StatelessWidget {
               excludeFromSemantics: true,
             ),
             AppSpacing.widthSmall,
-            const Text(
+            Text(
               'Colportando',
               style: TextStyle(
-                color: AppColor.white,
+                color: onSurface,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-        if (showHeroTitle) ...[
-          AppSpacing.heightMedium,
-          Text(
-            'Tu centro de control comienza aquí',
-            style: TextStyle(
-              color: AppColor.white,
-              fontSize: isSplit ? 42 : (isSmall ? 26 : 32),
-              fontWeight: FontWeight.w800,
-              height: 1.1,
-              letterSpacing: -0.6,
-            ),
-          ),
-        ],
-      ],
-    );
-
-    final card = Theme(
-      data: GlobalTheme.themeDark.copyWith(
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(foregroundColor: AppColor.white),
-        ),
-        inputDecorationTheme: GlobalTheme.themeDark.inputDecorationTheme
-            .copyWith(fillColor: const Color(0xFF13213B)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isSmall ? 18 : 26,
-                vertical: isSmall ? 24 : 32,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0x700B1324),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0x38FFFFFF)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x73020617),
-                    blurRadius: 44,
-                    offset: Offset(0, 20),
-                  ),
-                ],
-              ),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColor.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      AppSpacing.heightSmall,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topLeft,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: showHeroTitle ? 1 : 0,
+            child: showHeroTitle
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppSpacing.heightMedium,
                       Text(
-                        subtitle!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xB3FFFFFF),
-                          fontSize: 13,
+                        'Tu centro de control comienza aquí',
+                        style: TextStyle(
+                          color: onSurface,
+                          fontSize: isSplit ? 42 : (isSmall ? 26 : 32),
+                          fontWeight: FontWeight.w800,
+                          height: 1.1,
+                          letterSpacing: -0.6,
                         ),
                       ),
                     ],
-                    AppSpacing.heightMedium,
-                    ...children,
-                  ],
-                ),
-              ),
-            ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
-      ),
+      ],
     );
 
-    return Scaffold(
+    final scaffold = Scaffold(
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(gradient: AppColor.darkBackgroundGradient),
-            child: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isSmall ? 14 : 22,
-                    vertical: 28,
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isSmall ? 14 : 22,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppBreakpoint.desktopMaxWidth,
                   ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppBreakpoint.desktopMaxWidth,
-                    ),
-                    child: isSplit
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(child: brandBlock),
-                              const SizedBox(width: 48),
-                              Expanded(child: Center(child: card)),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              brandBlock,
-                              const SizedBox(height: 24),
-                              card,
-                            ],
-                          ),
-                  ),
+                  child: isSplit
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(child: brandBlock),
+                            const SizedBox(width: 48),
+                            Expanded(child: Center(child: card)),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            brandBlock,
+                            const SizedBox(height: 24),
+                            card,
+                          ],
+                        ),
                 ),
               ),
             ),
           ),
-          if (showBackButton && Navigator.canPop(context))
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    color: AppColor.white,
-                  ),
-                ),
-              ),
-            ),
           const Positioned(
             left: 0,
             right: 0,
@@ -212,5 +221,28 @@ class AuthShellFormat extends StatelessWidget {
         ],
       ),
     );
+
+    // Pinta el fondo opaco cuando se empuja como ruta independiente (ej. desde Perfil) para evitar transparencias al deslizar.
+    if (Scaffold.maybeOf(context) != null) return scaffold;
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: AppColor.backgroundGradient(context)),
+      child: scaffold,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final card = buildCard(
+      context,
+      formKey: formKey,
+      title: title,
+      subtitle: subtitle,
+      showBackButton: showBackButton,
+      backLabel: backLabel,
+      onBack: onBack,
+      children: children,
+    );
+    if (cardOnly) return card;
+    return buildPage(context, showHeroTitle: showHeroTitle, card: card);
   }
 }

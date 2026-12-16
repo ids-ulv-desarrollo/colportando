@@ -28,8 +28,17 @@ class SignupArguments {
 // Pantalla para completar el registro y aceptar la invitación.
 class SignupScreen extends ConsumerStatefulWidget {
   final SignupArguments? arguments;
+  final bool cardOnly;
+  final VoidCallback? onSuccess;
+  final VoidCallback? onBack;
 
-  const SignupScreen({super.key, this.arguments});
+  const SignupScreen({
+    super.key,
+    this.arguments,
+    this.cardOnly = false,
+    this.onSuccess,
+    this.onBack,
+  });
 
   @override
   ConsumerState<SignupScreen> createState() => _SignupScreenState();
@@ -78,11 +87,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         context,
         "Registro completado. Ya puedes iniciar sesión",
       );
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        GlobalRoute.initial,
-        (route) => false,
-      );
+      if (widget.onSuccess != null) {
+        widget.onSuccess!();
+      } else {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          GlobalRoute.initial,
+          (route) => false,
+        );
+      }
     }
   }
 
@@ -104,6 +117,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return AuthShellFormat(
       title: "Crear cuenta",
       subtitle: "Completa tus datos para activar tu cuenta.",
+      backLabel: "Volver a invitación",
+      cardOnly: widget.cardOnly,
+      onBack: widget.onBack,
       formKey: _formKey,
       children: [
         if (args.clubName != null && args.clubName!.isNotEmpty) ...[

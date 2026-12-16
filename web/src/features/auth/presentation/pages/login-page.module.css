@@ -5,8 +5,8 @@
   align-items: center;
   justify-content: center;
   padding: clamp(24px, 5vw, 64px) clamp(16px, 5vw, 72px);
-  background: linear-gradient(135deg, #1b3463 0%, #0f1b33 52%, #0a101d 100%);
-  color: var(--color-white);
+  background: var(--app-bg-gradient);
+  color: var(--color-text-primary);
 }
 
 /* Línea inferior de colores */
@@ -51,7 +51,7 @@
   font-family: var(--font-display);
   font-size: clamp(18px, 2vw, 22px);
   font-weight: 700;
-  color: var(--color-white);
+  color: var(--color-text-primary);
 }
 
 .otpGrid {
@@ -79,27 +79,65 @@
 .otpGridSuccess > div:nth-child(7), .otpGridSuccess > div:nth-child(7) > div { animation-delay: 330ms; transition-delay: 330ms; }
 .otpGridSuccess > div:nth-child(8), .otpGridSuccess > div:nth-child(8) > div { animation-delay: 385ms; transition-delay: 385ms; }
 
+.heroCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.heroCollapseOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
 .heroTitle {
+  overflow: hidden;
   font-family: var(--font-display);
   font-size: clamp(32px, 4.6vw, 56px);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  color: var(--color-white);
+  color: var(--color-text-primary);
   max-width: 460px;
+}
+
+.cardScene {
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+  perspective: 1100px;
+}
+
+.cardFlipper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card {
   width: 100%;
-  max-width: 440px;
-  justify-self: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: 28px;
-  border: 1px solid #ffffff38;
-  background-color: #0b132470;
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 20px 44px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   padding: clamp(28px, 4vw, 48px) clamp(22px, 3.5vw, 40px);
+}
+
+.cardBack {
+  transform: rotateY(180deg);
+}
+
+.cardHidden {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 .cardTitle {
@@ -107,14 +145,14 @@
   font-family: var(--font-display);
   font-size: clamp(24px, 2.5vw, 30px);
   font-weight: 700;
-  color: var(--color-white);
+  color: var(--color-text-primary);
   margin-bottom: 10px;
 }
 
 .cardSubtitle {
   text-align: center;
   font-size: 13px;
-  color: #ffffffb3;
+  color: var(--color-text-secondary);
   margin-bottom: 24px;
 }
 
@@ -134,10 +172,13 @@
 }
 
 .link {
-  color: var(--color-white);
+  color: var(--color-text-primary);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
 .link:hover {

@@ -20,6 +20,7 @@
   backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
+  overflow: hidden;
 }
 
 .inputContainer:focus-within {
@@ -73,6 +74,16 @@
   background-color: var(--color-container-contrast);
   color: var(--color-inactive);
   cursor: not-allowed;
+}
+
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 99999s ease-in-out 0s;
 }
 
 .hasError .inputContainer,
