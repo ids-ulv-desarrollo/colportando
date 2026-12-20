@@ -5,7 +5,7 @@ import 'package:colportando/core/widgets/display/circular_loading.dart';
 import 'package:colportando/core/widgets/layout/container_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
 import 'package:colportando/core/widgets/display/error_http_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/inputs/quantity_selector_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
@@ -105,10 +105,14 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
     if (!mounted) return;
 
     final selectError = catalogs == null
-        ? (ref.read(catalogProvider).errorMessage ?? 'No se pudieron cargar los catálogos.')
+        ? (ref.read(catalogProvider).errorMessage ??
+              'No se pudieron cargar los catálogos.')
         : (activeCatalogs == null || activeCatalogs.isEmpty)
         ? 'La campaña no tiene catálogos activos.'
-        : participation?.error ?? (participation?.id == null ? 'No se encontró tu participación de colportor en esta campaña.' : null);
+        : participation?.error ??
+              (participation?.id == null
+                  ? 'No se encontró tu participación de colportor en esta campaña.'
+                  : null);
 
     setState(() {
       _isLoadingData = false;
@@ -296,59 +300,59 @@ class _CreateAcquisitionFormState extends ConsumerState<CreateAcquisitionForm> {
           )
         else if (_campaigns.isEmpty)
           TextFormat.body('No hay campañas disponibles.')
-        else if (campaignId != null && _catalogs.isNotEmpty && _participationId != null) ...[
+        else if (campaignId != null &&
+            _catalogs.isNotEmpty &&
+            _participationId != null) ...[
           AppSpacing.heightMedium,
           DropdownFormat<CampaignCatalog>(
-              labelText: 'Catálogo',
-              value: catalog,
-              items: [
-                for (final option in _catalogs)
-                  DropdownMenuItem(
-                    value: option,
-                    child: TextFormat.body(
-                      '${option.name} · ${option.currency}',
-                    ),
-                  ),
-              ],
-              onChanged: isSaving
-                  ? null
-                  : (value) => setState(() {
-                      _catalog = value;
-                      _quantities.clear();
-                      _errorMessage = null;
-                    }),
-            ),
-            if (catalog != null) ...[
-              AppSpacing.heightMedium,
-              if (items.isEmpty)
-                TextFormat.body(
-                  'El catálogo no tiene materiales con precio vigente.',
-                )
-              else ...[
-                TextFormat.subtitle('Materiales'),
-                for (final item in items) ...[
-                  AppSpacing.heightSmall,
-                  _materialRow(item, catalog.currency, isSaving),
-                ],
-                AppSpacing.heightMedium,
-                InputTextFormart(
-                  labelText: 'Referencia externa (opcional)',
-                  hintText: 'Ej. folio del pedido',
-                  controller: _referenceController,
-                  maxLength: 100,
+            labelText: 'Catálogo',
+            value: catalog,
+            items: [
+              for (final option in _catalogs)
+                DropdownMenuItem(
+                  value: option,
+                  child: TextFormat.body('${option.name} · ${option.currency}'),
                 ),
-                if (_errorMessage != null) ...[
-                  AppSpacing.heightSmall,
-                  ErrorHttpFormat(message: _errorMessage!),
-                ],
-                AppSpacing.heightMedium,
-                ButtonFormat.primary(
-                  label: 'Registrar pedido',
-                  isLoading: isSaving,
-                  onPressed: _save,
-                ),
-              ],
             ],
+            onChanged: isSaving
+                ? null
+                : (value) => setState(() {
+                    _catalog = value;
+                    _quantities.clear();
+                    _errorMessage = null;
+                  }),
+          ),
+          if (catalog != null) ...[
+            AppSpacing.heightMedium,
+            if (items.isEmpty)
+              TextFormat.body(
+                'El catálogo no tiene materiales con precio vigente.',
+              )
+            else ...[
+              TextFormat.subtitle('Materiales'),
+              for (final item in items) ...[
+                AppSpacing.heightSmall,
+                _materialRow(item, catalog.currency, isSaving),
+              ],
+              AppSpacing.heightMedium,
+              InputTextFormart(
+                labelText: 'Referencia externa',
+                hintText: 'Ej. folio del pedido',
+                controller: _referenceController,
+                maxLength: 100,
+              ),
+              if (_errorMessage != null) ...[
+                AppSpacing.heightSmall,
+                ErrorHttpFormat(message: _errorMessage!),
+              ],
+              AppSpacing.heightMedium,
+              ButtonFormat.primary(
+                label: 'Registrar pedido',
+                isLoading: isSaving,
+                onPressed: _save,
+              ),
+            ],
+          ],
         ],
       ],
     );

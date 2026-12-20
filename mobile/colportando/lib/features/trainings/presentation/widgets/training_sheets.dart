@@ -9,7 +9,7 @@ import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
 import 'package:colportando/core/widgets/display/filter_chip_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/display/qr_generator_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
@@ -488,9 +488,10 @@ class _PromotionCriteriaFormState
           AppSpacing.heightMedium,
           InputTextFormart(
             controller: _codesCtrl,
-            labelText: 'Códigos de evidencia (opcional)',
+            labelText: 'Códigos de evidencia',
             hintText: 'Ej. EXAM_PASS, FIELD_PRACTICE',
             maxLength: 200,
+            isRequired: false,
             validator: GlobalValidator.validateEvidenceCodes,
           ),
           AppSpacing.heightMedium,

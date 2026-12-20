@@ -3,7 +3,7 @@ import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/inputs/password_strength_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
@@ -146,7 +146,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         AppSpacing.heightMedium,
         InputTextFormart(
           controller: _secondFamilyNameController,
-          labelText: "Segundo apellido (opcional)",
+          labelText: "Segundo apellido",
           hintText: "Tu segundo apellido",
           prefixIcon: AppIcon.person,
           maxLength: 120,
@@ -154,11 +154,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         AppSpacing.heightMedium,
         InputTextFormart(
           controller: _phoneController,
-          labelText: "Teléfono (opcional)",
+          labelText: "Teléfono",
           hintText: "+525512345678",
           prefixIcon: AppIcon.phone,
           keyboardType: TextInputType.phone,
           maxLength: 16,
+          isRequired: false,
           validator: GlobalValidator.validatePhone,
         ),
         AppSpacing.heightMedium,

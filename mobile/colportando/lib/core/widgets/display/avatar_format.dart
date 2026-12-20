@@ -21,17 +21,14 @@ class AvatarFormat extends StatelessWidget {
   });
 
   static String extractInitials(String rawName) {
-    final parts = rawName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) {
-      return parts.first.characters.first.toUpperCase();
+    final clean = rawName.trim();
+    if (clean.isEmpty) return 'U';
+    final base = clean.contains('@') ? clean.split('@').first : clean;
+    final parts = base.split(RegExp(r'[._\s-]+')).where((p) => p.isNotEmpty).toList();
+    if (parts.length >= 2) {
+      return (parts.first.characters.first + parts[1].characters.first).toUpperCase();
     }
-    return (parts.first.characters.first + parts[1].characters.first)
-        .toUpperCase();
+    return base.length >= 2 ? base.substring(0, 2).toUpperCase() : base.toUpperCase();
   }
 
   @override

@@ -8,7 +8,7 @@ import 'package:colportando/core/widgets/display/circular_loading.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/overlays/dialog_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
@@ -157,79 +157,78 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
     if (!confirmed || !mounted) return;
     setState(() => _isSaving = true);
     try {
-
-    if (!_catalogCreated) {
-      final result = await ref
-          .read(catalogProvider.notifier)
-          .createCampaignCatalog(
-            campaignId: _selectedCampaignId!,
-            name: _nameController.text.trim(),
-            sourceType: _sourceTypeController.text.trim().toUpperCase(),
-            sourceName: _sourceNameController.text.trim(),
-            sourceCutAt: DateTime.parse(
-              '${_sourceCutAtController.text}T00:00:00Z',
-            ).toIso8601String(),
-            currency: _selectedCurrency,
+      if (!_catalogCreated) {
+        final result = await ref
+            .read(catalogProvider.notifier)
+            .createCampaignCatalog(
+              campaignId: _selectedCampaignId!,
+              name: _nameController.text.trim(),
+              sourceType: _sourceTypeController.text.trim().toUpperCase(),
+              sourceName: _sourceNameController.text.trim(),
+              sourceCutAt: DateTime.parse(
+                '${_sourceCutAtController.text}T00:00:00Z',
+              ).toIso8601String(),
+              currency: _selectedCurrency,
+            );
+        if (!mounted) return;
+        if (result == null) {
+          SnackBarFormat().show(
+            context,
+            ref.read(catalogProvider).errorMessage ??
+                'No se pudo crear el catálogo.',
+            isError: true,
           );
-      if (!mounted) return;
-      if (result == null) {
+          return;
+        }
+
+        _catalogCreated = true;
+        _createdCatalogId = _getCatalogId(result);
+      }
+
+      if (_selectedMaterialIds.isNotEmpty && _createdCatalogId == null) {
         SnackBarFormat().show(
           context,
-          ref.read(catalogProvider).errorMessage ??
-              'No se pudo crear el catálogo.',
+          'El catálogo se creó, pero la respuesta no incluyó su identificador. '
+          'No se pudieron agregar los libros.',
           isError: true,
         );
         return;
       }
 
-      _catalogCreated = true;
-      _createdCatalogId = _getCatalogId(result);
-    }
+      for (final materialId in _selectedMaterialIds) {
+        if (_addedMaterialIds.contains(materialId)) continue;
+        final sourceItem = _sourceItemsById[materialId];
 
-    if (_selectedMaterialIds.isNotEmpty && _createdCatalogId == null) {
-      SnackBarFormat().show(
-        context,
-        'El catálogo se creó, pero la respuesta no incluyó su identificador. '
-        'No se pudieron agregar los libros.',
-        isError: true,
-      );
-      return;
-    }
-
-    for (final materialId in _selectedMaterialIds) {
-      if (_addedMaterialIds.contains(materialId)) continue;
-      final sourceItem = _sourceItemsById[materialId];
-
-      final result = await ref
-          .read(catalogProvider.notifier)
-          .addCatalogItem(
-            catalogId: _createdCatalogId!,
-            materialId: materialId,
-            listPrice: _normalizedPrice(materialId),
-            bonusEligible: _bonusEligibleById[materialId] ?? false,
-            validFrom: sourceItem?['validFrom']?.toString(),
-            validTo: sourceItem?['validTo']?.toString(),
+        final result = await ref
+            .read(catalogProvider.notifier)
+            .addCatalogItem(
+              catalogId: _createdCatalogId!,
+              materialId: materialId,
+              listPrice: _normalizedPrice(materialId),
+              bonusEligible: _bonusEligibleById[materialId] ?? false,
+              validFrom: sourceItem?['validFrom']?.toString(),
+              validTo: sourceItem?['validTo']?.toString(),
+            );
+        if (!mounted) return;
+        if (result == null) {
+          final material = _materials.firstWhere(
+            (item) => item.materialId == materialId,
           );
-      if (!mounted) return;
-      if (result == null) {
-        final material = _materials.firstWhere(
-          (item) => item.materialId == materialId,
-        );
-        SnackBarFormat().show(
-          context,
-          'El catálogo se creó, pero no se pudo agregar '
-          '${material.name}: ${ref.read(catalogProvider).errorMessage ?? 'error del servidor'}.',
-          isError: true,
-        );
-        return;
+          SnackBarFormat().show(
+            context,
+            'El catálogo se creó, pero no se pudo agregar '
+            '${material.name}: ${ref.read(catalogProvider).errorMessage ?? 'error del servidor'}.',
+            isError: true,
+          );
+          return;
+        }
+
+        _addedMaterialIds.add(materialId);
       }
 
-      _addedMaterialIds.add(materialId);
-    }
-
-    if (!mounted) return;
-    SnackBarFormat().show(context, 'Catálogo creado correctamente');
-    Navigator.pop(context, _selectedCampaignId);
+      if (!mounted) return;
+      SnackBarFormat().show(context, 'Catálogo creado correctamente');
+      Navigator.pop(context, _selectedCampaignId);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -529,10 +528,7 @@ class _CreateCatalogFormState extends ConsumerState<CreateCatalogForm> {
               isLoading: _isSaving,
             ),
           AppSpacing.heightSmall,
-          ButtonFormat.secondary(
-            label: 'Cancelar',
-            onPressed: _cancel,
-          ),
+          ButtonFormat.secondary(label: 'Cancelar', onPressed: _cancel),
         ],
       ),
     );

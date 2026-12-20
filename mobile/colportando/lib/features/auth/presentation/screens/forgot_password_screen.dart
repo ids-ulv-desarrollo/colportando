@@ -3,7 +3,7 @@ import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';

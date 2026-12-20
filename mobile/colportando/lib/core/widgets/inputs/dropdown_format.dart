@@ -1,6 +1,7 @@
 import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:flutter/material.dart';
 
 class DropdownFormat<T> extends StatelessWidget {
@@ -11,6 +12,7 @@ class DropdownFormat<T> extends StatelessWidget {
   final String? hintText;
   final Widget? prefixIcon;
   final String? Function(T?)? validator;
+  final bool? isRequired;
   final bool isExpanded;
 
   const DropdownFormat({
@@ -22,6 +24,7 @@ class DropdownFormat<T> extends StatelessWidget {
     this.hintText,
     this.prefixIcon,
     this.validator,
+    this.isRequired,
     this.isExpanded = true,
   });
 
@@ -40,7 +43,9 @@ class DropdownFormat<T> extends StatelessWidget {
       style: context.textTheme.bodyLarge,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
-        labelText: labelText,
+        labelText: (isRequired == null && validator == null)
+            ? labelText
+            : resolveInputLabel(labelText, isRequired ?? true),
         hintText: hintText,
         prefixIcon: prefixIcon != null
             ? Padding(padding: AppSpacing.paddingMedium, child: prefixIcon)

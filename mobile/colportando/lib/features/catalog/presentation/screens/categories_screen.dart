@@ -6,7 +6,7 @@ import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/display/filter_chip_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';

@@ -3,12 +3,11 @@ import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/inputs/password_strength_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/auth/presentation/riverpod/auth_riverpod.dart';
 import 'package:colportando/features/auth/presentation/widgets/auth_shell_format.dart';
-import 'package:colportando/features/auth/presentation/widgets/code_cells_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -94,7 +93,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     final authState = ref.watch(authProvider);
     final args = ModalRoute.of(context)?.settings.arguments;
-    final email = widget.email ??
+    final email =
+        widget.email ??
         (args is Map ? args['email']?.toString() : args?.toString()) ??
         '';
 
@@ -106,7 +106,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       onBack: widget.onBack,
       formKey: _formKey,
       children: [
-        CodeCellsFormat(
+        InputTextFormart.code(
           length: 8,
           isSuccess: _isSuccess,
           onChanged: (value) => _codeValue = value,

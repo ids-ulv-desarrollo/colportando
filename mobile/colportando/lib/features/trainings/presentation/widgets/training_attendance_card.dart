@@ -7,7 +7,7 @@ import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/display/qr_scanner_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/state_format.dart';

@@ -5,7 +5,7 @@ import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/circular_loading.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
 import 'package:colportando/core/widgets/display/error_http_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';

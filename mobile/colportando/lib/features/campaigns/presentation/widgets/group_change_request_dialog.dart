@@ -1,7 +1,7 @@
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_di.dart';

@@ -5,7 +5,7 @@ import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/overlays/dialog_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';

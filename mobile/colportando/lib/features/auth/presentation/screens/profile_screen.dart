@@ -1,4 +1,5 @@
 import 'package:colportando/core/router/global_route.dart';
+import 'package:colportando/core/theme/app_breakpoint.dart';
 import 'package:colportando/core/theme/app_color.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
@@ -34,19 +35,8 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   String _buildInitials(String displayName, String email) {
-    final parts = displayName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
-    if (parts.length >= 2) {
-      return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
-    }
-    if (parts.isNotEmpty && parts.first.length >= 2) {
-      return parts.first.substring(0, 2).toUpperCase();
-    }
-    final fallback = email.trim();
-    return fallback.isNotEmpty ? fallback[0].toUpperCase() : 'U';
+    final source = displayName.trim().isNotEmpty ? displayName : email;
+    return AvatarFormat.extractInitials(source);
   }
 
   // Abre confirmación con estado de carga para cerrar sesión de forma segura.
@@ -79,42 +69,32 @@ class ProfileScreen extends ConsumerWidget {
     final conditionLabel = rawCondition.isEmpty
         ? 'No especificado'
         : GlobalLabels.translate(rawCondition);
+    final rolesText = club.roles.isEmpty
+        ? 'Sin roles asignados'
+        : club.roles
+            .map((r) => GlobalLabels.translate(r['code']?.toString() ?? r['name']?.toString() ?? ''))
+            .where((r) => r.isNotEmpty)
+            .join(', ');
 
     return ContainerFormat(
       children: [
         TextFormat.subtitle(club.clubName),
-        AppSpacing.heightSmall,
         TextFormat.bodySecondary(club.institutionName),
-        AppSpacing.heightMedium,
+        AppSpacing.heightSmall,
         if (membership == null)
           TextFormat.body('Membresía: Sin membresía')
-        else ...[
+        else
           StateFormat(
             code: 'Membresía',
             status: rawStatus,
-            label: statusLabel,
+            label: '$statusLabel · $conditionLabel',
             primaryStatus: 'ACTIVE',
             secondaryStatus: 'SUSPENDED',
             tertiaryStatus: 'ENDED',
             quaternaryStatus: 'PENDING',
           ),
-          AppSpacing.heightSmall,
-          TextFormat.label('Condición: $conditionLabel'),
-        ],
-        AppSpacing.heightMedium,
-        TextFormat.label('Roles en el club:'),
         AppSpacing.heightSmall,
-        if (club.roles.isEmpty)
-          TextFormat.bodySecondary('Sin roles asignados')
-        else
-          for (final role in club.roles)
-            TextFormat.bodySecondary(
-              GlobalLabels.translate(
-                role['code']?.toString() ??
-                    role['name']?.toString() ??
-                    'No especificado',
-              ),
-            ),
+        TextFormat.bodySecondary('Roles: $rolesText'),
       ],
     );
   }
@@ -143,90 +123,102 @@ class ProfileScreen extends ConsumerWidget {
     // Campo preparado para cuando el backend/Cloudflare devuelva avatarUrl.
     final String? avatarUrl = null;
 
+    final leftColumn = <Widget>[
+      ContainerFormat(
+        children: [
+          Center(
+            child: AvatarFormat(
+              name: displayName,
+              initials: initials,
+              avatarUrl: avatarUrl,
+              size: 85,
+              onEditTap: () => _handleAvatarTap(context),
+            ),
+          ),
+          AppSpacing.heightMedium,
+          Center(child: TextFormat.title(displayName, textAlign: TextAlign.center)),
+          AppSpacing.heightSmall,
+          Center(child: TextFormat.bodySecondary(workspace.email, textAlign: TextAlign.center)),
+          if (user != null) ...[
+            AppSpacing.heightSmall,
+            Center(
+              child: StateFormat(
+                code: 'Cuenta',
+                status: user.status,
+                label: GlobalLabels.translate(user.status),
+                primaryStatus: 'ACTIVE',
+                secondaryStatus: 'SUSPENDED',
+                tertiaryStatus: 'PENDING',
+              ),
+            ),
+          ],
+        ],
+      ),
+      AppSpacing.heightMedium,
+      TextFormat.subtitle('Clubes y membresías'),
+      AppSpacing.heightSmall,
+      if (workspace.clubs.isEmpty)
+        TextFormat.bodySecondary('Sin clubes disponibles')
+      else
+        for (final club in workspace.clubs) ...[
+          _buildClubSection(club),
+          AppSpacing.heightSmall,
+        ],
+    ];
+
+    final rightColumn = <Widget>[
+      TextFormat.subtitle('Apariencia'),
+      AppSpacing.heightSmall,
+      _ThemeSelectorCard(
+        currentMode: ref.watch(themeModeProvider),
+        onSelected: (mode, origin) {
+          if (mode == ref.read(themeModeProvider)) return;
+          ThemeRevealFormat.run(
+            context,
+            origin: origin,
+            onSwitch: () => ref.read(themeModeProvider.notifier).setMode(mode),
+          );
+        },
+      ),
+      AppSpacing.heightMedium,
+      TextFormat.subtitle('Configuración de cuenta'),
+      AppSpacing.heightSmall,
+      ContainerListTile(
+        title: 'Cambiar contraseña',
+        subtitle: 'Solicita un código para actualizar tu clave',
+        icon: AppIcon.lockOutline,
+        onPressed: () => Navigator.pushNamed(
+          context,
+          GlobalRoute.forgotPassword,
+          arguments: {'fromProfile': true, 'email': workspace.email},
+        ),
+      ),
+      AppSpacing.heightSmall,
+      ContainerListTile(
+        title: 'Cerrar sesión',
+        subtitle: 'Finaliza la sesión actual en este dispositivo',
+        icon: AppIcon.logoutOutlined,
+        onPressed: () => _confirmSignOut(context),
+      ),
+    ];
+
     return ScaffoldFormat(
       titleAppBar: 'Perfil',
       children: [
-        ContainerFormat(
-          children: [
-            Center(
-              child: AvatarFormat(
-                name: displayName,
-                initials: initials,
-                avatarUrl: avatarUrl,
-                size: 96,
-                onEditTap: () => _handleAvatarTap(context),
-              ),
-            ),
-            AppSpacing.heightMedium,
-            Center(
-              child: TextFormat.title(displayName, textAlign: TextAlign.center),
-            ),
-            AppSpacing.heightSmall,
-            Center(
-              child: TextFormat.bodySecondary(
-                workspace.email,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            if (user != null) ...[
-              AppSpacing.heightSmall,
-              Center(
-                child: StateFormat(
-                  code: 'Cuenta',
-                  status: user.status,
-                  label: GlobalLabels.translate(user.status),
-                  primaryStatus: 'ACTIVE',
-                  secondaryStatus: 'SUSPENDED',
-                  tertiaryStatus: 'PENDING',
-                ),
-              ),
+        if (AppBreakpoint.isTablet(context))
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 11, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: leftColumn)),
+              AppSpacing.widthMedium,
+              Expanded(flex: 9, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rightColumn)),
             ],
-          ],
-        ),
-        AppSpacing.heightMedium,
-        TextFormat.subtitle('Clubes y membresías'),
-        AppSpacing.heightSmall,
-        if (workspace.clubs.isEmpty)
-          TextFormat.bodySecondary('Sin clubes disponibles')
-        else
-          for (final club in workspace.clubs) ...[
-            _buildClubSection(club),
-            AppSpacing.heightSmall,
-          ],
-        AppSpacing.heightMedium,
-        TextFormat.subtitle('Apariencia'),
-        AppSpacing.heightSmall,
-        _ThemeSelectorCard(
-          currentMode: ref.watch(themeModeProvider),
-          onSelected: (mode, origin) {
-            if (mode == ref.read(themeModeProvider)) return;
-            ThemeRevealFormat.run(
-              context,
-              origin: origin,
-              onSwitch: () => ref.read(themeModeProvider.notifier).setMode(mode),
-            );
-          },
-        ),
-        AppSpacing.heightMedium,
-        TextFormat.subtitle('Configuración de cuenta'),
-        AppSpacing.heightSmall,
-        ContainerListTile(
-          title: 'Cambiar contraseña',
-          subtitle: 'Solicita un código para actualizar tu clave',
-          icon: AppIcon.lockOutline,
-          onPressed: () => Navigator.pushNamed(
-            context,
-            GlobalRoute.forgotPassword,
-            arguments: {'fromProfile': true, 'email': workspace.email},
-          ),
-        ),
-        AppSpacing.heightSmall,
-        ContainerListTile(
-          title: 'Cerrar sesión',
-          subtitle: 'Finaliza la sesión actual en este dispositivo',
-          icon: AppIcon.logoutOutlined,
-          onPressed: () => _confirmSignOut(context),
-        ),
+          )
+        else ...[
+          ...leftColumn,
+          AppSpacing.heightMedium,
+          ...rightColumn,
+        ],
       ],
     );
   }
@@ -314,7 +306,9 @@ class _ThemeOptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeFg = isDark ? const Color(0xFF4ADE80) : AppColor.primary;
-    final fg = selected ? activeFg : Theme.of(context).colorScheme.onSurfaceVariant;
+    final fg = selected
+        ? activeFg
+        : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

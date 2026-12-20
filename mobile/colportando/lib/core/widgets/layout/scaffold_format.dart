@@ -56,7 +56,6 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
   bool _isFabVisible = true;
 
   bool _handleScrollNotification(UserScrollNotification notification) {
-    if (widget.floatingActionButton == null) return false;
     final direction = notification.direction;
     if (direction == ScrollDirection.reverse && _isFabVisible) {
       setState(() => _isFabVisible = false);
@@ -95,20 +94,6 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
         ? AppBreakpoint.desktopMaxWidth
         : AppBreakpoint.contentMaxWidth;
 
-    // Aplica SafeArea, padding estándar y scroll mediante AppSafe.
-    final Widget rawContent = AppSafe(
-      onRefresh: widget.onRefresh,
-      maxWidth: effectiveMaxWidth,
-      child: mainContent,
-    );
-
-    final Widget content = widget.floatingActionButton != null
-        ? NotificationListener<UserScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: rawContent,
-          )
-        : rawContent;
-
     // Muestra el botón de menú si el Scaffold padre (ej. MainNavigationScreen) tiene Drawer.
     final hasAncestorDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
     final menuColor = context.colorScheme.onSurface;
@@ -145,6 +130,20 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
         effectiveLeading != null ||
         widget.actions != null;
 
+    // Aplica SafeArea, padding estándar y scroll mediante AppSafe.
+    final Widget rawContent = AppSafe(
+      onRefresh: widget.onRefresh,
+      maxWidth: effectiveMaxWidth,
+      child: mainContent,
+    );
+
+    final Widget content = (hasAppBar || widget.floatingActionButton != null)
+        ? NotificationListener<UserScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: rawContent,
+          )
+        : rawContent;
+
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final Widget? animatedFab = widget.floatingActionButton == null
         ? null
@@ -165,21 +164,54 @@ class _ScaffoldFormatState extends State<ScaffoldFormat> {
             ),
           );
 
+    final Widget bodyContent = widget.formKey != null
+        ? Form(key: widget.formKey, child: content)
+        : content;
+
+    final Widget effectiveBody = hasAppBar
+        ? SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                ClipRect(
+                  child: AnimatedAlign(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.bottomCenter,
+                    heightFactor: _isFabVisible ? 1.0 : 0.0,
+                    child: IgnorePointer(
+                      ignoring: !_isFabVisible,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 180),
+                        opacity: _isFabVisible ? 1 : 0,
+                        child: AppBar(
+                          primary: false,
+                          backgroundColor: Colors.transparent,
+                          title: widget.titleAppBar != null
+                              ? Text(widget.titleAppBar!)
+                              : null,
+                          actions: widget.actions,
+                          leading: effectiveLeading,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: bodyContent,
+                  ),
+                ),
+              ],
+            ),
+          )
+        : bodyContent;
+
     final scaffold = Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: hasAppBar
-          ? AppBar(
-              backgroundColor: Colors.transparent,
-              title: widget.titleAppBar != null
-                  ? Text(widget.titleAppBar!)
-                  : null,
-              actions: widget.actions,
-              leading: effectiveLeading,
-            )
-          : null,
-      body: widget.formKey != null
-          ? Form(key: widget.formKey, child: content)
-          : content,
+      body: effectiveBody,
       floatingActionButton: animatedFab,
       floatingActionButtonLocation: widget.floatingActionButtonLocation,
       // Extiende el cuerpo para que el contenido se muestre detrás de la barra de navegación si se requiere.

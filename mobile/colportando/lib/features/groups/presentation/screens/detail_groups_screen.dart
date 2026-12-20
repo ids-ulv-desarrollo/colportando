@@ -12,7 +12,7 @@ import 'package:colportando/core/widgets/display/container_list_tile_format.dart
 import 'package:colportando/core/widgets/display/error_http_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
@@ -342,14 +342,14 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldOrgController,
-              labelText: 'Organización (opcional)',
+              labelText: 'Organización',
               hintText: 'Ej. Asociación Norte',
               maxLength: 100,
             ),
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldDescController,
-              labelText: 'Descripción (opcional)',
+              labelText: 'Descripción',
               maxLines: 3,
               hintText: 'Ej. Sector comercial',
               maxLength: 500,
@@ -378,9 +378,10 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldEndsOnController,
-              labelText: 'Fecha de fin (opcional)',
+              labelText: 'Fecha de fin',
               hintText: 'YYYY-MM-DD',
               maxLength: 10,
+              isRequired: false,
               validator: (v) => GlobalValidator.validateEndDate(
                 v,
                 _fieldStartsOnController.text,
@@ -602,11 +603,18 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
               children: [
                 for (final field in effectiveOverview.fields)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: context.colorScheme.surface,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: context.colorScheme.onSurface.withValues(alpha: 0.12)),
+                      border: Border.all(
+                        color: context.colorScheme.onSurface.withValues(
+                          alpha: 0.12,
+                        ),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -634,20 +642,37 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
               padding: EdgeInsets.zero,
               children: [
                 for (var i = 0; i < colporters.length; i++) ...[
-                  if (i > 0) Divider(height: 1, indent: 68, color: context.colorScheme.onSurface.withValues(alpha: 0.08)),
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 68,
+                      color: context.colorScheme.onSurface.withValues(
+                        alpha: 0.08,
+                      ),
+                    ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
-                        AvatarFormat(name: _memberDisplayName(colporters[i].membershipId)),
+                        AvatarFormat(
+                          name: _memberDisplayName(colporters[i].membershipId),
+                        ),
                         AppSpacing.widthMedium,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TextFormat.subtitle(_memberDisplayName(colporters[i].membershipId)),
+                              TextFormat.subtitle(
+                                _memberDisplayName(colporters[i].membershipId),
+                              ),
                               TextFormat.bodySecondary(
-                                _memberById(colporters[i].membershipId)?['email']?.toString() ?? 'Colportor',
+                                _memberById(
+                                      colporters[i].membershipId,
+                                    )?['email']?.toString() ??
+                                    'Colportor',
                               ),
                             ],
                           ),

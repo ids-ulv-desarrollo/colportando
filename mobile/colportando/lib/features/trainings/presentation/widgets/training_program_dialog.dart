@@ -5,7 +5,7 @@ import 'package:colportando/core/utils/global_validator.dart';
 import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
 import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/trainings/presentation/riverpod/training_riverpod.dart';
@@ -131,9 +131,10 @@ class _CreateTrainingProgramDialogState
           AppSpacing.heightMedium,
           InputTextFormart(
             controller: _startsOnController,
-            labelText: 'Fecha de inicio (opcional)',
+            labelText: 'Fecha de inicio',
             hintText: 'YYYY-MM-DD',
             maxLength: 10,
+            isRequired: false,
             validator: GlobalValidator.validateOptionalDate,
             suffixIcon: ButtonFormat.icon(
               icon: AppIcon.calendar,
@@ -145,9 +146,10 @@ class _CreateTrainingProgramDialogState
           AppSpacing.heightMedium,
           InputTextFormart(
             controller: _endsOnController,
-            labelText: 'Fecha de fin (opcional)',
+            labelText: 'Fecha de fin',
             hintText: 'YYYY-MM-DD',
             maxLength: 10,
+            isRequired: false,
             validator: (value) => GlobalValidator.validateEndDate(
               value,
               _startsOnController.text,

@@ -14,7 +14,7 @@ import 'package:colportando/core/widgets/inputs/button_format.dart';
 import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
 import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
 import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
-import 'package:colportando/core/widgets/inputs/input_text_formart.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
 import 'package:colportando/core/widgets/layout/list_view_format.dart';
 import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
@@ -291,7 +291,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
             InputTextFormart(
               controller: _descController,
               prefixIcon: AppIcon.edit,
-              labelText: 'Descripción (opcional)',
+              labelText: 'Descripción',
               hintText: 'Descripción de la campaña',
               maxLines: 3,
               maxLength: 200,
