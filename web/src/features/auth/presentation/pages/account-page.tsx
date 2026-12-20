@@ -27,7 +27,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof AppIcon.sys
   { value: 'dark', label: 'Oscuro', icon: AppIcon.moon },
 ];
 
-// Vista de perfil responsiva y homologada con móvil (hero, clubes, apariencia y cuenta).
+// Vista de perfil responsiva con resumen de cuenta, clubes, apariencia y acciones.
 export function AccountPage() {
   const navigate = useNavigate();
   const { data: user, logout, isLoading } = useAuth();
@@ -62,10 +62,10 @@ export function AccountPage() {
             clubs.map((club) => {
               const roles = getClubRoleCodes(club);
               return (
-                <ContainerFormat key={club.clubId} className="col-gap">
+                <ContainerFormat key={club.clubId} className={styles.clubCard}>
                   <div>
-                    <h3>{club.clubName}</h3>
-                    <p>{club.institutionName}</p>
+                    <h3 className={styles.clubTitle}>{club.clubName}</h3>
+                    <p className={styles.clubInstitution}>{club.institutionName}</p>
                   </div>
                   <div className={styles.statusRow}>
                     <span className={styles.dot} style={{ backgroundColor: GlobalLabels.statusColor(club.membership?.status) }} />
@@ -120,7 +120,9 @@ export function AccountPage() {
               </span>
               <AppIcon.arrowRight size={18} />
             </button>
-            <div className={styles.divider} />
+          </ContainerFormat>
+
+          <ContainerFormat className={styles.actionsCard}>
             <button type="button" className={styles.actionRow} onClick={() => setConfirmLogout(true)}>
               <span className={styles.actionIcon}><AppIcon.logout size={18} /></span>
               <span className={styles.actionText}>
@@ -137,7 +139,7 @@ export function AccountPage() {
         open={confirmLogout}
         title="Cerrar sesión"
         message="¿Seguro que deseas cerrar tu sesión en este dispositivo?"
-        confirmLabel="Confirmar"
+        confirmLabel="Cerrar sesión"
         danger
         isLoading={isLoading}
         onCancel={() => setConfirmLogout(false)}
