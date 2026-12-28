@@ -1,7 +1,7 @@
 import 'package:colportando/core/theme/app_spacing.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/icon_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/display/icon_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Tarjeta compacta de acceso rápido para secciones del módulo de materiales.

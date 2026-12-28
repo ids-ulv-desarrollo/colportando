@@ -1,5 +1,5 @@
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Pantalla de ventas y entregas de libros a clientes.
@@ -10,10 +10,7 @@ class SalesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldFormat(
       titleAppBar: "Ventas",
-      children: [
-        TextFormat.subtitle("Registro de ventas"),
-      ],
+      children: [TextFormat.subtitle("Registro de ventas")],
     );
   }
 }
-

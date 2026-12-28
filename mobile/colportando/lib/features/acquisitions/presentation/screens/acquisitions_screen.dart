@@ -1,8 +1,8 @@
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:colportando/features/acquisitions/presentation/widgets/create_acquisition_form.dart';
 import 'package:colportando/features/catalog/presentation/riverpod/catalog_riverpod.dart';
 import 'package:colportando/features/workspace/presentation/riverpod/workspace_riverpod.dart';

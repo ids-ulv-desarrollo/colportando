@@ -1,0 +1,37 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.active {
+  background-color: var(--color-success);
+}
+
+.trial,
+.pending {
+  background-color: var(--color-warning);
+}
+
+.suspended {
+  background-color: var(--color-error);
+}
+
+.planned {
+  background-color: var(--color-info);
+}
+
+.closed,
+.draft {
+  background-color: var(--color-text-secondary);
+}

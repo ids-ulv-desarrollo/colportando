@@ -1,5 +1,5 @@
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Pantalla de créditos otorgados y saldo pendiente.
@@ -10,10 +10,7 @@ class CreditsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldFormat(
       titleAppBar: "Créditos",
-      children: [
-        TextFormat.subtitle("Control de créditos y abonos"),
-      ],
+      children: [TextFormat.subtitle("Control de créditos y abonos")],
     );
   }
 }
-

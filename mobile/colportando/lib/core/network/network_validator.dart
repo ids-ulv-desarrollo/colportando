@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:colportando/core/widgets/snackbar_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +52,6 @@ class _NetworkValidatorState extends ConsumerState<NetworkValidator> {
 
     _hasInternet = hasAccess;
     if (hasAccess) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       SnackBarFormat().show(context, "Conexión restaurada");
       _refresh();
     } else {

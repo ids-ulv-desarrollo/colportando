@@ -1,5 +1,5 @@
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:flutter/material.dart';
 
 // Pantalla de agenda y eventos de la campaña.
@@ -10,10 +10,7 @@ class AgendaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldFormat(
       titleAppBar: "Agenda",
-      children: [
-        TextFormat.subtitle("Eventos y calendario de la campaña"),
-      ],
+      children: [TextFormat.subtitle("Eventos y calendario de la campaña")],
     );
   }
 }
-

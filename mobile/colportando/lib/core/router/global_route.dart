@@ -1,5 +1,5 @@
 import 'package:colportando/core/router/imports.dart';
-import 'package:colportando/core/screens/main_navigation_screen.dart';
+import 'package:colportando/core/router/main_navigation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/inspect_invitation_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/profile_screen.dart';
@@ -15,7 +15,6 @@ import 'package:colportando/features/groups/presentation/screens/groups_screens2
 import 'package:colportando/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/add_participants_screen.dart';
 import 'package:colportando/features/participants/presentation/screens/participants_screen.dart';
-import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 class GlobalRoute {
@@ -50,18 +49,29 @@ class GlobalRoute {
 
   // Perfil y roles
   static const String profile = "/profile";
-  static const String clubRoles = "/club_roles";
 
   static Map<String, WidgetBuilder> routes = {
     initial: (context) => const AuthGate(),
-    signup: (context) => const SignupScreen(),
     signin: (context) => const SigninScreen(),
-    forgotPassword: (context) => const ForgotPasswordScreen(),
-    resetPassword: (context) => const ResetPasswordScreen(),
+    forgotPassword: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      final fromProfile = args is Map && args['fromProfile'] == true;
+      final email = args is Map ? args['email']?.toString() : null;
+      return ForgotPasswordScreen(
+        fromProfile: fromProfile,
+        initialEmail: fromProfile ? email : null,
+      );
+    },
+    resetPassword: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      final fromProfile = args is Map && args['fromProfile'] == true;
+      final email = args is Map ? args['email']?.toString() : args?.toString();
+      return ResetPasswordScreen(email: email, fromProfile: fromProfile);
+    },
     inspectInvitation: (context) => const InspectInvitationScreen(),
+    signup: (context) => const SignupScreen(),
     mainNavigation: (context) => const MainNavigationScreen(),
     profile: (context) => const ProfileScreen(),
-    clubRoles: (context) => const ClubRolesScreen(),
     notifications: (context) => const NotificationScreen(),
     campaign: (context) => const CampaignsScreen(),
     addCampign: (context) => const AddCampaignScreen(),

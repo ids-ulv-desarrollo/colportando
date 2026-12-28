@@ -1,19 +1,22 @@
+import 'package:colportando/core/extensions/theme_extensions.dart';
 import 'package:colportando/core/router/role_navigation_config.dart';
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/theme/app_spacing.dart';
 import 'package:colportando/core/utils/global_format_date.dart';
 import 'package:colportando/core/utils/global_validator.dart';
-import 'package:colportando/core/widgets/bottom_sheet_format.dart';
-import 'package:colportando/core/widgets/button_format.dart';
-import 'package:colportando/core/widgets/container_format.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/date_picker_format.dart';
-import 'package:colportando/core/widgets/dropdown_format.dart';
-import 'package:colportando/core/widgets/input_text_formart.dart';
-import 'package:colportando/core/widgets/list_view_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
-import 'package:colportando/core/widgets/snackbar_format.dart';
-import 'package:colportando/core/widgets/text_format.dart';
+import 'package:colportando/core/widgets/display/avatar_format.dart';
+import 'package:colportando/core/widgets/layout/container_format.dart';
+import 'package:colportando/core/widgets/overlays/bottom_sheet_format.dart';
+import 'package:colportando/core/widgets/inputs/button_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/error_http_format.dart';
+import 'package:colportando/core/widgets/inputs/date_picker_format.dart';
+import 'package:colportando/core/widgets/inputs/dropdown_format.dart';
+import 'package:colportando/core/widgets/inputs/input_text_format.dart';
+import 'package:colportando/core/widgets/layout/list_view_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
+import 'package:colportando/core/widgets/overlays/snackbar_format.dart';
+import 'package:colportando/core/widgets/display/text_format.dart';
 import 'package:colportando/features/campaigns/domain/entities/group_overview.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_di.dart';
 import 'package:colportando/features/campaigns/presentation/riverpod/campaign_riverpod.dart';
@@ -339,14 +342,14 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldOrgController,
-              labelText: 'Organización (opcional)',
+              labelText: 'Organización',
               hintText: 'Ej. Asociación Norte',
               maxLength: 100,
             ),
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldDescController,
-              labelText: 'Descripción (opcional)',
+              labelText: 'Descripción',
               maxLines: 3,
               hintText: 'Ej. Sector comercial',
               maxLength: 500,
@@ -375,9 +378,10 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
             AppSpacing.heightMedium,
             InputTextFormart(
               controller: _fieldEndsOnController,
-              labelText: 'Fecha de fin (opcional)',
+              labelText: 'Fecha de fin',
               hintText: 'YYYY-MM-DD',
               maxLength: 10,
+              isRequired: false,
               validator: (v) => GlobalValidator.validateEndDate(
                 v,
                 _fieldStartsOnController.text,
@@ -454,7 +458,11 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen<CampaignState>(campaignProvider, (previous, next) {
-      if (next.errorMessage != null &&
+      final hasData =
+          next.groupOverview != null &&
+          next.groupOverview!.groupId == widget.groupId;
+      if (hasData &&
+          next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         SnackBarFormat().show(context, next.errorMessage!, isError: true);
       }
@@ -502,7 +510,12 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
       isLoading: _isInitialLoading,
       children: [
         if (effectiveOverview == null)
-          TextFormat.bodySecondary('No se pudo cargar el detalle del grupo.')
+          ErrorHttpFormat(
+            message:
+                campaignState.errorMessage ??
+                'No se pudo cargar el detalle del grupo.',
+            onRetry: _loadData,
+          )
         else ...[
           TextFormat.title(effectiveOverview.name),
           if (!canManage) ...[
@@ -527,7 +540,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 Expanded(
                   child: ButtonFormat.primary(
                     icon: AppIcon.person,
-                    label: 'Agregar colportor',
+                    label: 'Agregar',
                     onPressed: () => _openEnrollDialog(effectiveOverview),
                   ),
                 ),
@@ -535,7 +548,7 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
                 Expanded(
                   child: ButtonFormat.secondary(
                     icon: AppIcon.associates,
-                    label: 'Designar asociado',
+                    label: 'Designar',
                     onPressed: () =>
                         _openAssignAssociateDialog(effectiveOverview),
                   ),
@@ -547,7 +560,12 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
           TextFormat.subtitle('Asociado'),
           AppSpacing.heightSmall,
           if (associate == null)
-            TextFormat.bodySecondary('Sin asociado designado.')
+            ListViewFormat(
+              itemCount: 0,
+              emptyWidget: AppIcon.associates,
+              emptyMessage: 'Sin asociado designado.',
+              itemBuilder: (_, _) => const SizedBox.shrink(),
+            )
           else
             ContainerListTile(
               title: _memberDisplayName(associate.membershipId),
@@ -572,18 +590,38 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
           ),
           AppSpacing.heightSmall,
           if (effectiveOverview.fields.isEmpty)
-            TextFormat.bodySecondary('Sin campos asignados.')
+            ListViewFormat(
+              itemCount: 0,
+              emptyWidget: AppIcon.fields,
+              emptyMessage: 'Este grupo aún no tiene campos.',
+              itemBuilder: (_, _) => const SizedBox.shrink(),
+            )
           else
-            ContainerFormat(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final field in effectiveOverview.fields)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: context.colorScheme.onSurface.withValues(
+                          alpha: 0.12,
+                        ),
+                      ),
+                    ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         AppIcon.fields,
                         AppSpacing.widthSmall,
-                        Expanded(child: TextFormat.body(field.name)),
+                        Flexible(child: TextFormat.body(field.name)),
                       ],
                     ),
                   ),
@@ -592,20 +630,59 @@ class _DetailGroupsScreenState extends ConsumerState<DetailGroupsScreen> {
           AppSpacing.heightMedium,
           TextFormat.subtitle('Colportores (${colporters.length})'),
           AppSpacing.heightSmall,
-          ListViewFormat(
-            itemCount: colporters.length,
-            emptyMessage: 'Sin colportores inscritos en este grupo.',
-            itemBuilder: (context, index) {
-              final participant = colporters[index];
-              return ContainerListTile(
-                title: _memberDisplayName(participant.membershipId),
-                subtitle:
-                    _memberById(participant.membershipId)?['email']?.toString() ??
-                    'Colportor',
-                avatarName: _memberDisplayName(participant.membershipId),
-              );
-            },
-          ),
+          if (colporters.isEmpty)
+            ListViewFormat(
+              itemCount: 0,
+              emptyWidget: AppIcon.person,
+              emptyMessage: 'Sin colportores inscritos en este grupo.',
+              itemBuilder: (_, _) => const SizedBox.shrink(),
+            )
+          else
+            ContainerFormat(
+              padding: EdgeInsets.zero,
+              children: [
+                for (var i = 0; i < colporters.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 68,
+                      color: context.colorScheme.onSurface.withValues(
+                        alpha: 0.08,
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        AvatarFormat(
+                          name: _memberDisplayName(colporters[i].membershipId),
+                        ),
+                        AppSpacing.widthMedium,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextFormat.subtitle(
+                                _memberDisplayName(colporters[i].membershipId),
+                              ),
+                              TextFormat.bodySecondary(
+                                _memberById(
+                                      colporters[i].membershipId,
+                                    )?['email']?.toString() ??
+                                    'Colportor',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
         ],
       ],
     );

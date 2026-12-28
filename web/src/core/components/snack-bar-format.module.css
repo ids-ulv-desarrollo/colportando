@@ -1,0 +1,42 @@
+.snackbar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px #0f172a2e;
+}
+
+.success {
+  background-color: var(--color-primary);
+}
+
+.error {
+  background-color: var(--color-error);
+}
+
+.info {
+  background-color: var(--color-secondary);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-white);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.closeBtn:hover {
+  opacity: 1;
+}

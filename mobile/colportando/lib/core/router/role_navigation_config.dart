@@ -1,5 +1,5 @@
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/bottom_bar_format.dart';
+import 'package:colportando/core/widgets/navigation/bottom_bar_format.dart';
 import 'package:colportando/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:colportando/features/acquisitions/presentation/screens/acquisitions_screen.dart';
 import 'package:colportando/features/auth/presentation/screens/waiting_role_screen.dart';
@@ -14,7 +14,7 @@ import 'package:colportando/features/sales/presentation/screens/payments_screen.
 import 'package:colportando/features/sales/presentation/screens/sales_screen.dart';
 import 'package:colportando/features/trainings/presentation/screens/trainings_screen.dart';
 import 'package:colportando/features/workspace/domain/entities/workspace.dart';
-import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
+// import 'package:colportando/features/workspace/presentation/screens/club_roles_screen.dart';
 import 'package:flutter/material.dart';
 
 // Roles y condiciones reales devueltos por el backend en workspace/context.
@@ -164,11 +164,7 @@ class RoleNavigationConfig {
         label: 'Materiales',
         screen: CatalogScreen(),
       ),
-      _NavOption(
-        icon: AppIcon.lockOutline,
-        label: 'Roles y accesos',
-        screen: ClubRolesScreen(),
-      ),
+      // _NavOption(icon: AppIcon.lockOutline, label: 'Roles y accesos', screen: ClubRolesScreen()),
       _NavOption(
         icon: AppIcon.acquisitions,
         label: 'Adquisiciones',
@@ -305,7 +301,11 @@ class RoleNavigationConfig {
   static const _colportor = RoleNavigationConfig._(
     bottom: [
       _NavOption(icon: AppIcon.sales, label: 'Ventas', screen: SalesScreen()),
-      _NavOption(icon: AppIcon.payments, label: 'Pagos', screen: PaymentsScreen()),
+      _NavOption(
+        icon: AppIcon.payments,
+        label: 'Pagos',
+        screen: PaymentsScreen(),
+      ),
       _NavOption(
         icon: AppIcon.catalog,
         label: 'Materiales',

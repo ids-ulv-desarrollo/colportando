@@ -1,6 +1,6 @@
 import 'package:colportando/core/theme/app_icon.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/scaffold_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/layout/scaffold_format.dart';
 import 'package:flutter/material.dart';
 
 // Pantalla de notificaciones con diseño de cuadrícula responsiva.

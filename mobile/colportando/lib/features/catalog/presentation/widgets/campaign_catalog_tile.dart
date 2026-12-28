@@ -1,7 +1,7 @@
 import 'package:colportando/core/theme/app_icon.dart';
 import 'package:colportando/core/utils/global_labels.dart';
-import 'package:colportando/core/widgets/container_list_tile_format.dart';
-import 'package:colportando/core/widgets/state_format.dart';
+import 'package:colportando/core/widgets/display/container_list_tile_format.dart';
+import 'package:colportando/core/widgets/display/state_format.dart';
 import 'package:colportando/features/catalog/domain/entities/catalog.dart';
 import 'package:flutter/material.dart';
 
