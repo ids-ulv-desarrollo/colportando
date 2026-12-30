@@ -56,21 +56,13 @@ class _AuthGateLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: Center(
         child: Padding(
           padding: AppSpacing.paddingMedium,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                'assets/images/logo_t.png',
-                height: 72,
-                excludeFromSemantics: true,
-              ),
-              AppSpacing.heightMedium,
-              TextFormat.title('Colportando', fontWeight: FontWeight.bold),
-              AppSpacing.heightMedium,
-              AppSpacing.heightSmall,
               const CircularLoading(),
               AppSpacing.heightMedium,
               TextFormat.bodySecondary(message, textAlign: TextAlign.center),

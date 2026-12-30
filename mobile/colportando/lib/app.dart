@@ -41,7 +41,6 @@ class MainApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final themeReady = ref.watch(themeModeReadyProvider);
 
     return ThemeRevealFormat(
       child: MaterialApp(
@@ -56,13 +55,11 @@ class MainApp extends ConsumerWidget {
           final isDark = Theme.of(context).brightness == Brightness.dark;
           return ColportandoStartupOverlay(
             launch: launch,
-            themeReady: themeReady,
-            logoBuilder: (context, brightness, onReady, onFinished, onError) =>
+            logoBuilder: (context, brightness, onReady, onError) =>
                 _StartupRiveLogo(
                   initialization: riveInitialization,
                   brightness: brightness,
                   onReady: onReady,
-                  onFinished: onFinished,
                   onError: onError,
                 ),
             child: DecoratedBox(
@@ -107,14 +104,12 @@ class _StartupRiveLogo extends StatelessWidget {
     required this.initialization,
     required this.brightness,
     required this.onReady,
-    required this.onFinished,
     required this.onError,
   });
 
   final Future<rive.RiveNativeInit> initialization;
   final Brightness brightness;
   final VoidCallback onReady;
-  final VoidCallback onFinished;
   final VoidCallback onError;
 
   @override
@@ -122,43 +117,28 @@ class _StartupRiveLogo extends StatelessWidget {
     future: initialization,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        debugPrint('Rive initialization failed: ${snapshot.error}');
+        scheduleMicrotask(onError);
+        return const SizedBox.expand();
+      }
+      final init = snapshot.data;
+      if (init == null) return const SizedBox.expand();
+
+      final riveFactory = switch (init) {
+        rive.RiveNativeReady() => rive.Factory.rive,
+        rive.RiveRendererUnavailable() => rive.Factory.flutter,
+        rive.RiveNativeInitFailed() => null,
+      };
+      if (riveFactory == null) {
         scheduleMicrotask(onError);
         return const SizedBox.expand();
       }
 
-      final initialization = snapshot.data;
-      if (initialization == null) return const SizedBox.expand();
-
-      final riveFactory = switch (initialization) {
-        rive.RiveNativeReady() => rive.Factory.rive,
-        rive.RiveRendererUnavailable(:final reason) => _fallbackFactory(reason),
-        rive.RiveNativeInitFailed(:final message) => _reportFailure(
-          message,
-          onError,
-        ),
-      };
-
-      if (riveFactory == null) return const SizedBox.expand();
       return ColportandoRiveLogo(
         brightness: brightness,
         riveFactory: riveFactory,
         onReady: onReady,
-        onFinished: onFinished,
-        onError: (error, stackTrace) => onError(),
-        logStartupTiming: true,
+        onError: (_, _) => onError(),
       );
     },
   );
-
-  rive.Factory _fallbackFactory(String reason) {
-    debugPrint('Rive renderer unavailable: $reason. Using Flutter renderer.');
-    return rive.Factory.flutter;
-  }
-
-  rive.Factory? _reportFailure(String message, VoidCallback onError) {
-    debugPrint('Rive initialization failed: $message');
-    scheduleMicrotask(onError);
-    return null;
-  }
 }
